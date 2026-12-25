@@ -394,6 +394,8 @@ class LayoutTest {
             "dopiero gdy", "tym bardziej że",
         )) assertNull(t, TextLogic.commaAt(t))
         assertEquals(4, TextLogic.commaAt("wiem gdzie"))
+        assertEquals(4, TextLogic.commaAt("więc ale"))
+        assertNull(TextLogic.commaAt("więc że"))
         assertEquals(2, TextLogic.commaAt("to że"))
         assertEquals(3, TextLogic.commaAt("dom w którym"))
     }

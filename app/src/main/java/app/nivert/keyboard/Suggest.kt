@@ -301,7 +301,9 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         if (low in lang.doubled) return Words.matchCase(low.take(1), typed)
         // Nauczone słowo chroni, chyba że to słowo ze słownika bez ogonków ("ktore"): takie
         // trafiały do nauczonych w 0.9, zanim była autokorekta.
-        if ((learned?.count(low) ?: 0) >= UserWords.MIN_USES && !isFoldTwin(low)) return null
+        // Oczywista literówka („woec”) też potrafiła tam trafić, więc sama z siebie nie chroni.
+        val uses = learned?.count(low) ?: 0
+        if (uses >= UserWords.MIN_USES && !isFoldTwin(low) && (uses >= UserWords.SURE_USES || !isClearSlip(low))) return null
         val known = rankOf(low)
         if (known in 0 until RARE_RANK) return null
         val key = Words.fold(low)
@@ -715,6 +717,18 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
     @PublishedApi internal fun fits(i: Int, tails: BooleanArray) = lengths[i] >= 2 && ends[i].code < 128 && tails[ends[i].code]
 
     /** Ranga słowa w słowniku (0 = najczęstsze) albo -1. */
+    /** Jeden chybiony klawisz od bardzo częstego słowa: „woec”, „czrmu”. Takich słów nie uczymy się same z siebie. */
+    fun isClearSlip(word: String): Boolean {
+        val low = Words.lower(word)
+        if (low.length < SLIP_LETTERS || low.any { it !in 'a'..'z' } || rankOf(low) >= 0) return false
+        for (i in low.indices) for (c in Typos.neighbors(low[i])) {
+            val key = low.replaceRange(i, i + 1, c.toString())
+            var j = lowerBound(key)
+            while (j < keys.size && keys[j] == key) if (ranks[j++] < SPLIT_RANK) return true
+        }
+        return false
+    }
+
     fun rankOf(word: String): Int {
         val low = Words.lower(word)
         val key = Words.fold(low)
@@ -791,6 +805,8 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         /** Tyle razy częstsze musi być słowo obok, żeby przebić rzadkie słowo bez ogonków. */
         private const val SLIP = 30
         private const val SLIP_PART = 300
+        /** W krótszych słowach sąsiedni klawisz to zbyt często inny skrót albo imię. */
+        private const val SLIP_LETTERS = 4
         private const val BRAND_RANK = 3000
         /** Od tylu liter trzy pomyłki mogą być dwiema chybionymi i jedną zgubioną. */
         private const val LONG = 10
@@ -1031,6 +1047,9 @@ class UserWords(private val maxWords: Int = 5000) {
 
     companion object {
         const val MIN_USES = 2
+
+        /** Tyle dostaje słowo, które ktoś sam wybrał zamiast poprawki: nie ruszamy go, nawet gdy wygląda na literówkę. */
+        const val SURE_USES = 20
 
         private fun ok(w: String) = w.length in 2..40 && w.all { it.isLetter() }
 

@@ -339,7 +339,8 @@ object TextLogic {
         if (conj !in commaWords) return null
         val (ps, pe) = wordAfterSpace(before, cs) ?: return null
         val prev = before.substring(ps, pe).lowercase()
-        if (prev in noCommaAfter) return null
+        // „napisałeś więc, ale”: „więc że” zostaje bez przecinka.
+        if (prev in noCommaAfter && !(prev == "więc" && conj == "ale")) return null
         if (prev == "tak" && conj in noCommaAfterTak) return null
         if (conj in questions && prev in noCommaBeforeQuestion) return null
         // "tym bardziej że"

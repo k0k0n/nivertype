@@ -364,6 +364,39 @@ class TypingTest : ServiceCase() {
         assertEquals("albo jal mamy.sie ", t())
     }
 
+    /** Literówka zapisana jako „nauczone słowo” zostawała na zawsze. */
+    @Test
+    fun nauczonaLiterowkaNieBlokujePoprawek() {
+        kontekst()
+        val u = s.pole("user") as UserWords
+        ustawienie(Settings.LEARNING, true)
+        repeat(4) { u.learn("woec"); u.learn("czrmu") }
+        field(zwykle)
+        type("sensowne woec sobie nie wiem czrmu, ")
+        assertEquals("sensowne więc sobie nie wiem czemu, ", t())
+        // Bez poprawek literówka zostaje, ale klawiatura się jej nie uczy.
+        ustawienie(Settings.AUTO_CORRECT, false)
+        repeat(3) { field(zwykle); type("dlacxego tak ") }
+        ustawienie(Settings.AUTO_CORRECT, true)
+        assertEquals(0, u.count("dlacxego"))
+        // Cofnięcie działa w tym polu, ale nie na zawsze.
+        field(zwykle)
+        type("to woec ")
+        s.onBackspace(false)
+        type(" ")
+        assertEquals("to woec ", t())
+        field(zwykle)
+        type("to woec ")
+        assertEquals("to więc ", t())
+        // Wybrane w pasku zostaje na stałe.
+        field(zwykle)
+        type("to woec")
+        s.onSuggestion("woec")
+        field(zwykle)
+        type("to woec ")
+        assertEquals("to woec ", t())
+    }
+
     @Test
     fun sklejoneLitera() {
         kontekst()

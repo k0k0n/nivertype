@@ -1103,7 +1103,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         // Stuknięte „wpisane słowo” zamiast poprawki: zostaje i już go nie poprawiamy.
         if (word == typed && word.isNotEmpty() &&
             (dict?.correct(word, sentenceStart = true, pair = follows) != null || shortcuts.expand(word) != null)
-        ) keep(word)
+        ) keep(word, sure = true)
         autoSpace = space.isNotEmpty()
         if (space.isNotEmpty()) autoComma()?.let { lastFix = it }
         if (space.isNotEmpty()) learnPair()
@@ -1361,11 +1361,16 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         return true
     }
 
-    /** Słowo, które użytkownik chce zostawić: w pamięci pola, a za zgodą też na liście słów. */
-    private fun keep(word: String) {
+    /**
+     * Słowo, które użytkownik chce zostawić: w pamięci pola, a za zgodą też na liście słów. Backspace po poprawce oczywistej
+     * literówki to często pomyłka, więc na stałe zostaje dopiero po stuknięciu w pasku ([sure]).
+     */
+    private fun keep(word: String, sure: Boolean = false) {
         kept += word.lowercase()
         // Od razu dwa użycia: autokorekta i podpowiedzi traktują je jak znane słowo.
-        if (canLearn()) repeat(maxOf(0, UserWords.MIN_USES - user.count(word))) { user.learn(word) }
+        val slip = dict?.isClearSlip(word) == true
+        val uses = if (!slip) UserWords.MIN_USES else if (sure) UserWords.SURE_USES else 0
+        if (canLearn()) repeat(maxOf(0, uses - user.count(word))) { user.learn(word) }
     }
 
     /** Czy słowo zaczyna zdanie (wtedy wielka litera nie znaczy, że to imię). */
@@ -1411,7 +1416,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         if (ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true) return
         val before = ic.getTextBeforeCursor(48, 0)
         val w = Words.currentWord(before)
-        if (w.length >= 2 && !Words.inAddress(before, w) && !d.contains(w) && !d.isFoldTwin(w)) user.learn(w)
+        if (w.length >= 2 && !Words.inAddress(before, w) && !d.contains(w) && !d.isFoldTwin(w) && !d.isClearSlip(w)) user.learn(w)
     }
 
     /** Para „poprzednie słowo -> to słowo” po spacji. Tylko znane słowa, żeby nie uczyć się literówek. */
