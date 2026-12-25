@@ -10,6 +10,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import app.nivert.keyboard.ContextFixer
 import app.nivert.keyboard.Pt
+import app.nivert.keyboard.Reason
+import app.nivert.keyboard.Reasons
 import app.nivert.keyboard.Settings
 import app.nivert.keyboard.Swipe
 import app.nivert.keyboard.UserWords
@@ -510,6 +512,44 @@ class TypingTest : ServiceCase() {
         assertEquals("czasami też", wynik())
         ustawienie(Settings.CONTEXT, false)
         assertEquals("czasami teraz", wynik())
+    }
+
+    /** Stuknięte słowo, a następne gestem: spację wstawia klawiatura, więc poprawka też musi wejść. */
+    @Test
+    fun poprawkaPrzedGestem() {
+        kontekst()
+        val keys = HashMap<Char, Pt>()
+        listOf("qwertyuiop" to 0f, "asdfghjkl" to 0.5f, "zxcvbnm" to 1.5f).forEachIndexed { r, (l, o) ->
+            l.forEachIndexed { i, c -> keys[c] = Pt(108f * (i + o + 0.5f), 163f * (r + 0.5f)) }
+        }
+        field(zwykle)
+        type("nie pisałem hestem")
+        s.onSwipe(Swipe.resample(Swipe.idealPath("wiec", keys)!!, 60), keys, 108f, false)
+        assertEquals("nie pisałem gestem więc", t())
+    }
+
+    /** Ekran „Dlaczego nie poprawiło?” pokazuje prawdziwy powód, a haseł nie zapisuje. */
+    @Test
+    fun powodBrakuPoprawki() {
+        kontekst()
+        Reasons.clear()
+        fun powod() = Reasons.last.firstOrNull()?.reason
+        field(zwykle)
+        type("Nie pisnąłem hestem więc nie poprawiło ")
+        assertEquals("Nie pisnąłem gestem więc nie poprawiło ", t())
+        type("pisałem hestem ")
+        assertEquals(Reason.FIXED, powod())
+        repeat(2) { s.onBackspace(false); s.onSpace() }
+        assertEquals(Reason.KEPT, powod())
+        ustawienie(Settings.AUTO_CORRECT, false)
+        field(zwykle)
+        type("pisałem hestem ")
+        assertEquals(Reason.OFF, powod())
+        ustawienie(Settings.AUTO_CORRECT, true)
+        Reasons.clear()
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        type("hestem ")
+        assertEquals(emptyList<Any>(), Reasons.last)
     }
 
     /** Zgłoszone z telefonu: „hestem” stuknięte raz w pasku nie poprawiało się już nigdzie. */

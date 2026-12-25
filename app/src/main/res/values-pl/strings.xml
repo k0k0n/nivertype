@@ -374,4 +374,20 @@
     <string name="english_words_and_spelling_scowl">Angielskie słowa i pisownia: SCOWL (Kevin Atkinson), na własnej otwartej licencji; częstości z FrequencyWords i wordfreq.</string>
     <string name="both_languages_at_once">Oba języki naraz</string>
     <string name="both_languages_footer">Mieszaj je w jednej wiadomości: klawiatura rozpoznaje język każdego słowa i poprawia je właściwym słownikiem. Gdy słowo jest w obu, decydują słowa przed nim, a na początku język pokazany na spacji.</string>
+    <string name="why_title">Dlaczego nie poprawiło?</string>
+    <string name="why_footer">Ostatnie słowa zakończone spacją lub znakiem, w dowolnej aplikacji. Są tylko w pamięci i znikają po zamknięciu klawiatury. Wersja %1$s.</string>
+    <string name="why_empty">Napisz coś i odśwież</string>
+    <string name="why_refresh">Odśwież</string>
+    <string name="why_fixed">poprawione</string>
+    <string name="why_field">aplikacja wyłączyła podpowiedzi</string>
+    <string name="why_off">autokorekta wyłączona</string>
+    <string name="why_selection">tekst zaznaczony</string>
+    <string name="why_middle">kursor w środku słowa</string>
+    <string name="why_address">adres lub nazwa</string>
+    <string name="why_swiped">słowo z gestu</string>
+    <string name="why_kept">poprawka cofnięta</string>
+    <string name="why_learned">nauczone słowo</string>
+    <string name="why_loading">słownik się wczytuje</string>
+    <string name="why_known">słowo jest w słowniku</string>
+    <string name="why_nothing">brak pasującej poprawki</string>
 </resources>

@@ -375,4 +375,20 @@
     <string name="english_words_and_spelling_scowl">English words and spelling: SCOWL (Kevin Atkinson), with its own permissive license; frequencies from FrequencyWords and wordfreq.</string>
     <string name="both_languages_at_once">Both languages at once</string>
     <string name="both_languages_footer">Mix them in one message: the keyboard works out the language of every word and corrects it with the right dictionary. When a word exists in both, the words before it decide, and at the start, the language shown on the space bar.</string>
+    <string name="why_title">Why wasn\'t it corrected?</string>
+    <string name="why_footer">The last words ended with a space or a punctuation mark, in any app. They are kept only in memory and disappear when the keyboard closes. Version %1$s.</string>
+    <string name="why_empty">Type something and refresh</string>
+    <string name="why_refresh">Refresh</string>
+    <string name="why_fixed">corrected</string>
+    <string name="why_field">the app turned suggestions off</string>
+    <string name="why_off">autocorrect is off</string>
+    <string name="why_selection">text is selected</string>
+    <string name="why_middle">cursor inside a word</string>
+    <string name="why_address">address or name</string>
+    <string name="why_swiped">swiped word</string>
+    <string name="why_kept">correction undone</string>
+    <string name="why_learned">learned word</string>
+    <string name="why_loading">dictionary is loading</string>
+    <string name="why_known">word is in the dictionary</string>
+    <string name="why_nothing">no matching correction</string>
 </resources>

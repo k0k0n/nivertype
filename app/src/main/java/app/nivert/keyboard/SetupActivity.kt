@@ -287,6 +287,15 @@ class SetupActivity : Activity() {
             toggle(t(R.string.passwords_from_the_manager), p.autofill) { put(Settings.AUTOFILL, it) }
         }
         tryIt()
+        whyNot()
+    }
+
+    /** Ostatnie słowa z powodem, dla którego autokorekta je zmieniła albo zostawiła. */
+    private fun whyNot() = screen.group(t(R.string.why_title), t(R.string.why_footer, versionName())) {
+        val last = Reasons.last
+        if (last.isEmpty()) info(t(R.string.why_empty), "")
+        for (r in last) info(if (r.now == null) r.word else "${r.word} → ${r.now}", t(r.reason.text))
+        action(t(R.string.why_refresh)) { fill() }
     }
 
     private fun typingPage() {

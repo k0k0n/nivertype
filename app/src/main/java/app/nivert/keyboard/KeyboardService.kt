@@ -1384,8 +1384,35 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         }.start()
     }
 
+    /** Powód do ekranu „Dlaczego nie poprawiło?”. Haseł i pól bez uczenia się nie zapisujemy nawet w pamięci. */
+    private fun explain(fix: Pair<String, String>?) {
+        if (!learnOn) return
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(48, 0)
+        val typed = fix?.first ?: Words.currentWord(before)
+        if (typed.length < 2) return
+        val low = typed.lowercase()
+        val d = dict
+        Reasons.add(typed, fix?.second, when {
+            fix != null -> Reason.FIXED
+            !suggestOn -> Reason.FIELD
+            !prefs.autoCorrect -> Reason.OFF
+            hasSelection -> Reason.SELECTION
+            ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true -> Reason.MIDDLE
+            Words.inAddress(before, typed) -> Reason.ADDRESS
+            typed == swipedWord -> Reason.SWIPED
+            d == null -> Reason.LOADING
+            low in kept -> Reason.KEPT
+            d.contains(typed) || otherPack()?.dict?.contains(typed) == true -> Reason.KNOWN
+            prefs.learning && user.count(typed) >= UserWords.MIN_USES -> Reason.LEARNED
+            else -> Reason.NOTHING
+        })
+    }
+
     private fun autoCorrect(): Pair<String, String>? {
-        val fix = correction() ?: return null
+        val fix = correction()
+        explain(fix)
+        if (fix == null) return null
         val ic = currentInputConnection ?: return null
         // Fraza ze skrótu ma wejść dokładnie taka, jaką zapisał użytkownik: kontekst jej nie zmienia.
         if (shortcut(fix.first) == fix.second) choose(fix.second)
@@ -1457,6 +1484,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         endVoice()
         typing()
         val ic = currentInputConnection ?: return
+        // Stuknięte słowo tuż przed gestem kończy się tutaj: spację wstawiamy sami, więc i poprawka musi wejść teraz.
+        if (swiped == null && ic.getTextBeforeCursor(1, 0)?.lastOrNull()?.isLetter() == true) {
+            autoCorrect()
+            learnWord()
+        }
         // Poprzednie słowo pomaga wybrać między podobnymi ruchami. Czytane na chwilę, nigdzie nie zapisywane.
         val text = ic.getTextBeforeCursor(48, 0)
         val before = Words.wordBeforeSwipe(text)

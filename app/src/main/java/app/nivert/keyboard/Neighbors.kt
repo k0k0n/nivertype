@@ -213,6 +213,9 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
             if (x !== left[0] && !seenLeft && knownLeft) continue
             // Zmienione słowo nie może pasować do poprzedniego gorzej niż wpisane: „wpisałem gestem więc” to nie „jestem”.
             val worse = if (first || x === left[0] || x.marks || shape == null) 0f else FORM * (shape.after(before, x.word) - shape.after(before, left[0].word)).coerceAtMost(0f)
+            // Autokorekta wybrała już słowo pasujące do zdania: następne nie zamieni go na wyraźnie niepasujące.
+            if (!first && x !== left[0] && x.word != a && a != typedA && !x.marks && shape != null &&
+                shape.after(before, x.word) < shape.after(before, a) - MISFIT) continue
             for (y in right) {
                 val r = near.pair(x.h, y.h, x.count, y.count)
                 val same = x === left[0] && y === right[0]
@@ -252,6 +255,8 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
         const val SOUND = 4f
         /** Waga tego, że zamienione słowo gorzej pasuje do poprzedniego. */
         private const val FORM = 0.5f
+        /** O tyle bitów gorzej do poprzedniego słowa: wyraźnie nie pasuje. */
+        private const val MISFIT = 2f
         const val NAME = 4f
         const val LAST = 3f
         const val ENDING = 2f

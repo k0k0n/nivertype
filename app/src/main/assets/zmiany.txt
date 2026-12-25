@@ -1,3 +1,13 @@
+# 1.2.4 (69)
+- Nowość w Ustawienia → Podpowiedzi i autokorekta: „Dlaczego nie poprawiło?”. Pokazuje ostatnie słowa i powód, dla którego autokorekta je zostawiła. Lista jest tylko w pamięci telefonu.
+- Gdy stukasz słowo, a następne piszesz gestem, literówka też się poprawia. Wcześniej zostawała.
+- Następne słowo nie psuje już dobrej poprawki: „pisałem hestem więc” to „pisałem gestem więc”, nie „jestem”.
+
+English:
+* New in Settings → Suggestions and autocorrect: “Why wasn't it corrected?”. It lists the last words and why autocorrect left them alone. The list stays only in your phone's memory.
+* When you tap one word and swipe the next, a typo in the first one is now corrected too.
+* In Polish, the next word no longer spoils a good correction.
+
 # 1.2.3 (68)
 - Literówka stuknięta raz w pasku nie zostaje już na zawsze. „hestem” wybrane przypadkiem blokowało poprawki w każdej aplikacji. Teraz słowo zostaje na stałe dopiero po drugim stuknięciu.
 - Gdy wybierzesz poprawkę z paska, klawiatura zapomina zapamiętaną literówkę.
