@@ -1,118 +1,149 @@
 package app.nivert.keyboard.ekran
 
-import android.content.Intent
-import android.widget.TextView
-import app.nivert.keyboard.R
-import app.nivert.keyboard.SetupActivity
-import app.nivert.keyboard.SetupPage
-import app.nivert.keyboard.ota.OtaActivity
-import app.nivert.keyboard.t
-import app.nivert.keyboard.uiLanguage
-import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
+import app.nivert.keyboard.EnglishTest
+import app.nivert.keyboard.KeyType
+import app.nivert.keyboard.Lang
+import app.nivert.keyboard.Prefs
+import app.nivert.keyboard.Settings
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 
-private const val EN = "en-w411dp-h891dp-notnight-420dpi"
-
-/** Aplikacja po angielsku: pełne tłumaczenie i brak polskich resztek na ekranach. */
+/** Spacja: krótkie stuknięcie, zmiana języka i przesuwanie kursora nie wchodzą sobie w drogę. */
 @RunWith(RobolectricTestRunner::class)
-class LanguageTest {
-    private fun strings(dir: String): Map<String, String> {
-        val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("src/main/res/$dir/strings.xml"))
-        val l = doc.getElementsByTagName("string")
-        return (0 until l.length).map { l.item(it) }
-            .filter { it.attributes.getNamedItem("translatable")?.nodeValue != "false" }
-            .associate { it.attributes.getNamedItem("name").nodeValue to it.textContent }
+class SpaceSwipeTest : KeyboardCase() {
+    private val dwa = Prefs(langs = listOf(Lang.PL, Lang.EN), lang = Lang.PL)
+    private val sp get() = keys.first { it.type == KeyType.SPACE }
+
+    override fun potem(co: String, a: Any?) {
+        if (co == "onLanguage") v.applySettings(dwa.copy(lang = Lang.EN))
     }
 
-    private val polish = Regex("[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]")
+    private fun ruch(dx: Float, t: Long): String { log.clear(); ruch(sp.cx, sp.cy, dx, t); return log.toString() }
 
-    /** Polskie słowa w angielskim tekście są tylko przykładami w cudzysłowie i nazwiskiem w licencji. */
-    private fun bare(s: String) = s.replace(Regex("[“„][^”]*”"), "")
-
-    @Test
-    fun oboTlumaczeniaSaPelne() {
-        val en = strings("values")
-        val pl = strings("values-pl")
-        assertEquals(pl.keys, en.keys)
-        val slot = Regex("%\\d\\\$s")
-        for ((k, v) in en) {
-            assertEquals(k, slot.findAll(pl.getValue(k)).map { it.value }.sorted().toList(), slot.findAll(v).map { it.value }.sorted().toList())
-            assertTrue("$k: $v", !polish.containsMatchIn(bare(v)))
-        }
+    @Test fun ruchy() {
+        nowa(dwa)
+        val dp = v.resources.displayMetrics.density
+        assertEquals("[onLanguage[1]]", ruch(-60 * dp, 120))
+        nowa(dwa)
+        assertEquals("w prawo", "[onLanguage[-1]]", ruch(60 * dp, 120))
+        nowa(dwa)
+        assertEquals("powolny ruch też", "[onLanguage[1]]", ruch(-60 * dp, 300))
+        nowa(dwa)
+        assertEquals("za krótki ruch to spacja", "[onSpace]", ruch(-30 * dp, 120))
+        log.clear()
+        tap(sp.cx, sp.cy)
+        assertEquals("[onSpace]", log.toString())
+        nowa()
+        assertEquals("jeden język: nic nowego", "[onSpace]", ruch(-60 * dp, 120))
     }
 
-    private fun check(name: String, texts: List<String>) {
-        for (s in texts) assertTrue("$name: $s", !polish.containsMatchIn(bare(s)))
+    @Test fun przytrzymanieDalejPrzesuwaKursor() {
+        nowa(dwa)
+        log.clear()
+        ev(DOWN, sp.cx, sp.cy)
+        ms(500)
+        for (i in 1..10) { ms(10); ev(MOVE, sp.cx + i * 12f, sp.cy) }
+        ev(UP, sp.cx + 120f, sp.cy)
+        assertEquals("bez zmiany języka i bez spacji", emptyList<String>(), log.filter { "Language" in it || "Space" in it })
+        assert(log.any { "ursor" in it }) { log }
     }
 
-    @Test
-    @Config(qualifiers = EN)
-    fun ustawieniaPoAngielsku() {
-        val a = otworz<SetupActivity>()
-        assertTrue("Settings" in a.teksty())
-        a.zapisz("en_lista")
-        check("lista", a.teksty())
-        for (p in SetupPage.values()) {
-            if (p == SetupPage.UPDATES || p == SetupPage.NEWS || p == SetupPage.SETUP) continue
-            a.kliknij(p.title)
-            ms(600)
-            a.uloz()
-            a.zapisz("en_${p.name.lowercase()}")
-            check(p.name, a.teksty())
-            a.onBackPressed()
-            ms(600)
-            a.uloz()
-        }
-        assertEquals(listOf(SetupPage.LOOK), SetupPage.search("height"))
-        assertEquals(SetupPage.CLIPBOARD, SetupPage.search("clipb").first())
-    }
-
-    @Test
-    @Config(qualifiers = EN)
-    fun aktualizacjeIZmianyPoAngielsku() {
-        val o = otworz<OtaActivity>()
-        o.zapisz("en_aktualizacje")
-        check("aktualizacje", o.teksty())
-        val a = otworz<SetupActivity>(Intent().putExtra(SetupActivity.EXTRA_NEWS, true))
-        a.zapisz("en_co_nowego")
-        assertTrue(a.widoki().filterIsInstance<TextView>().any { it.text.startsWith("Nivertype now speaks English") })
-    }
-
-    /** Dla innych języków też angielski, a zmiana języka działa bez restartu aplikacji. */
-    @Test
-    fun jezykIdzieZaTelefonem() {
-        assertEquals("Schowek", t(R.string.clipboard))
-        RuntimeEnvironment.setQualifiers("+de")
-        assertEquals("Clipboard", t(R.string.clipboard))
-        assertEquals("en", uiLanguage)
-        RuntimeEnvironment.setQualifiers("+pl")
-        assertEquals("Schowek", t(R.string.clipboard))
+    @Test fun wyglad() {
+        nowa(dwa)
+        ustalony()
+        ev(DOWN, sp.cx, sp.cy)
+        for (i in 1..4) { ms(16); ev(MOVE, sp.cx - i * 25f, sp.cy) }
+        shot()
+        for (i in 5..8) { ms(16); ev(MOVE, sp.cx - i * 25f, sp.cy) }
+        shot()
+        ev(UP, sp.cx - 200f, sp.cy)
+        ms(50)
+        shot()
+        ustalony()
+        plansza("jezyk", 1)
     }
 }
 
-/** Klawiatura na angielskim telefonie: spacja, enter i szukanie emoji w obu językach. */
+/** Zmiana języka w całej usłudze: słownik, nauka i to, co zostaje wspólne. */
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = EN)
-class EnglishKeyboardTest : ServiceCase() {
-    @Test
-    fun klawiatura() {
-        czekajAz("emoji") { s.pole("emojiSearch") != null }
-        val e = s.pole("emojiSearch") as app.nivert.keyboard.EmojiSearch
-        assertEquals("❤️", e.search("heart").first())
-        assertEquals("❤️", e.search("serce").first())
-        assertTrue("🎂" in e.search("birthday") && "🇵🇱" in e.search("poland"))
-        view.uloz()
-        view.zapisz("en_klawiatura")
-        s.onStartInputView(s.pole("mInputEditorInfo") as android.view.inputmethod.EditorInfo, false)
-        view.showNote(t(R.string.nothing_to_undo_or_the))
-        view.uloz()
-        view.zapisz("en_dopisek")
+class LanguageTest : ServiceCase() {
+    private fun lang() = (pack.pole("lang") as Lang)
+
+    private fun angielski() {
+        jezyki("en,pl")
+        czekajAz("angielski") { pack.pole("fixer") != null && pack.pole("next") != null }
+        pack.ustaw("dict", EnglishTest.dict)
+    }
+
+    @Test fun poAngielsku() {
+        angielski()
+        type("i dont recieve ")
+        assertEquals("I don't receive ", t())
+        field(zwykle)
+        type("do")
+        s.onText("n")
+        s.onText("'")
+        s.onText("t")
+        s.onSpace()
+        assertEquals("don't ", t())
+    }
+
+    @Test fun slownikiSieNieMieszaja() {
+        val polski = pack
+        type("ze ")
+        type("zolty ")
+        assertEquals("ze żółty ", t())
+        angielski()
+        assertEquals(Lang.EN, lang())
+        field(zwykle)
+        type("teh ")
+        assertEquals("the ", t())
+        s.onLanguage(1)
+        ShadowLooper.idleMainLooper()
+        assertEquals(Lang.PL, lang())
+        field(zwykle)
+        type("zolty ")
+        assertEquals("żółty ", t())
+        assertSame("polski został w pamięci", polski, pack)
+    }
+
+    @Test fun zmianaWSrodkuSlowa() {
+        jezyki("pl,en")
+        type("hel")
+        s.onLanguage(1)
+        ShadowLooper.idleMainLooper()
+        assertEquals("tekst bez zmian", "hel", t())
+        assertEquals(Lang.EN, lang())
+    }
+
+    @Test fun jedenJezykSieNieZmienia() {
+        s.onLanguage(1)
+        ShadowLooper.idleMainLooper()
+        assertEquals(Lang.PL, lang())
+    }
+
+    @Test fun pierwszyJezyk() {
+        val sp = Settings.prefs(app)
+        fun po(fresh: Boolean, vararg telefon: String): List<Lang> {
+            sp.edit().remove(Settings.LANGS).remove(Settings.LANG).commit()
+            Settings.firstLang(sp, fresh, telefon.toList())
+            return Settings.langs(sp)
+        }
+        assertEquals("aktualizacja nic nie zmienia", listOf(Lang.PL), po(false, "en"))
+        assertEquals(listOf(Lang.EN), po(true, "en"))
+        assertEquals("polski gdziekolwiek na liście", listOf(Lang.PL), po(true, "en", "pl"))
+        Settings.toggleLang(sp, Lang.PL, false)
+        assertEquals("ostatni zostaje", listOf(Lang.PL), Settings.langs(sp))
+        Settings.toggleLang(sp, Lang.EN, true)
+        Settings.setLang(sp, Lang.EN)
+        assertEquals(Lang.EN, Settings.load(sp).lang)
+        Settings.toggleLang(sp, Lang.EN, false)
+        assertEquals("wyłączony nie może być bieżący", Lang.PL, Settings.load(sp).lang)
+        assertNull(Lang.of("xx"))
     }
 }

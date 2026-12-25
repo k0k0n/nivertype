@@ -170,6 +170,7 @@ class SetupActivity : Activity() {
         when (p) {
             SetupPage.SUGGEST -> suggestPage()
             SetupPage.TYPING -> typingPage()
+            SetupPage.LANGUAGES -> languagesPage()
             SetupPage.SHORTCUTS -> shortcutsPage()
             SetupPage.LOOK -> lookPage()
             SetupPage.KEYS -> keysPage()
@@ -224,6 +225,7 @@ class SetupActivity : Activity() {
         screen.group(icons = true) {
             pageRow(SetupPage.SUGGEST, if (p.autoCorrect) t(R.string.on) else if (p.suggestions) t(R.string.no_corrections) else t(R.string.off))
             pageRow(SetupPage.TYPING)
+            pageRow(SetupPage.LANGUAGES, p.langs.joinToString { it.title })
             pageRow(SetupPage.SHORTCUTS, loadShortcuts().size.let { if (it == 0) t(R.string.none) else it.toString() })
         }
         screen.group(icons = true) {
@@ -249,6 +251,7 @@ class SetupActivity : Activity() {
     private fun icon(p: SetupPage) = when (p) {
         SetupPage.SUGGEST -> Glyph.SPARK
         SetupPage.TYPING -> Glyph.TYPE
+        SetupPage.LANGUAGES -> Glyph.GLOBE
         SetupPage.SHORTCUTS -> Glyph.SWAP
         SetupPage.LOOK -> Glyph.SLIDERS
         SetupPage.KEYS -> Glyph.KEYS
@@ -296,6 +299,17 @@ class SetupActivity : Activity() {
             toggle(t(R.string.capitalize_the_start_of_a), p.autoCaps) { put(Settings.AUTO_CAPS, it) }
             toggle(t(R.string.period_after_two_spaces), p.doubleSpacePeriod) { put(Settings.DOUBLE_SPACE, it) }
             toggle(t(R.string.smart_punctuation), p.smartPunctuation, t(R.string.eg_quotes_and_instead_of)) { put(Settings.SMART, it) }
+        }
+        tryIt()
+    }
+
+    private fun languagesPage() {
+        val on = Settings.langs(sp)
+        screen.group(footer = t(if (on.size > 1) R.string.swipe_the_space_bar_to else R.string.with_two_languages_swipe_the)) {
+            for (l in Lang.values()) toggle(l.title, l in on, if (on == listOf(l)) t(R.string.at_least_one_stays_on) else null) {
+                Settings.toggleLang(sp, l, it)
+                fill()
+            }
         }
         tryIt()
     }
@@ -492,7 +506,7 @@ class SetupActivity : Activity() {
             pairs = info(t(R.string.learned_pairs), learnedPairs().toString())
             action(t(R.string.delete_learned_pairs), danger = true) {
                 screen.confirm(t(R.string.delete_all_learned_pairs), t(R.string.this_cant_be_undone), t(R.string.delete_pairs)) {
-                    File(noBackupFilesDir, Settings.PAIRS_FILE).delete()
+                    for (l in Lang.values()) File(noBackupFilesDir, l.learnedPairs).delete()
                     sp.edit().putLong(Settings.CLEAR_PAIRS, System.currentTimeMillis()).apply()
                     pairs.text = "0"
                 }
@@ -526,6 +540,7 @@ class SetupActivity : Activity() {
             bullet(t(R.string.words_frequencywords_hermit_dave_based))
             bullet(t(R.string.next_words_counted_from_opus))
             bullet(t(R.string.polish_inflection_and_spelling_morfeusz))
+            bullet(t(R.string.english_words_and_spelling_scowl))
             bullet(t(R.string.emoji_search_unicode_cldr_unicode))
         }
         screen.group {
@@ -536,7 +551,9 @@ class SetupActivity : Activity() {
                     t(R.string.restore),
                 ) {
                     // Samo clear() nie powiadamia klawiatury na Androidzie 10, dopiero zapis klucza.
-                    sp.edit().clear().putLong(Settings.RESET, System.currentTimeMillis()).apply()
+                    // Języki pisania zostają: to wybór, w czym się pisze, a nie jak działa klawiatura.
+                    val langs = sp.getString(Settings.LANGS, null)
+                    sp.edit().clear().putString(Settings.LANGS, langs).putLong(Settings.RESET, System.currentTimeMillis()).apply()
                     show()
                 }
             }
@@ -652,7 +669,7 @@ class SetupActivity : Activity() {
     }
 
     private fun currentData() = BackupData(
-        read(Settings.WORDS_FILE), read(Settings.PAIRS_FILE), read(Settings.SHORTCUTS_FILE), read(Settings.PINS_FILE),
+        read(Settings.WORDS_FILE), read(Lang.PL.learnedPairs), read(Settings.SHORTCUTS_FILE), read(Settings.PINS_FILE), read(Lang.EN.learnedPairs),
     )
 
     // Już zaszyfrowana kopia czeka tu, aż użytkownik wybierze miejsce zapisu.
@@ -777,7 +794,8 @@ class SetupActivity : Activity() {
             val before = currentData()
             val after = before.merge(from)
             write(Settings.WORDS_FILE, after.words)
-            write(Settings.PAIRS_FILE, after.pairs)
+            write(Lang.PL.learnedPairs, after.pairs)
+            write(Lang.EN.learnedPairs, after.pairsEn)
             write(Settings.SHORTCUTS_FILE, after.shortcuts)
             write(Settings.PINS_FILE, after.pins)
             sp.edit().putLong(Settings.RESTORED, System.currentTimeMillis()).apply()
@@ -845,9 +863,9 @@ class SetupActivity : Activity() {
         return if (f.exists()) f.readLines().count { it.contains('\t') } else 0
     }
 
-    private fun learnedPairs(): Int {
-        val f = File(noBackupFilesDir, Settings.PAIRS_FILE)
-        return if (f.exists()) f.readLines().count { it.contains('\t') } else 0
+    private fun learnedPairs(): Int = Lang.values().sumOf { l ->
+        val f = File(noBackupFilesDir, l.learnedPairs)
+        if (f.exists()) f.readLines().count { it.contains('\t') } else 0
     }
 
     private fun pinnedCount(): Int {

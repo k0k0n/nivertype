@@ -16,25 +16,38 @@ object Words {
         else -> c
     }
 
-    fun isPolishMark(c: Char) = plain(c) != c
+    /** Znak, który ktoś musiał wpisać celowo: ogonek albo apostrof. */
+    fun isMark(c: Char) = c == '\'' || plain(c) != c
 
-    /** Małe litery bez ogonków: "Żółw" -> "zolw". */
+    fun isApostrophe(c: Char) = c == '\'' || c == '’'
+
+    /** Małe litery i prosty apostrof, tak jak w słownikach. */
+    fun lower(s: String): String = s.lowercase().replace('’', '\'')
+
+    /** Małe litery bez ogonków i apostrofów: "Żółw" -> "zolw", "don't" -> "dont". */
     fun fold(s: String): String {
-        val low = s.lowercase()
-        if (low.none(::isPolishMark)) return low
-        return buildString(low.length) { for (c in low) append(plain(c)) }
+        val low = lower(s)
+        if (low.none(::isMark)) return low
+        return buildString(low.length) { for (c in low) if (c != '\'') append(plain(c)) }
     }
 
-    /** Słowo tuż przed kursorem, same litery: "ala ma ko" -> "ko". */
+    /** Słowo tuż przed kursorem: "ala ma ko" -> "ko". Apostrof liczy się tylko między literami: "don't". */
     fun currentWord(before: CharSequence?): String {
         if (before == null) return ""
         var i = before.length
-        while (i > 0 && before[i - 1].isLetter()) i--
+        while (i > 0 && (before[i - 1].isLetter() ||
+                i < before.length && i > 1 && isApostrophe(before[i - 1]) && before[i - 2].isLetter())) i--
         return before.subSequence(i, before.length).toString()
     }
 
     /** Reszta słowa za kursorem: "wo, i dalej" -> "wo". */
-    fun wordAfter(after: CharSequence?): String = after?.takeWhile { it.isLetter() }?.toString() ?: ""
+    fun wordAfter(after: CharSequence?): String {
+        if (after == null) return ""
+        var i = 0
+        while (i < after.length && (after[i].isLetter() ||
+                isApostrophe(after[i]) && i + 1 < after.length && after[i + 1].isLetter())) i++
+        return after.subSequence(0, i).toString()
+    }
 
     /** Słowo przed spacją za kursorem: "ala ma " -> "ma". Po interpunkcji albo bez spacji: "". */
     fun previousWord(before: CharSequence?): String {
@@ -111,7 +124,7 @@ object Words {
  * jak się je pisze („Wrocław”, „YouTube”). W środku wszystko jest małymi, pisownię dodaje [display].
  * Szukanie po początku słowa bez ogonków, kolejność według częstości.
  */
-class Dictionary(ranked: List<String>) {
+class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
     private val words = Array(ranked.size) { ranked[it].lowercase() }
     private val cased = HashMap<String, String>()
     private val keys: Array<String>
@@ -170,7 +183,7 @@ class Dictionary(ranked: List<String>) {
     /** [learned]: słowa użytkownika, wchodzą między słownikowe według tego, jak często były użyte. */
     fun suggest(typed: String, limit: Int = 3, learned: UserWords? = null): List<String> {
         if (typed.isEmpty() || limit <= 0) return emptyList()
-        val low = typed.lowercase()
+        val low = Words.lower(typed)
         val prefix = Words.fold(low)
         // Pary (ranga, słowo): mniejsza ranga = lepsza podpowiedź.
         val best = ArrayList<Pair<Int, String>>(limit + 1)
@@ -197,7 +210,7 @@ class Dictionary(ranked: List<String>) {
      * wraca kursorem na gotowe słowo. [expected]: słowa, które często stoją po poprzednim, idą wyżej.
      */
     fun similar(typed: String, expected: List<String> = emptyList(), limit: Int = 3): List<String> {
-        val low = typed.lowercase()
+        val low = Words.lower(typed)
         if (low.length < 2 || !low.all { it.isLetter() }) return emptyList()
         val key = Words.fold(low)
         val found = HashMap<Int, Int>()
@@ -219,7 +232,7 @@ class Dictionary(ranked: List<String>) {
      */
     fun forEachNear(w: String, any: Boolean = false, block: (String, Boolean) -> Unit) {
         val key = Words.fold(w)
-        val marks = w.filter { Words.isPolishMark(it) }
+        val marks = w.filter { Words.isMark(it) }
         fun offer(e: String, same: Boolean) {
             var i = lowerBound(e)
             while (i < keys.size && keys[i] == e) {
@@ -234,7 +247,7 @@ class Dictionary(ranked: List<String>) {
 
     /** Czy słowo jest w słowniku (bez względu na wielkość liter). */
     fun contains(word: String): Boolean {
-        val low = word.lowercase()
+        val low = Words.lower(word)
         val key = Words.fold(low)
         var i = lowerBound(key)
         while (i < keys.size && keys[i] == key) if (words[ranks[i++]] == low) return true
@@ -263,12 +276,14 @@ class Dictionary(ranked: List<String>) {
         sentenceStart: Boolean = false, deep: Boolean = true,
         pair: ((String, String) -> Boolean)? = null, fits: ((String) -> Float)? = null,
     ): String? {
-        val low = typed.lowercase()
+        val low = Words.lower(typed)
         if (low in keep) return null
         val fix = fixTypo(typed, learned, keep, sentenceStart, deep, pair, fits)
+        // Angielskie „i” to „I”.
+        if (typed.length == 1) return cased[low]?.takeIf { it != typed }
         // Nazwa dostaje swoją pisownię, także gdy literówki nie było: "wrocław" -> "Wrocław".
         val name = cased[fix?.lowercase() ?: low] ?: return fix
-        if (typed.length < 2 || typed.drop(1).any { it.isUpperCase() }) return fix
+        if (typed.drop(1).any { it.isUpperCase() }) return fix
         return Words.matchCase(name, typed).takeIf { it != typed }
     }
 
@@ -276,13 +291,14 @@ class Dictionary(ranked: List<String>) {
         typed: String, learned: UserWords?, keep: Set<String>, sentenceStart: Boolean, deep: Boolean,
         pair: ((String, String) -> Boolean)?, fits: ((String) -> Float)?,
     ): String? {
-        if (typed.length < 2 || !typed.all { it.isLetter() }) return null
-        val low = typed.lowercase()
+        if (typed.length < 2 || !typed.all { it.isLetter() || Words.isApostrophe(it) }) return null
+        val low = Words.lower(typed)
         // Skróty i nazwy w stylu "USA", "iPhone", "McDonald": bez poprawiania.
         if (typed.drop(1).any { it.isUpperCase() }) return strayShift(typed, low, learned, keep)
         if (low in keep) return null
+        if ('\'' in low) return movedApostrophe(low)?.let { Words.matchCase(it, typed) }
         // Przyimek stuknięty dwa razy: „ww domu”.
-        if (low in DOUBLED) return Words.matchCase(low.take(1), typed)
+        if (low in lang.doubled) return Words.matchCase(low.take(1), typed)
         // Nauczone słowo chroni, chyba że to słowo ze słownika bez ogonków ("ktore"): takie
         // trafiały do nauczonych w 0.9, zanim była autokorekta.
         if ((learned?.count(low) ?: 0) >= UserWords.MIN_USES && !isFoldTwin(low)) return null
@@ -293,25 +309,25 @@ class Dictionary(ranked: List<String>) {
         val name = typed[0].isUpperCase() && !sentenceStart
 
         if (known < 0) {
-            FIXED[key]?.let { return Words.matchCase(it, typed) }
+            lang.fixed[key]?.let { return Words.matchCase(it, typed) }
             bestFolded(key, low)?.let { return Words.matchCase(slip(key, low, it, fits) ?: it, typed) }
         }
         if (low.length < 3 || name) return null
         // Bez samogłosek to zwykle skrót ("nwm", "pzdr"). Poprawiamy tylko trafienie w sąsiedni klawisz
         // zamiast w samogłoskę i tylko na bardzo częste słowo: "jwst" -> "jest", "gdt" -> "gdy".
         if (low.none { it in VOWELS }) {
-            return if (known < 0 && low !in SHORT_FORMS) noVowel(key, fits)?.let { Words.matchCase(it, typed) } else null
+            return if (known < 0 && low !in lang.shortForms) noVowel(key, fits)?.let { Words.matchCase(it, typed) } else null
         }
 
         // "nie" z czasownikiem napisane razem: "niewiem" -> "nie wiem", "niemam" -> "nie mam".
-        if (low.startsWith("nie") && low.length > 4) {
+        if (lang == Lang.PL && low.startsWith("nie") && low.length > 4) {
             val rest = low.substring(3)
             val verb = if (rest in NIE_VERBS) rest else if (known < 0) closest(rest).let { if (it >= 0) words[it] else rest } else rest
             if (verb in NIE_VERBS) return Words.matchCase("nie $verb", typed)
             if (known < 0 && rest.length >= 4) oneSlip(rest).let { if (it >= 0 && words[it] in NIE_VERBS) return Words.matchCase("nie " + words[it], typed) }
         }
         // Chybiony klawisz w samym „nie”: „noewiem”.
-        if (known < 0 && low.length >= 6 && low.substring(3) in NIE_VERBS && Typos.onlyNeighbors(low.substring(0, 3), "nie", 1))
+        if (lang == Lang.PL && known < 0 && low.length >= 6 && low.substring(3) in NIE_VERBS && Typos.onlyNeighbors(low.substring(0, 3), "nie", 1))
             return Words.matchCase("nie " + low.substring(3), typed)
 
         val joined = if (known < 0 && pair != null) splitPair(low, pair) else null
@@ -320,11 +336,11 @@ class Dictionary(ranked: List<String>) {
         val oddEnd = known < 0 && key.length >= 6 && key.takeLast(2) !in endings
         // Brakująca w słowniku odmiana ("wyglądowo", gdy jest tylko rzadkie "wyglądowi"): zostaje.
         // Zmieniamy je tylko na bardzo częste słowo, i to nie na końcu: "zorbić" -> "zrobić".
-        val inflected = known < 0 && joined == null && !oddEnd && looksLikeInflection(key)
+        val inflected = lang == Lang.PL && known < 0 && joined == null && !oddEnd && looksLikeInflection(key)
 
         var bestCost = if (inflected) INFLECTED_RANK else maxRank1(key.length)
         var best: String? = null
-        val marks = low.filter { Words.isPolishMark(it) }
+        val marks = low.filter { Words.isMark(it) }
         // Zgubiona albo dodatkowa litera to rzadsza pomyłka niż sąsiedni klawisz: ranga x2.
         fun cost(rank: Int, e: String) = if (e.length == key.length) rank else rank * 2
         // Słowo, które często stoi po poprzednim, liczy się jak odpowiednio częstsze.
@@ -362,9 +378,9 @@ class Dictionary(ranked: List<String>) {
             // Przed przysłówkiem przyimka nie ma: „wrewelacyjnie” -> „rewelacyjnie”.
             // "wnajbliższym": zamiast kasować pierwszą literę, oddzielamy ją jako przyimek albo spójnik.
             val b = low.substring(1)
-            val alone = pair != null && it == b && (!b.endsWith("nie") || pair(low.substring(0, 1), b)) && low[0].toString() in SINGLE &&
+            val alone = pair != null && it == b && (!b.endsWith("nie") || pair(low.substring(0, 1), b)) && low[0].toString() in lang.single &&
                 low[0] != b[0] && low[0] !in Typos.neighbors(key[1])
-            return Words.matchCase(if (alone) low.substring(0, 1) + " " + display(b) else it, typed)
+            return Words.matchCase(if (alone) display(low.substring(0, 1)) + " " + display(b) else it, typed)
         }
 
         if (inflected) return null
@@ -372,6 +388,15 @@ class Dictionary(ranked: List<String>) {
         if (deep) splitLong(low, pair)?.let { return Words.matchCase(it, typed) }
         if (deep && pair != null) splitPlain(low)?.let { return Words.matchCase(it, typed) }
         if (deep && low.length >= 5) twoEdits(key, marks, fits)?.let { return Words.matchCase(it, typed) }
+        return null
+    }
+
+    /** Apostrof nie w tym miejscu: „do'nt” -> „don't”. Innych słów z apostrofem nie ruszamy („Kennedy'ego”). */
+    private fun movedApostrophe(low: String): String? {
+        if (rankOf(low) >= 0) return null
+        val key = Words.fold(low)
+        var i = lowerBound(key)
+        while (i < keys.size && keys[i] == key) words[ranks[i++]].let { if ('\'' in it) return it }
         return null
     }
 
@@ -388,13 +413,13 @@ class Dictionary(ranked: List<String>) {
             val a = low.substring(0, i)
             val b = low.substring(i + 1)
             // „numerbloku” to „numer bloku”, a nie „numer loku”: tu litera nie jest chybioną spacją.
-            if (a.length == 1 && a !in SINGLE || b.length < 4 ||
+            if (a.length == 1 && a !in lang.single || b.length < 4 ||
                 low.length - i > 4 && closest(low.substring(i)) in 0 until HIDDEN_RANK) continue
             val x = if (a.length == 1) 0 else closest(a)
             val y = closest(b)
             if (x !in 0 until (if (a.length < 4) PLAIN_SHORT else PLAIN_RANK) || y !in 0 until PLAIN_RANK || x + y >= best) continue
             best = x + y
-            out = (if (a.length == 1) a else display(words[x])) + " " + display(words[y])
+            out = (if (a.length == 1) display(a) else display(words[x])) + " " + display(words[y])
         }
         return out
     }
@@ -497,7 +522,7 @@ class Dictionary(ranked: List<String>) {
         for (i in 1 until low.length) {
             val a = low.substring(0, i)
             val b = low.substring(i)
-            if (a.length == 1 && a !in SINGLE || b.length == 1 && b !in SINGLE) continue
+            if (a.length == 1 && a !in lang.single || b.length == 1 && b !in lang.single) continue
             // Także bez ogonków: „nobede” -> „no będę”.
             val ra = closest(a)
             val rb = closest(b)
@@ -516,7 +541,7 @@ class Dictionary(ranked: List<String>) {
         if (low.length < 4) return null
         var best: Pair<Int, String>? = null
         fun offer(a: String, b: String, times: Int) {
-            if (a.length == 1 && a !in SINGLE || b.length == 1 && b !in SINGLE) return
+            if (a.length == 1 && a !in lang.single || b.length == 1 && b !in lang.single) return
             // Ta sama litera dwa razy to podwójne stuknięcie: "ziemii", "wwoda".
             if (a.length == 1 && a[0] == b[0] || b.length == 1 && a.last() == b[0]) return
             val ra = closest(a)
@@ -575,7 +600,7 @@ class Dictionary(ranked: List<String>) {
                     if (r >= TYPO_PART_RANK || c >= bestCost) continue
                     val (x, y) = if (ra < 0) words[r] to good else good to words[r]
                     // Dwa bardzo częste słowa nie muszą być w danych obok siebie.
-                    if (pair(x, y) || r < SPLIT_RANK && good.length > 2 || r < SLIP_PART && good in BEFORE_ANY && typo.length > 4) { bestCost = c; best = display(x) + " " + display(y) }
+                    if (pair(x, y) || r < SPLIT_RANK && good.length > 2 || r < SLIP_PART && good in lang.beforeAny && typo.length > 4) { bestCost = c; best = display(x) + " " + display(y) }
                 }
             }
         }
@@ -658,7 +683,7 @@ class Dictionary(ranked: List<String>) {
      * Takich nie uczymy się i nie podpowiadamy: to literówka, nie nowe słowo.
      */
     fun isFoldTwin(word: String): Boolean {
-        val low = word.lowercase()
+        val low = Words.lower(word)
         if (rankOf(low) >= 0) return false
         val key = Words.fold(low)
         val i = lowerBound(key)
@@ -691,7 +716,7 @@ class Dictionary(ranked: List<String>) {
 
     /** Ranga słowa w słowniku (0 = najczęstsze) albo -1. */
     fun rankOf(word: String): Int {
-        val low = word.lowercase()
+        val low = Words.lower(word)
         val key = Words.fold(low)
         var i = lowerBound(key)
         while (i < keys.size && keys[i] == key) {
@@ -704,7 +729,7 @@ class Dictionary(ranked: List<String>) {
     /** Ogonek wpisany ręcznie musi się zgadzać: "że" nie podpowie "ze". */
     private fun sameMarks(typed: String, word: String): Boolean {
         for (j in typed.indices) {
-            if (Words.isPolishMark(typed[j]) && (j >= word.length || word[j] != typed[j])) return false
+            if (Words.isMark(typed[j]) && (j >= word.length || word[j] != typed[j])) return false
         }
         return true
     }
@@ -763,8 +788,6 @@ class Dictionary(ranked: List<String>) {
         private const val PLAIN_RANK = 6_000
         private const val PLAIN_SHORT = 300
         private const val ENDINGS_RANK = 60_000
-        /** Krótkie słowa, które stoją prawie przed wszystkim: „tovkozemy” -> „to możemy”. */
-        private val BEFORE_ANY = setOf("to", "no", "co", "tu")
         /** Tyle razy częstsze musi być słowo obok, żeby przebić rzadkie słowo bez ogonków. */
         private const val SLIP = 30
         private const val SLIP_PART = 300
@@ -827,45 +850,18 @@ class Dictionary(ranked: List<String>) {
                 "dzwoń zabija straciliśmy przyjąć zostałeś robiłeś dotrzeć pospiesz działa niewiem wiesz mam ma może było lubię muszę " +
                 "miałem miałam miałeś miałaś cierpię znoszę chciałbym chciałabym"
             ).split(' ').toSet()
-        /** Częste błędy, których nie złapie ani jedna literówka, ani para słów. Klucz bez ogonków. */
-        private val FIXED = mapOf(
-            "wziasc" to "wziąć", "poszlem" to "poszedłem", "przyszlem" to "przyszedłem",
-            "wyszlem" to "wyszedłem", "poszles" to "poszedłeś", "przyszles" to "przyszedłeś",
-            "wlanczac" to "włączać", "wylanczac" to "wyłączać", "conajmniej" to "co najmniej",
-            "wrazie" to "w razie", "poczym" to "po czym", "pokolei" to "po kolei", "poraz" to "po raz",
-            "codzien" to "co dzień", "wogle" to "w ogóle",
-            // Bez ogonków trafiałyby na inne słowo („kóry” na „kory”) albo mają dwie pomyłki naraz.
-            "kory" to "który", "kedy" to "kiedy", "chod" to "chodź", "zabi" to "zabić", "sobe" to "sobie",
-            "posc" to "pójść", "spojz" to "spójrz", "spojzec" to "spojrzeć", "uwiez" to "uwierz",
-            "uwiezyc" to "uwierzyć", "jezli" to "jeśli", "znalesc" to "znaleźć", "pozadku" to "porządku",
-            "wpozadku" to "w porządku", "krotce" to "wkrótce", "wydazylo" to "wydarzyło", "wydazyc" to "wydarzyć",
-            "wrescie" to "wreszcie", "powinam" to "powinnam", "powinas" to "powinnaś", "powinen" to "powinien",
-            "powienien" to "powinien", "powinnac" to "powinna", "takis" to "taki", "muse" to "muszę",
-            "powiedzila" to "powiedziała", "ostania" to "ostatnia", "wygladzasz" to "wyglądasz",
-            "rzadnych" to "żadnych", "rzadnego" to "żadnego", "rzadnej" to "żadnej", "rzadnym" to "żadnym",
-            "rzadna" to "żadna", "zadem" to "żaden", "milliony" to "miliony", "niom" to "nią",
-        )
         /** Rzadkie słowo ze słownika zmieniamy na co najmniej tyle razy częstsze. */
         const val KNOWN_RATIO = 200
         /** Dalej niż to miejsce słowo uchodzi za literówkę także wtedy, gdy poprawka pasuje do poprzedniego słowa. */
         private const val HIDDEN_RANK = 100_000
-        private val DOUBLED = setOf("ww", "zz", "ii")
-        /** Jednoliterowe słowa, które mogą być kawałkiem przy zgubionej spacji. */
-        private val SINGLE = setOf("a", "i", "o", "u", "w", "z")
         private const val VOWELS = "aeiouyąęó"
         /** Słowo bez samogłosek poprawiamy tylko na słowo z tylu najczęstszych (bliżej, gdy pasuje do poprzedniego). */
         private const val NO_VOWEL_RANK = 1500
         /** To, co wygląda na nieznaną odmianę, poprawiamy tylko na słowo z tylu najczęstszych. */
         private const val INFLECTED_RANK = 1000
-        /** Skróty bez samogłosek, które ktoś pisze celowo, a słownik ich nie zna. */
-        val SHORT_FORMS = (
-            "nwm nmg wgl jbc pzdr btw bdb spk thx tks pls plz mhm hmm brb wtf kck dzk dzks npm ztcp rly srly tbh nvm " +
-                "tldr txt pdf xdd mgr dst ndst tzn tzw pkt szt str tys mld mln mjr ppłk płk grr brr wrr pst psst bzz trr " +
-                "dkg dag wlkp snp smh jkbc kmwtw cdn cnd vlc gps gsm www wrz lst dsc ktp kpt ssd hdd usb rtv pkp pks zus nfz prl bmw kfc hbo"
-            ).split(' ').toSet()
 
         /** Plik: jedno słowo w linii, od najczęstszego. */
-        fun parse(text: String): Dictionary {
+        fun parse(text: String, lang: Lang = Lang.PL): Dictionary {
             val list = ArrayList<String>(400_000)
             var start = 0
             while (start < text.length) {
@@ -874,12 +870,12 @@ class Dictionary(ranked: List<String>) {
                 if (w.isNotEmpty()) list += w
                 start = end + 1
             }
-            return Dictionary(list)
+            return Dictionary(list, lang)
         }
     }
 }
 
-/** Literówki na polskim QWERTY. Działa na słowach bez ogonków (po [Words.fold]). */
+/** Literówki na QWERTY. Działa na słowach bez ogonków (po [Words.fold]). */
 object Typos {
     private val rows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
     // Przesunięcie rzędów jak na klawiaturze: a pod q-w, z pod s-d.
@@ -1119,7 +1115,7 @@ class NextWords private constructor(private val data: ByteArray, private val slo
 
     /** [prev]: słowo przed kursorem (wielkość liter bez znaczenia). */
     fun suggest(prev: String, learned: UserPairs? = null, limit: Int = 3): List<String> {
-        val p = prev.lowercase()
+        val p = Words.lower(prev)
         val out = ArrayList<String>(limit)
         learned?.next(p)?.forEach { if (it !in out && out.size < limit) out += it }
         fromFile(p)?.split(' ')?.forEach { if (it !in out && out.size < limit) out += it }
@@ -1201,8 +1197,8 @@ class UserPairs(private val maxPairs: Int = 5000) {
     val size get() = total
 
     fun learn(prev: String, word: String) {
-        val a = prev.lowercase()
-        val b = word.lowercase()
+        val a = Words.lower(prev)
+        val b = Words.lower(word)
         if (!ok(a) || !ok(b)) return
         val m = counts.getOrPut(a) { HashMap() }
         if (b !in m) total++
@@ -1215,7 +1211,7 @@ class UserPairs(private val maxPairs: Int = 5000) {
 
     /** Następne słowa użyte co najmniej dwa razy, od najczęstszego. */
     fun next(prev: String): List<String> =
-        counts[prev.lowercase()]?.entries?.filter { it.value >= MIN_USES }
+        counts[Words.lower(prev)]?.entries?.filter { it.value >= MIN_USES }
             ?.sortedByDescending { it.value }?.map { it.key } ?: emptyList()
 
     /** Zapis się nie udał: spróbujemy przy następnej okazji. */
@@ -1252,7 +1248,7 @@ class UserPairs(private val maxPairs: Int = 5000) {
     companion object {
         const val MIN_USES = 2
 
-        private fun ok(w: String) = w.isNotEmpty() && w.length <= 40 && w.all { it.isLetter() }
+        private fun ok(w: String) = w.isNotEmpty() && w.length <= 40 && w.all { it.isLetter() || it == '\'' }
 
         fun parse(text: String, maxPairs: Int = 5000): UserPairs {
             val u = UserPairs(maxPairs)

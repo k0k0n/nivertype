@@ -6,6 +6,8 @@
 //
 // BITY: rozmiar tablicy (2^BITY par po 8 bajtów). Próbka: co CO-ta linia od linii OD. Gdy OD > 0,
 // dalsze linie w ogóle nie są liczone (inne filmy). Linie z pomin.txt też nie są liczone.
+// BEZ_PIERWSZEGO=1: nie liczy pierwszego słowa linii. NLLB jest ułożone alfabetycznie, więc gdy bierzemy tylko
+// jego początek, pierwsze słowa byłyby zawyżone.
 // Wynik: liczby 64-bitowe, (słowo << 44) | (następne << 24) | ile razy; słowo = numer linii w slowa.txt.
 #include <cstdint>
 #include <cstdio>
@@ -44,6 +46,16 @@ static int litera(const char* s, ssize_t zostalo) {
     if (a == 0xC5) return b == 0x82 || b == 0x84 || b == 0x9B || b == 0xBA || b == 0xBC ? 2 : 0;
     return 0;
 }
+// ’ na zwykły apostrof, żeby „don’t” i „don't” były jednym słowem. Zwraca nową długość.
+static ssize_t apostrofy(char* s, ssize_t n) {
+    if (!strstr(s, "\xE2\x80\x99")) return n;
+    ssize_t j = 0;
+    for (ssize_t i = 0; i < n;) {
+        if (i + 2 < n && !memcmp(s + i, "\xE2\x80\x99", 3)) { s[j++] = '\''; i += 3; } else s[j++] = s[i++];
+    }
+    s[j] = 0;
+    return j;
+}
 static u64 mieszaj(u64 x) { x ^= x >> 31; x *= 0x9E3779B97F4A7C15ull; return x ^ (x >> 29); }
 
 static vector<u64> t;
@@ -80,8 +92,8 @@ int main(int argc, char** argv) {
     if (argc > 7) { ifstream f(argv[7]); string l; while (getline(f, l)) { male(&l[0], l.size()); pomin.insert(skrot(l)); } }
     // Powtórzone dłuższe linie (kilka wersji napisów, kopie stron) liczymy raz; 2^28 odcisków.
     vector<uint32_t> byly(1u << 28, 0);
-    const char* STOPKA[] = {"napisy", "napisów", "ripowa", "synchro", "korekta", "tłumaczenie", "subtitle", "www", "http"};
-    bool filmy = od > 0;
+    const char* STOPKA[] = {"napisy", "napisów", "ripowa", "synchro", "korekta", "tłumaczenie", "subtitle", "corrected by", "sync by", "www", "http"};
+    bool filmy = od > 0, bezPierwszego = getenv("BEZ_PIERWSZEGO");
     char* l = nullptr;
     size_t cap = 0;
     ssize_t n;
@@ -97,6 +109,7 @@ int main(int argc, char** argv) {
         bool dop = linie % co == 0;
         if (filmy && linie >= od) { if (dop) { fputs(l, proba); fputc('\n', proba); } continue; }
         if (!filmy && dop) { fputs(l, proba); fputc('\n', proba); }
+        n = apostrofy(l, n);
         male(l, n);
         u64 h = skrot(string_view(l, n));
         if (n > 25) {
@@ -109,6 +122,7 @@ int main(int argc, char** argv) {
         if (!pomin.empty() && pomin.count(h)) continue;
         if (filmy) { bool zle = false; for (auto s : STOPKA) if (strstr(l, s)) { zle = true; break; } if (zle) continue; }
         u64 poprz = 0;
+        bool pierwsze = bezPierwszego;
         for (ssize_t i = 0; i < n;) {
             int d = litera(l + i, n - i);
             if (!d) {
@@ -118,9 +132,11 @@ int main(int argc, char** argv) {
                 continue;
             }
             ssize_t p = i;
-            while (i < n && (d = litera(l + i, n - i))) i += d;
+            // Apostrof między literami należy do słowa („don't”).
+            while (i < n && ((d = litera(l + i, n - i)) || (l[i] == '\'' && i + 1 < n && litera(l + i + 1, n - i - 1) && (d = 1)))) i += d;
             auto w = nr.find(string_view(l + p, i - p));
-            u64 id = w == nr.end() ? 0 : w->second;
+            u64 id = w == nr.end() || pierwsze ? 0 : w->second;
+            pierwsze = false;
             if (poprz && id) { dodaj(poprz << 20 | id, 1); par++; if (zajete * 10 > t.size() * 7) przerzedz(); }
             poprz = id;
         }

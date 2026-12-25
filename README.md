@@ -1,9 +1,9 @@
 # Nivertype
 
-Polska klawiatura na Androida: autokorekta, podpowiedzi i pisanie gestem działają **na telefonie**, bez wysyłania tego, co piszesz.
+Polska i angielska klawiatura na Androida: autokorekta, podpowiedzi i pisanie gestem działają **na telefonie**, bez wysyłania tego, co piszesz.
 Od autora launchera [Nivert](https://github.com/k0k0n/nivert).
 
-*Nivertype is a Polish keyboard for Android with on-device autocorrect, suggestions and swipe typing. The interface is in English and Polish.*
+*Nivertype is a Polish and English keyboard for Android with on-device autocorrect, suggestions and swipe typing. The interface is in English and Polish.*
 
 <p align="center">
   <img src="docs/zrzuty/klawiatura.png" width="48%" alt="Klawiatura z podpowiedziami, ciemny motyw">
@@ -15,8 +15,9 @@ Od autora launchera [Nivert](https://github.com/k0k0n/nivert).
 
 ## Co potrafi
 - Autokorekta po polsku: ogonki, literówki, zgubione spacje i poprawki z sąsiednich słów
+- Pisanie po angielsku z własnym słownikiem i autokorektą; język zmienia przesunięcie palcem po spacji
 - Pisanie gestem i podpowiadanie następnego słowa
-- Emoji z szukaniem po polsku
+- Emoji z szukaniem po polsku i angielsku
 - Historia schowka i przypięte teksty
 - Zamiana skrótów na całe zdania
 - Tryb jednej ręki, rząd cyfr, własne klawisze obok spacji, regulowana wysokość
@@ -58,6 +59,7 @@ Kotlin bez Compose, rysowanie na `Canvas`, `minSdk 29`, `targetSdk 35`, Java 17.
 - `KeyboardView.kt`: wygląd, dotyk, kolory (`Theme`)
 - `KeyboardService.kt`: połączenie z systemem i polem tekstowym
 - `Suggest.kt`, `Neighbors.kt`, `Swipe.kt`: podpowiedzi, autokorekta i pisanie gestem
+- `Lang.kt`: różnice między językami pisania
 - `SetupActivity.kt` i `ui/`: ustawienia
 - `res/values` i `res/values-pl`: teksty po angielsku i polsku, w kodzie przez `t()`
 - `ota/`: aktualizacje, jedyny kod łączący się z internetem
@@ -78,6 +80,11 @@ Wielkie litery i odmianę nazwisk odświeża `tools/aktualizacja.py`. Po każdej
 Poprawki z sąsiednich słów (`kontekst.bin`) buduje `tools/kontekst.py` z liczb par słów z tych samych
 zbiorów OPUS; w pliku są same odciski i liczby.
 
+### Angielski
+`app/src/main/assets/slowa_en.txt` (ok. 169 tys. słów, od najczęstszych) powstaje skryptem `tools/slownik_en.py`. Które słowa
+istnieją i jak się je pisze, mówi [SCOWL](http://wordlist.aspell.net) (Kevin Atkinson, tekst licencji: `licencje/SCOWL.txt`),
+a jak często padają: `en_full.txt` z FrequencyWords i lista angielska z wordfreq, obie CC BY-SA 4.0.
+
 ## Następne słowo
 `app/src/main/assets/pary.txt` (ok. 154 tys. słów, do 20 najczęstszych następnych; pasek pokazuje 3, reszta pomaga gestom) powstaje
 skryptem `tools/pary.py` z liczb, które `tools/licz_pary.cpp` zbiera strumieniem z polskich korpusów
@@ -85,11 +92,13 @@ skryptem `tools/pary.py` z liczb, które `tools/licz_pary.cpp` zbiera strumienie
 Corpora from Movie and TV Subtitles*, LREC 2016) i NLLB v1 (teksty z internetu, waga 0,3). Ponad 2 mld par, tylko słowa ze
 słownika, bez wulgaryzmów; samego tekstu nie zapisujemy.
 
+Angielskie `pary_en.txt` i `kontekst_en.bin` powstają tak samo z angielskich części tych korpusów (z NLLB pierwsze 9 GB).
+
 ## Emoji
 `app/src/main/assets/emoji_pl.txt` i `emoji_en.txt` (nazwy i słowa kluczowe do szukania emoji) powstają
 skryptem `tools/emoji.py` z `common/annotations/pl.xml` i `en.xml` z [Unicode CLDR](https://github.com/unicode-org/cldr),
 licencja Unicode License v3 (tekst: `licencje/UNICODE-LICENSE.txt`). Nazwy flag dopisane ręcznie.
 
 ## Licencja
-Kod: [GPL-3.0](LICENSE). Listy słów (`slowa.txt`, `pary.txt`, `kontekst.bin` i pliki `.txt` w `tools/`): [CC BY-SA 4.0](licencje/CC-BY-SA-4.0.txt).
+Kod: [GPL-3.0](LICENSE). Listy słów (`slowa*.txt`, `pary*.txt`, `kontekst*.bin` i pliki `.txt` w `tools/`): [CC BY-SA 4.0](licencje/CC-BY-SA-4.0.txt).
 Pozostałe teksty licencji są w katalogu [`licencje`](licencje).

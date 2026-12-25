@@ -40,7 +40,7 @@
     <string name="slide_your_finger_across_the">przeciągnij palcem po literach słowa</string>
     <string name="punctuation_and_capitals">Interpunkcja i wielkie litery</string>
     <string name="commas_before_conjunctions">Przecinki przed spójnikami</string>
-    <string name="polish_rules_eg_wiem_e">np. „wiem, że”, „dom, w którym”</string>
+    <string name="polish_rules_eg_wiem_e">tylko po polsku, np. „wiem, że”, „dom, w którym”</string>
     <string name="capitalize_the_start_of_a">Wielka litera na początku zdania</string>
     <string name="period_after_two_spaces">Kropka po dwóch spacjach</string>
     <string name="smart_punctuation">Inteligentna interpunkcja</string>
@@ -68,7 +68,7 @@
     <string name="emoji_panel">Panel emoji</string>
     <string name="emoji_size">Wielkość emoji</string>
     <string name="per_row">%1$s w rzędzie</string>
-    <string name="recently_used_emoji_stay_on">Ostatnio użyte emoji są tylko na tym telefonie: same emoji, bez tekstu. Szukanie emoji: polskie opisy z Unicode CLDR.</string>
+    <string name="recently_used_emoji_stay_on">Ostatnio użyte emoji są tylko na tym telefonie: same emoji, bez tekstu. Szukanie emoji: opisy z Unicode CLDR.</string>
     <string name="remember_recent_emoji">Zapamiętuj ostatnie emoji</string>
     <string name="clear_recent_emoji">Wyczyść ostatnie emoji</string>
     <string name="clear_recent_emoji_2">Wyczyścić ostatnie emoji?</string>
@@ -267,7 +267,7 @@
     <string name="no_speech_recognition_service">Brak usługi rozpoznawania mowy</string>
     <string name="listening">Słucham…</string>
     <string name="microphone_not_allowed">Brak zgody na mikrofon</string>
-    <string name="no_polish_speech_model_on">Brak polskiego modelu mowy na telefonie</string>
+    <string name="no_speech_model_on_this_phone">Brak modelu mowy na telefonie: %1$s</string>
     <string name="no_network_for_speech_recognition">Brak sieci dla rozpoznawania mowy</string>
     <string name="couldnt_recognize_the_speech">Nie udało się rozpoznać mowy</string>
     <string name="go">Idź</string>
@@ -366,4 +366,10 @@
     <string name="no">nr %1$s</string>
     <string name="no_internet_connection">Brak połączenia z internetem</string>
     <string name="github_isnt_responding_try_again">GitHub nie odpowiada, spróbuj za chwilę</string>
+    <string name="typing_languages">Języki pisania</string>
+    <string name="language_polish_english_switch_space">język polski angielski english dwa języki zmiana przełączanie spacja</string>
+    <string name="swipe_the_space_bar_to">Przesuń palcem po spacji w lewo albo w prawo, żeby zmienić język. Nazwa bieżącego jest na spacji. Każdy język ma swój słownik, autokorektę i następne słowa.</string>
+    <string name="with_two_languages_swipe_the">Włącz drugi język, a potem zmieniaj je, przesuwając palcem po spacji.</string>
+    <string name="at_least_one_stays_on">jeden język zawsze zostaje</string>
+    <string name="english_words_and_spelling_scowl">Angielskie słowa i pisownia: SCOWL (Kevin Atkinson), na własnej otwartej licencji; częstości z FrequencyWords i wordfreq.</string>
 </resources>

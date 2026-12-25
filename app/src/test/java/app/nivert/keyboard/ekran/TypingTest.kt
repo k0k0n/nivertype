@@ -438,7 +438,7 @@ class TypingTest : ServiceCase() {
     @Test
     fun gestPoPoprzednimSlowie() {
         kontekst()
-        s.ustaw("next", null)
+        pack.ustaw("next", null)
         val keys = HashMap<Char, Pt>()
         listOf("qwertyuiop" to 0f, "asdfghjkl" to 0.5f, "zxcvbnm" to 1.5f).forEachIndexed {
             r,
@@ -447,7 +447,7 @@ class TypingTest : ServiceCase() {
         }
         val a = Swipe.resample(Swipe.idealPath("tez", keys)!!, 60)
         val b = Swipe.resample(Swipe.idealPath("teraz", keys)!!, 60)
-        val fits = (s.pole("fixer") as ContextFixer).fits("czasami")
+        val fits = (pack.pole("fixer") as ContextFixer).fits("czasami")
         fun slowo(p: List<Pt>, f: ((String) -> Float)?) =
             Swipe.decode(p, keys, 108f, dict, 3, fits = f).first()
         val ruch =

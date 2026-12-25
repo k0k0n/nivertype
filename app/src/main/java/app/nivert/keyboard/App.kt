@@ -8,6 +8,14 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         texts = resources
+        // W procesie aktualizacji ustawień nie ruszamy.
+        if (getProcessName() == packageName) firstLanguage()
+    }
+
+    private fun firstLanguage() {
+        val info = packageManager.getPackageInfo(packageName, 0)
+        val mine = resources.configuration.locales
+        Settings.firstLang(Settings.prefs(this), info.firstInstallTime == info.lastUpdateTime, (0 until mine.size()).map { mine[it].language })
     }
 }
 

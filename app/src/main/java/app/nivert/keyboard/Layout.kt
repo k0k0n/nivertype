@@ -72,7 +72,7 @@ object Layouts {
         Extra.MIC -> Spec(KeyType.MIC, weight = weight)
     }
 
-    private fun rows(page: Page, extras: BottomRow): List<List<Spec>> {
+    private fun rows(page: Page, extras: BottomRow, lang: Lang): List<List<Spec>> {
         val bksp = Spec(KeyType.BACKSPACE, weight = 1.25f, padL = 0.25f)
         val pageKey = if (page == Page.LETTERS) Spec(KeyType.PAGE, "?123", 1.25f, target = Page.NUMBERS)
             else Spec(KeyType.PAGE, "ABC", 1.25f, target = Page.LETTERS)
@@ -101,7 +101,7 @@ object Layouts {
             )
             Page.NUMBERS -> listOf(
                 chars(DIGITS),
-                chars("@ # zł _ & - + ( ) /"),
+                chars(if (lang == Lang.PL) "@ # zł _ & - + ( ) /" else "@ # $ _ & - + ( ) /"),
                 listOf(Spec(KeyType.PAGE, "=\\<", 1.25f, padR = 0.25f, target = Page.SYMBOLS)) +
                     chars("* \" ' : ; ! ?") + bksp,
                 bottom,
@@ -122,9 +122,9 @@ object Layouts {
      */
     fun build(
         page: Page, width: Float, top: Float, rowH: Float, gapX: Float, gapY: Float,
-        extras: BottomRow = BottomRow(), digitsH: Float = 0f,
+        extras: BottomRow = BottomRow(), digitsH: Float = 0f, lang: Lang = Lang.PL,
     ): List<Key> {
-        val rows = rows(page, extras)
+        val rows = rows(page, extras, lang)
         if (digitsH <= 0f) return place(rows, width, top, rowH, gapX, gapY)
         val below = if (page == Page.NUMBERS) listOf(chars("% = € $ < > [ ] { }")) + rows.drop(1) else rows
         return place(listOf(chars(DIGITS)), width, top, digitsH, gapX, gapY) +
@@ -192,6 +192,13 @@ object TextLogic {
         "." to ", ? ! : ; - …", "," to ". ? ! : ; -", "?" to "¿", "!" to "¡", "'" to "’ ‘", "0" to "°", "%" to "‰", "=" to "≠ ≈",
     ).mapValues { it.value.split(" ") }
 
+    /** W angielskim ogonki są rzadkie: najpierw cyfra, potem litery z innych języków, a polskie na końcu. */
+    private val english = mapOf(
+        "a" to "à á â ä ã å æ ą", "c" to "ç ć č", "e" to "é è ê ë ę", "i" to "í î ï ì", "l" to "ł", "n" to "ñ ń",
+        "o" to "ó ö ô ò õ ø œ", "s" to "ß š ś", "u" to "ü ú û ù", "y" to "ý ÿ", "z" to "ž ż ź", "x" to "",
+        "$" to "€ £ ¥ zł", "\"" to "“ ” « »",
+    ).mapValues { it.value.split(" ").filter(String::isNotEmpty) }
+
     /** Przytrzymany mikrofon: znaki bez wchodzenia w „123”, gdy obok spacji nie ma kropki. */
     val micVariants = listOf(".", ",", "?", "!", ":", ";", "-")
 
@@ -203,10 +210,10 @@ object TextLogic {
      * Cyfra jest pierwsza, chyba że litera ma polski znak: wtedy zaraz po nim.
      * [digits] = false: bez cyfr, bo stoją w osobnym rzędzie.
      */
-    fun variantsOf(label: String, digits: Boolean = true): List<String> {
-        val list = variants[label] ?: emptyList()
+    fun variantsOf(label: String, digits: Boolean = true, lang: Lang = Lang.PL): List<String> {
+        val list = english[label]?.takeIf { lang == Lang.EN } ?: variants[label] ?: emptyList()
         val digit = digitOf(label)?.takeIf { digits } ?: return list
-        val at = if (label == "e" || label == "o") 1 else 0
+        val at = if (lang == Lang.EN) 0 else if (label == "e" || label == "o") 1 else 0
         return list.take(at) + digit + list.drop(at)
     }
 
@@ -215,17 +222,19 @@ object TextLogic {
         if (upper && s.length == 1 && s != "ß") s.uppercase() else s
 
     /** „a ”, „w ”, „że ”: tu zdanie się nie kończy, więc druga spacja to pomyłka (nie wchodzi ani ona, ani kropka). */
-    fun spaceIsExtra(before: CharSequence?): Boolean {
+    fun spaceIsExtra(before: CharSequence?, lang: Lang = Lang.PL): Boolean {
         if (before == null || before.length < 2 || before[before.length - 1] != ' ') return false
         val word = before.dropLast(1).takeLastWhile { it.isLetterOrDigit() }.toString()
         // Wielkie „A” na końcu to raczej nazwa („witamina A.”).
-        return word in NOT_LAST
+        return word in if (lang == Lang.PL) NOT_LAST else NOT_LAST_EN
     }
 
     private val NOT_LAST = (
         "a i w z o u ze we ale że żeby bo oraz albo lub czy jeśli jeżeli gdy do na po od za przed przy nad pod dla bez przez " +
             "który która które którzy której którego których którym którą"
         ).split(' ').toSet()
+
+    private val NOT_LAST_EN = "a an the and or but because if my your our their every".split(' ').toSet()
 
     /** Czy drugi stuk w spację ma zamienić "słowo " na "słowo. ". */
     fun doubleSpaceMakesPeriod(before: CharSequence?): Boolean {
@@ -234,19 +243,22 @@ object TextLogic {
         return c.isLetterOrDigit() || c == ')' || c == '"' || c == '”'
     }
 
+    private fun openingQuote(lang: Lang) = if (lang == Lang.PL) '„' else '“'
+
     /** Zamiana znaku przy wpisywaniu: ile znaków przed kursorem usunąć i co wstawić. */
     data class Smart(val delete: Int, val text: String)
 
     /**
-     * Inteligentna interpunkcja, po polsku: " daje „ na początku słowa i ” na końcu,
+     * Inteligentna interpunkcja: " daje „ na początku słowa (po angielsku “) i ” na końcu,
      * ' daje ‘ albo ’, a -- zamienia się w —. Null, gdy nie ma czego zmieniać.
      */
-    fun smartPunctuation(text: String, before: CharSequence?): Smart? {
+    fun smartPunctuation(text: String, before: CharSequence?, lang: Lang = Lang.PL): Smart? {
         val prev = before?.lastOrNull()
-        val opening = prev == null || prev.isWhitespace() || prev in "([{„‘—–/"
+        val opening = prev == null || prev.isWhitespace() || prev in "([{„“‘—–/"
         return when (text) {
-            "\"" -> Smart(0, if (opening) "„" else "”")
-            "'" -> Smart(0, if (opening) "‘" else "’")
+            "\"" -> Smart(0, if (opening) openingQuote(lang).toString() else "”")
+            // W angielskim to prawie zawsze apostrof („don't”), a słownik zna prosty.
+            "'" -> if (lang == Lang.EN) null else Smart(0, if (opening) "‘" else "’")
             "-" -> if (prev == '-') Smart(1, "—") else null
             else -> null
         }
@@ -272,12 +284,12 @@ object TextLogic {
 
     /**
      * Zamknięcie cudzysłowu albo nawiasu po spacji dodanej przez klawiaturę: "(jutro " + ")" -> "(jutro) ".
-     * Null, gdy nic nie jest otwarte. [smart]: cudzysłowy „ ”.
+     * Null, gdy nic nie jest otwarte. [smart]: cudzysłowy drukarskie.
      */
-    fun closingAfterSpace(text: String, before: CharSequence?, smart: Boolean): Smart? {
+    fun closingAfterSpace(text: String, before: CharSequence?, smart: Boolean, lang: Lang = Lang.PL): Smart? {
         if (before == null || before.length < 2 || before[before.length - 1] != ' ') return null
         val open = when (text) {
-            "\"" -> if (smart) before.count { it == '„' } > before.count { it == '”' } else before.count { it == '"' } % 2 == 1
+            "\"" -> if (smart) before.count { it == openingQuote(lang) } > before.count { it == '”' } else before.count { it == '"' } % 2 == 1
             // ":(" to buźka, nie nawias.
             ")" -> before[before.length - 2] !in ":;" &&
                 before.indices.count { before[it] == '(' && (it == 0 || before[it - 1] !in ":;") } > before.count { it == ')' }

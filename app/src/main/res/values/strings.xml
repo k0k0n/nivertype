@@ -28,10 +28,10 @@
     <string name="backspace_right_after_a_correction">Backspace right after a correction brings back what you typed.</string>
     <string name="word_suggestions">Word suggestions</string>
     <string name="next_word_suggestions">Next word suggestions</string>
-    <string name="after_a_space_in_polish">after a space, in Polish e.g. “dzień” → “dobry”</string>
+    <string name="after_a_space_in_polish">after a space, e.g. “good” → “morning”</string>
     <string name="autocorrect">Autocorrect</string>
     <string name="corrections_from_nearby_words">Corrections from nearby words</string>
-    <string name="eg_polish_u_rb_i">e.g. Polish “u rób” → “i rób”; needs autocorrect</string>
+    <string name="eg_polish_u_rb_i">e.g. “i think your right” → “I think you\'re right”; needs autocorrect</string>
     <string name="also_in_stubborn_apps">Also in stubborn apps</string>
     <string name="when_an_app_turns_off">when an app turns off suggestions in plain text, e.g. in notes</string>
     <string name="signin">Sign-in</string>
@@ -41,7 +41,7 @@
     <string name="slide_your_finger_across_the">slide your finger across the letters of a word</string>
     <string name="punctuation_and_capitals">Punctuation and capitals</string>
     <string name="commas_before_conjunctions">Commas before conjunctions</string>
-    <string name="polish_rules_eg_wiem_e">Polish rules, e.g. “wiem, że”, “dom, w którym”</string>
+    <string name="polish_rules_eg_wiem_e">only in Polish, e.g. “wiem, że”, “dom, w którym”</string>
     <string name="capitalize_the_start_of_a">Capitalize the start of a sentence</string>
     <string name="period_after_two_spaces">Period after two spaces</string>
     <string name="smart_punctuation">Smart punctuation</string>
@@ -107,7 +107,7 @@
     <string name="there_are_no_images_in">There are no images in “%1$s”. Screenshots are usually in “Screenshots”, inside “DCIM” or “Pictures”.</string>
     <string name="pick_another_folder">Pick another folder</string>
     <string name="whole_storage">Whole storage</string>
-    <string name="add_a_microphone_key_in">Add a microphone key in “Keys next to space”. Speech is recognized by a system service (e.g. Google), in Polish. Offline, the audio never leaves your phone; without this option, if the phone has no speech model, the service may send the audio to its server. The keyboard saves nothing.</string>
+    <string name="add_a_microphone_key_in">Add a microphone key in “Keys next to space”. Speech is recognized by a system service (e.g. Google), in the language you are typing in. Offline, the audio never leaves your phone; without this option, if the phone has no speech model, the service may send the audio to its server. The keyboard saves nothing.</string>
     <string name="microphone">Microphone</string>
     <string name="allowed">Allowed</string>
     <string name="allow_the_microphone">Allow the microphone</string>
@@ -268,7 +268,7 @@
     <string name="no_speech_recognition_service">No speech recognition service</string>
     <string name="listening">Listening…</string>
     <string name="microphone_not_allowed">Microphone not allowed</string>
-    <string name="no_polish_speech_model_on">No Polish speech model on this phone</string>
+    <string name="no_speech_model_on_this_phone">No %1$s speech model on this phone</string>
     <string name="no_network_for_speech_recognition">No network for speech recognition</string>
     <string name="couldnt_recognize_the_speech">Couldn’t recognize the speech</string>
     <string name="go">Go</string>
@@ -367,4 +367,10 @@
     <string name="no">no. %1$s</string>
     <string name="no_internet_connection">No internet connection</string>
     <string name="github_isnt_responding_try_again">GitHub isn’t responding, try again in a moment</string>
+    <string name="typing_languages">Typing languages</string>
+    <string name="language_polish_english_switch_space">language polish polski english bilingual switch space bar</string>
+    <string name="swipe_the_space_bar_to">Swipe left or right on the space bar to switch. The name of the current language is on the space bar. Each language has its own dictionary, autocorrect and next words.</string>
+    <string name="with_two_languages_swipe_the">Turn on a second language, then swipe the space bar to switch between them.</string>
+    <string name="at_least_one_stays_on">one language always stays on</string>
+    <string name="english_words_and_spelling_scowl">English words and spelling: SCOWL (Kevin Atkinson), with its own permissive license; frequencies from FrequencyWords and wordfreq.</string>
 </resources>

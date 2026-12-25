@@ -7,6 +7,7 @@ import java.util.Locale
 enum class SetupPage(private val titleId: Int, private val keywordsId: Int) {
     SUGGEST(R.string.suggestions_and_autocorrect, R.string.word_next_word_typos_correction),
     TYPING(R.string.typing, R.string.swipe_gesture_glide_commas_conjunctions),
+    LANGUAGES(R.string.typing_languages, R.string.language_polish_english_switch_space),
     SHORTCUTS(R.string.text_replacement, R.string.shortcuts_phrase_add_snippets),
     LOOK(R.string.look_and_sound, R.string.onehanded_mode_left_right_narrow),
     KEYS(R.string.keys_next_to_space, R.string.left_right_emoji_period_comma),

@@ -44,6 +44,8 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         fun onEmoji(emoji: String)
         /** Gest po literach: ślad palca, środki klawiszy liter, szerokość klawisza, wielka litera. */
         fun onSwipe(path: List<Pt>, keys: Map<Char, Pt>, keyW: Float, capital: Boolean)
+        /** Przesunięcie po spacji: następny (1) albo poprzedni (-1) z włączonych języków. */
+        fun onLanguage(step: Int)
         /** Przycisk z paska nad klawiszami. */
         fun onTool(tool: Tool)
         /** Schowek: wklejenie, usunięcie jednej rzeczy, wyczyszczenie. */
@@ -85,6 +87,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         private const val MENU_IN = 110f
         private const val MENU_MOVE = 80f
         private const val LABELS = 140f
+        private const val LANG_CHANGE = 190f
         private const val PANEL_CHANGE = 200f   // emoji, schowek, szukanie
         private const val PAGE_CHANGE = 150f    // litery i „123”: krótko, bo tu się pisze
         private const val STRIP_CHANGE = 150f
@@ -93,6 +96,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         private const val EMOJI_POP = 110f
         private const val SCROLL_TO = 280f
         private const val CARDS = 200f
+        private const val LANG_SWIPE = 44       // dp po spacji: tyle zmienia język
         private const val SLIP = 200L           // szybki ruch bez gestu: poślizg palca
         private const val NOTE = 2000L          // jak długo wisi napis w pasku
     }
@@ -110,6 +114,9 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         var reversed = false
         var cursorMode = false
         var lastX = 0f
+        // Przesunięcie po spacji do innego języka: skąd ruszył palec i jak daleko jest.
+        var downX = 0f
+        var slide = 0f
         var repeats = 0
         var consumed = false
         // Przesunięcie z „123” albo shiftu na znak: po puszczeniu wracamy na tę stronę.
@@ -581,7 +588,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         } else {
             Layouts.build(page, width.toFloat(), strip, rowH, gapX, gapY,
                 // Dyktowanie wpisuje do aplikacji, nie do szukania.
-                if (searchMode) prefs.bottom.without(Extra.MIC) else prefs.bottom, digitsH)
+                if (searchMode) prefs.bottom.without(Extra.MIC) else prefs.bottom, digitsH, prefs.lang)
         }
         checkStrip()
         if (height > 0 && height != wantedHeight()) requestLayout()
@@ -711,6 +718,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
 
         val p = Press(e.getPointerId(index), key)
         p.lastX = x
+        p.downX = x
         presses += p
         buzz(HapticFeedbackConstants.KEYBOARD_TAP)
         click(key.type)
@@ -795,11 +803,40 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
                 val step = 9 * dp
                 while (x - p.lastX >= step) { p.lastX += step; out.onCursor(1) }
                 while (p.lastX - x >= step) { p.lastX -= step; out.onCursor(-1) }
+            } else if (canChangeLang()) {
+                val far = x - p.downX
+                val before = langStep(p)
+                // Palec wyraźnie jedzie w bok, więc to już nie przytrzymanie do przesuwania kursora.
+                if (Math.abs(far) > 14 * dp) stopTimer(p)
+                p.slide = far
+                if (langStep(p) != before) buzz(HapticFeedbackConstants.CLOCK_TICK)
+                invalidate()
             } else if (Math.abs(x - p.lastX) > 24 * dp) {
                 p.lastX = x   // przesunięcie palca nie anuluje spacji
             }
             else -> Unit
         }
+    }
+
+    private fun canChangeLang() = prefs.langs.size > 1 && !searchMode && !clipMode
+
+    /** W lewo: następny język (1), w prawo: poprzedni (-1), za krótki ruch: zwykła spacja (0). */
+    private fun langStep(p: Press) = if (Math.abs(p.slide) < LANG_SWIPE * dp) 0 else if (p.slide < 0) 1 else -1
+
+    // Nazwa języka po puszczeniu palca dojeżdża na środek: z [langFrom], stary język w [langOld].
+    private var langOld: Lang? = null
+    private var langFrom = 0f
+    private var langSince = 0L
+
+    private fun changeLang(p: Press) {
+        val step = langStep(p)
+        val old = prefs.lang
+        val half = (p.key.r - p.key.l) / 2
+        langFrom = p.slide.coerceIn(-half, half) / half + step
+        langOld = old
+        langSince = SystemClock.uptimeMillis()
+        lastLetter = 0
+        out.onLanguage(step)
     }
 
     /** Dłuższy ruch od litery to gest, nie poprawka klawisza. */
@@ -893,7 +930,13 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             }
             KeyType.SPACE -> if (searchMode) {
                 typeQuery(" ")
+            } else if (langStep(p) != 0) {
+                changeLang(p)
             } else if (!p.cursorMode) {
+                if (p.slide != 0f) {   // za krótko na zmianę języka: nazwa wraca na środek
+                    langFrom = (p.slide / ((p.key.r - p.key.l) / 2)).coerceIn(-1f, 1f)
+                    langSince = SystemClock.uptimeMillis()
+                }
                 val back = page != Page.LETTERS && typedOnPage
                 lastLetter = 0
                 afterTyping()
@@ -983,7 +1026,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
 
     private fun armVariants(p: Press) {
         stopTimer(p)
-        val list = TextLogic.variantsOf(p.key.label, digits = digitsH == 0f)
+        val list = TextLogic.variantsOf(p.key.label, digits = digitsH == 0f, prefs.lang)
         if (list.isEmpty()) return
         after(p, 320) { openVariants(p, list) }
     }
@@ -1849,7 +1892,8 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             }
             KeyType.PAGE -> text(c, s, x, k.cy, 16f, ink)
             // Cichszy od liter: nikt go nie szuka wzrokiem.
-            KeyType.SPACE -> text(c, t(R.string.space), x, k.cy, 14f, mix(theme.text and 0x00FFFFFF, theme.text, labels * 0.55f))
+            KeyType.SPACE -> if (canChangeLang()) langName(c, k, x, labels)
+                else text(c, t(R.string.space), x, k.cy, 14f, mix(theme.text and 0x00FFFFFF, theme.text, labels * 0.55f))
             KeyType.ENTER -> enterText?.let { text(c, it, x, k.cy, fitSize(it, 16f, k.r - k.l - 8 * dp), ink) }
                 ?: enterIcon(c, x, k.cy, ink)
             KeyType.SHIFT -> shiftIcon(c, x, k.cy, ink)
@@ -1859,6 +1903,29 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             KeyType.MIC -> micIcon(c, x, k.cy, ink)
             KeyType.EMOJI_TAB -> Unit
         }
+    }
+
+    /** Przy kilku językach spacja pokazuje bieżący. Pod palcem nazwa jedzie razem z nim, a z boku wchodzi następna. */
+    private fun langName(c: Canvas, k: Key, x: Float, labels: Float) {
+        val on = prefs.langs
+        val half = (k.r - k.l) / 2
+        val p = presses.firstOrNull { it.key.type == KeyType.SPACE && it.slide != 0f && !it.cursorMode }
+        val left = 1 - ease(progress(langSince, LANG_CHANGE))
+        // -1..1: gdzie jest nazwa bieżącego języka, w połówkach spacji.
+        val at = if (p != null) (p.slide / half).coerceIn(-1f, 1f) else langFrom * left
+        if (p == null && left <= 0f) langOld = null
+        fun name(l: Lang, where: Float) {
+            val seen = (1 - Math.abs(where)).coerceIn(0f, 1f)
+            if (seen > 0f) text(c, l.title, x + where * half, k.cy, 14f, mix(theme.text and 0x00FFFFFF, theme.text, labels * 0.55f * seen))
+        }
+        c.save()
+        c.clipRect(k.l, k.t, k.r, k.b)
+        name(prefs.lang, at)
+        if (at != 0f) {
+            val side = if (at < 0) 1 else -1
+            name(if (p == null) langOld ?: prefs.lang else on[(on.indexOf(prefs.lang) + side).mod(on.size)], at + side)
+        }
+        c.restore()
     }
 
     /** Pasek: gdy zmienia się rodzaj treści (ikony, podpowiedzi, dyktowanie), nowa wchodzi płynnie. */

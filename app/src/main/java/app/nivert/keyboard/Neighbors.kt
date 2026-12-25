@@ -92,6 +92,9 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
 
     private class Cand(val word: String, val cost: Float, val h: Long, val count: Float, val marks: Boolean = false)
 
+    /** „I”, „I'm”: wielka litera nie znaczy, że to nazwa. */
+    private fun String.isEnglishI() = this == "i" || startsWith("i'")
+
     /**
      * Możliwe zamiary: [w] (to, co teraz stoi w tekście, zawsze pierwsze) i słowa o jedną pomyłkę od [typed]
      * (to, co naprawdę wpisano, zanim zmieniła to autokorekta).
@@ -102,7 +105,7 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
             val h = Neighbors.hash(x)
             // Nazwa pisana małą literą to rzadkość: „rob” to raczej „rób” niż „Rob”.
             val c = if (x == typed && !known) UNKNOWN_COUNT else near.word(h)
-            return Cand(x, cost + (if (dict.display(x) != x) NAME else 0f), h, c, marks)
+            return Cand(x, cost + (if (dict.display(x) != x && !x.isEnglishI()) NAME else 0f), h, c, marks)
         }
         // Rzadko która pomyłka daje akurat inne długie słowo, więc takie zwykle jest celowe.
         val meant = if (known && typed.length > 4) MEANT else 0f
@@ -122,6 +125,7 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
             // Zgubiona ostatnia litera: „jes” -> „jest”. Dodanej nie ucinamy, bo „robiła” to nie „robił”.
             else if (x.startsWith(typed)) out += cand(x, meant + MISSING)
         }
+        dict.lang.soundsLike[typed]?.forEach { x -> if (out.none { it.word == x }) out += cand(x, SOUND) }
         // „tą wiadomość” -> „tę wiadomość”: o tym, czy to biernik, decyduje następne słowo.
         if (typed == "tą") out += cand("tę", MARKS, true)
         // „powiem cię” -> „powiem ci”: inaczej nie ucinamy końcówek, ale te dwa słowa łatwo pomylić.
@@ -225,13 +229,16 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
 
     companion object {
         /** Na początku zdania zwykle z przecinkiem, więc w danych mało par: „no będę” to nie „bo będę”. */
-        private val OPENERS = setOf("no", "ej", "oj", "hej", "ach", "och", "ok", "tak", "nie", "ee", "eh", "aha", "cóż", "dobra", "dzięki")
+        private val OPENERS = setOf("no", "ej", "oj", "hej", "ach", "och", "ok", "tak", "nie", "ee", "eh", "aha", "cóż", "dobra", "dzięki",
+            "yes", "yeah", "yep", "nope", "well", "hi", "hello", "oh", "okay", "so", "thanks", "sorry", "please", "right")
         /** Po tych przyimkach „tą” jest dobre. */
         private val WITH = setOf("z", "ze", "za", "nad", "pod", "przed", "między", "poza", "ponad")
         // Kary w bitach (log2 szansy na pomyłkę).
         const val MARKS = 2f
         const val KEY = 6f
         const val LETTER = 10f
+        /** Słowa mylone ze słuchu: „your” i „you're”. */
+        const val SOUND = 4f
         const val NAME = 4f
         const val LAST = 3f
         const val ENDING = 2f

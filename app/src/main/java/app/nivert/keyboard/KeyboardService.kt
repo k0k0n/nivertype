@@ -32,6 +32,7 @@ import android.view.inputmethod.InlineSuggestionsRequest
 import android.view.inputmethod.InlineSuggestionsResponse
 import android.view.inputmethod.InputMethodManager
 import java.io.File
+import java.util.EnumMap
 import java.util.concurrent.Executors
 import java.util.concurrent.FutureTask
 
@@ -62,7 +63,6 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     // Słowa z gestu i z paska: ktoś je wybrał, więc kontekst ich nie zmienia.
     private val chosen = ArrayList<String>()
-    @Volatile private var fixer: ContextFixer? = null
 
     // Ostatnie słowo z gestu i jego alternatywy (w pasku). Backspace zaraz potem kasuje całe słowo.
     private var swiped: Swiped? = null
@@ -78,14 +78,26 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private var returned = false
     private val showTarget = Runnable { suggestForTarget() }
 
-    // Słownik ładuje się w tle; do tego czasu po prostu nie ma podpowiedzi.
-    @Volatile private var dict: Dictionary? = null
+    /** Wszystko, co potrzebne do pisania w jednym języku. Ładuje się w tle; do tego czasu po prostu nie ma podpowiedzi. */
+    private class Pack(val lang: Lang) {
+        @Volatile var dict: Dictionary? = null
+        @Volatile var fixer: ContextFixer? = null
+        /** Następne słowo: pary z korpusu napisów i pary nauczone (za zgodą, samo „słowo -> słowo”). */
+        @Volatile var next: NextWords? = null
+        @Volatile var pairs = UserPairs()
+    }
+
+    // Raz wczytany język zostaje w pamięci, żeby powrót do niego był natychmiastowy.
+    private val packs = EnumMap<Lang, Pack>(Lang::class.java)
+    private var pack = Pack(Lang.PL)
+    private val lang get() = pack.lang
+    private val dict get() = pack.dict
+    private val fixer get() = pack.fixer
+    private val next get() = pack.next
+    private val pairs get() = pack.pairs
     @Volatile private var user = UserWords()
     private val userFile get() = File(noBackupFilesDir, Settings.WORDS_FILE)
-    // Następne słowo: pary z korpusu napisów i pary nauczone (za zgodą, samo „słowo -> słowo”).
-    @Volatile private var next: NextWords? = null
-    @Volatile private var pairs = UserPairs()
-    private val pairsFile get() = File(noBackupFilesDir, Settings.PAIRS_FILE)
+    private fun pairsFile(l: Lang) = File(noBackupFilesDir, l.learnedPairs)
     // Emoji: szukanie (dane z CLDR) i ostatnio użyte (za zgodą, same emoji).
     @Volatile private var emojiSearch: EmojiSearch? = null
     @Volatile private var emojiLoaded = false
@@ -125,8 +137,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             erase(userFile)
         }
         if (key == Settings.CLEAR_PAIRS) {
-            pairs = UserPairs()
-            erase(pairsFile)
+            for (p in packs.values) p.pairs = UserPairs()
+            for (l in Lang.values()) erase(pairsFile(l))
         }
         if (key == Settings.CLEAR_PINS) {
             clips.clearPins()
@@ -140,7 +152,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         if (key == Settings.SHORTCUTS_CHANGED) loadShortcuts()
         if (key == Settings.RESTORED) {
             userFile.let { if (it.exists()) user = UserWords.parse(it.readText()) }
-            pairsFile.let { if (it.exists()) pairs = UserPairs.parse(it.readText()) }
+            for (p in packs.values) pairsFile(p.lang).let { if (it.exists()) p.pairs = UserPairs.parse(it.readText()) }
             clips.clearPins()
             pinsFile.let { if (it.exists()) clips.loadPins(it.readText()) }
             showClips()
@@ -152,6 +164,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             view?.setRecentEmoji(emptyList())
         }
         prefs = Settings.load(sp)
+        if (prefs.lang != lang) switchTo(prefs.lang)
+        if (prefs.langs != emojiLangs) loadEmoji()
         if (!prefs.clipboard) clips.clear()
         if (!prefs.clipboard || key == Settings.SHOTS || key == Settings.SHOTS_HINT) showClips()
         frame?.applySettings(prefs)
@@ -165,24 +179,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         sp = Settings.prefs(this)
         prefs = Settings.load(sp)
         sp.registerOnSharedPreferenceChangeListener(onPrefs)
-        // Słownik jest potrzebny najszybciej, więc nic na niego nie czeka i on na nic nie czeka.
-        val near = FutureTask { Neighbors(assets.open("kontekst.bin").use { it.readBytes() }) }
-        Thread(near).start()
-        Thread {
-            next = NextWords.parse(assets.open("pary.txt").use { it.readBytes() })
-            pairsFile.let { if (it.exists()) pairs = UserPairs.parse(it.readText()) }
-        }.start()
-        Thread {
-            userFile.let { if (it.exists()) user = UserWords.parse(it.readText()) }
-            val d = Dictionary.parse(assets.open("slowa.txt").bufferedReader().use { it.readText() })
-            dict = d
-            // Klawiatura mogła już być otwarta: gesty i podpowiedzi włączają się bez czekania na klawisz.
-            main.post { if (isInputViewShown) refreshSuggestions() }
-            fixer = ContextFixer(
-                d, near.get(),
-                Agreement(d, near.get(), assets.open("zgoda.txt").bufferedReader().use { it.readLines() }.toSet()),
-            )
-        }.start()
+        Thread { userFile.let { if (it.exists()) user = UserWords.parse(it.readText()) } }.start()
+        pack = load(prefs.lang)
         loadShortcuts()
         // Obrazy z poprzedniego uruchomienia nie mają już wpisu w historii.
         ClipProvider.dir(this).deleteRecursively()
@@ -192,12 +190,54 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         loadEmoji()
     }
 
+    /** Rozpoczyna wczytywanie języka, jeśli jeszcze go nie ma. */
+    private fun load(l: Lang): Pack = packs.getOrPut(l) {
+        val p = Pack(l)
+        fun open(name: String) = assets.open(name)
+        // Słownik jest potrzebny najszybciej, więc nic na niego nie czeka i on na nic nie czeka.
+        val near = FutureTask { Neighbors(open(l.context).use { it.readBytes() }) }
+        Thread(near).start()
+        Thread {
+            p.next = NextWords.parse(open(l.next).use { it.readBytes() })
+            pairsFile(l).let { if (it.exists()) p.pairs = UserPairs.parse(it.readText()) }
+        }.start()
+        Thread {
+            val d = Dictionary.parse(open(l.words).bufferedReader().use { it.readText() }, l)
+            p.dict = d
+            // Klawiatura mogła już być otwarta: gesty i podpowiedzi włączają się bez czekania na klawisz.
+            main.post { if (isInputViewShown) refreshSuggestions() }
+            val agreement = if (l == Lang.PL) Agreement(d, near.get(), open("zgoda.txt").bufferedReader().use { it.readLines() }.toSet()) else null
+            p.fixer = ContextFixer(d, near.get(), agreement)
+        }.start()
+        p
+    }
+
+    /** Zmiana języka pisania: to, co pamiętamy o bieżącym słowie, dotyczyło poprzedniego. */
+    private fun switchTo(l: Lang) {
+        endVoice()
+        pack = load(l)
+        lastFix = null
+        swiped = null
+        swipedWord = null
+        originals.clear()
+    }
+
+    override fun onLanguage(step: Int) {
+        val on = prefs.langs
+        if (on.size < 2) return
+        // Zapis w ustawieniach wraca do nas jako onPrefs, więc tam jest cała zmiana.
+        Settings.setLang(sp, on[(on.indexOf(prefs.lang) + step).mod(on.size)])
+    }
+
+    private var emojiLangs = emptyList<Lang>()
+
     private fun loadEmoji() {
         val lang = uiLanguage
         emojiLanguage = lang
+        emojiLangs = prefs.langs
         fun read(name: String) = assets.open(name).bufferedReader().use { it.readText() }
-        // Piszemy po polsku, więc polskie słowa działają zawsze, także gdy telefon mówi po angielsku.
-        val files = listOf(lang, "pl").distinct()
+        // Szukać można w języku aplikacji i w każdym, w którym się pisze.
+        val files = (listOf(lang) + prefs.langs.map { it.code }).distinct()
         Thread {
             val s = EmojiSearch.parse(files.joinToString("\n") { read("emoji_$it.txt") }, files.joinToString("\n") { read("emoji_hasla_$it.txt") })
             val r = recentFile.let { if (it.exists()) RecentEmoji.parse(it.readText()) else RecentEmoji() }
@@ -363,7 +403,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         swiped = null
         lastFix = null
         val ic = currentInputConnection ?: return
-        val closing = if (autoSpace) TextLogic.closingAfterSpace(text, ic.getTextBeforeCursor(128, 0), prefs.smartPunctuation && isPlainText()) else null
+        val closing = if (autoSpace) TextLogic.closingAfterSpace(text, ic.getTextBeforeCursor(128, 0), prefs.smartPunctuation && isPlainText(), lang) else null
         if (closing != null) {
             ic.beginBatchEdit()
             ic.deleteSurroundingText(closing.delete, 0)
@@ -372,7 +412,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             return   // spacja za znakiem dalej jest nasza
         }
         val smart = if (prefs.smartPunctuation && isPlainText())
-            TextLogic.smartPunctuation(text, ic.getTextBeforeCursor(1, 0)) else null
+            TextLogic.smartPunctuation(text, ic.getTextBeforeCursor(1, 0), lang) else null
         if (smart != null) {
             ic.beginBatchEdit()
             if (smart.delete > 0) ic.deleteSurroundingText(smart.delete, 0)
@@ -421,7 +461,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             lastSpace = SystemClock.uptimeMillis()
             return
         }
-        if (isPlainText() && !hasSelection && TextLogic.spaceIsExtra(currentInputConnection?.getTextBeforeCursor(12, 0))) return
+        if (isPlainText() && !hasSelection && TextLogic.spaceIsExtra(currentInputConnection?.getTextBeforeCursor(12, 0), lang)) return
         lastFix = null
         val fix = autoCorrect()
         learnWord()
@@ -881,7 +921,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     }
 
     /**
-     * Najpierw zawsze rozpoznawanie na telefonie. [network]: na telefonie nie ma polskiego modelu, a użytkownik
+     * Najpierw zawsze rozpoznawanie na telefonie. [network]: na telefonie nie ma modelu tego języka, a użytkownik
      * wyłączył „Tylko offline”, więc słucha zwykła usługa systemu.
      */
     private fun startVoice(network: Boolean) {
@@ -908,9 +948,16 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         r.startListening(voiceIntent(offline = !network))
     }
 
+    /** Mówimy w tym języku, w którym się pisze. Odmiana angielskiego z listy języków telefonu, a bez niej amerykańska. */
+    private fun voiceLanguage(): String {
+        if (lang == Lang.PL) return "pl-PL"
+        val mine = resources.configuration.locales
+        return (0 until mine.size()).map { mine[it] }.firstOrNull { it.language == lang.code && it.country.isNotEmpty() }?.toLanguageTag() ?: "en-US"
+    }
+
     private fun voiceIntent(offline: Boolean) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pl-PL")
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, voiceLanguage())
         .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
         .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, offline)
         .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
@@ -926,7 +973,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
 
     private var voice: VoiceListener? = null
-    // Rozpoznawanie, które jeszcze tylko prosi system o pobranie polskiego modelu.
+    // Rozpoznawanie, które jeszcze tylko prosi system o pobranie modelu języka.
     private var fading: SpeechRecognizer? = null
 
     /** Osobny dla każdego dyktowania: spóźnione wyniki zakończonego niczego już nie wpiszą. */
@@ -970,9 +1017,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> null
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> t(R.string.microphone_not_allowed)
                 12, 13 -> {
-                    // Brak polskiego modelu na telefonie: Android 13+ może go pobrać.
+                    // Brak modelu języka na telefonie: Android 13+ może go pobrać.
                     if (Build.VERSION.SDK_INT >= 33) downloadModel()
-                    t(R.string.no_polish_speech_model_on)
+                    t(R.string.no_speech_model_on_this_phone, lang.title)
                 }
                 SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> t(R.string.no_network_for_speech_recognition)
                 else -> t(R.string.couldnt_recognize_the_speech)
@@ -1091,7 +1138,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     private fun justUndone(before: CharSequence) = undone == ending(before)
 
-    private fun commaOn() = prefs.commas && isPlainText() && !hasSelection
+    // Przecinki przed spójnikami i „ze” zamiast „że” to polskie reguły.
+    private fun commaOn() = lang == Lang.PL && prefs.commas && isPlainText() && !hasSelection
 
     /** Przecinek przed spójnikiem: "wiem że" -> "wiem, że". Zwraca wpis do cofnięcia backspace'em. */
     private fun autoComma(): Fix? {
@@ -1111,7 +1159,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     /** "wiem ze jest" -> "wiem, że jest" (po słowie za "ze" widać, że to nie przyimek). */
     private fun autoZe(): Fix? {
-        if (!correctOn()) return null
+        if (lang != Lang.PL || !correctOn()) return null
         val ic = currentInputConnection ?: return null
         val before = ic.getTextBeforeCursor(64, 0)?.toString() ?: return null
         if (justUndone(before)) return null
@@ -1213,7 +1261,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         fun keep(w: String, first: String?, start: Boolean): Boolean {
             val low = w.lowercase()
             // Słowo z rozdzielonych albo z zamiany tekstu: nie ma jednego „wpisanego”.
-            return low in kept || first != null && first.lowercase() in kept || low in chosen || low in Dictionary.SHORT_FORMS || user.count(first ?: low) >= UserWords.MIN_USES ||
+            return low in kept || first != null && first.lowercase() in kept || low in chosen || low in d.lang.shortForms || user.count(first ?: low) >= UserWords.MIN_USES ||
                 first == null && (w.drop(1).any { it.isUpperCase() } || w[0].isUpperCase() && !start)
         }
         val keepA = keep(a, firstA, sentenceStart(text.dropLast(b.length + 1), a)) || Words.inAddress(text.dropLast(b.length + 1), a)
@@ -1252,7 +1300,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     }
 
     private fun choose(text: String) {
-        chosen += text.lowercase().split(' ').map { w -> w.trim { !it.isLetter() } }
+        chosen += Words.lower(text).split(' ').map { w -> w.trim { !it.isLetter() } }
         while (chosen.size > 8) chosen.removeAt(0)
     }
 
@@ -1410,8 +1458,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private fun saveWords() {
         val r = recent
         if (r.dirty) save(recentFile, r.serialize(), r::notSaved)
-        val p = pairs
-        if (p.dirty) save(pairsFile, p.serialize(), p::notSaved)
+        for (k in packs.values) k.pairs.let { if (it.dirty) save(pairsFile(k.lang), it.serialize(), it::notSaved) }
         val u = user
         if (u.dirty) save(userFile, u.serialize(), u::notSaved)
     }

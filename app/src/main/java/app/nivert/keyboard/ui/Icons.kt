@@ -11,6 +11,7 @@ import android.view.View
 enum class Glyph(internal val draw: Path.() -> Unit) {
     SPARK({ star(10f, 13f, 7f); star(18.5f, 5.5f, 3f) }),
     TYPE({ line(5f, 6f, 19f, 6f); line(12f, 6f, 12f, 19f); line(5f, 6f, 5f, 8.5f); line(19f, 6f, 19f, 8.5f); line(9.5f, 19f, 14.5f, 19f) }),
+    GLOBE({ circle(12f, 12f, 8.5f); line(3.5f, 12f, 20.5f, 12f); addOval(8f, 3.5f, 16f, 20.5f, android.graphics.Path.Direction.CW) }),
     SWAP({ line(4f, 8f, 19f, 8f, 15f, 4f); line(19f, 8f, 15f, 12f); line(20f, 16f, 5f, 16f, 9f, 12f); line(5f, 16f, 9f, 20f) }),
     SLIDERS({
         line(4f, 7f, 12f, 7f); circle(14.5f, 7f, 2.5f); line(17f, 7f, 20f, 7f)

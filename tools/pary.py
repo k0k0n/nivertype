@@ -11,6 +11,9 @@ klawiatura po interpunkcji nie podpowiada.
   curl -sL $O/OPUS-NLLB/v1/mono/pl.txt.gz | zcat | ./licz_pary $W web.bin 29 test_web.txt 0 5000
   python3 tools/pary.py $W napisy.bin web.bin app/src/main/assets/pary.txt        (wymaga numpy)
 
+Angielski: ten sam przepis z en.txt.gz i slowa_en.txt, wynik w pary_en.txt. Z NLLB (52 GB) wystarczy początek:
+  curl -sL $O/OPUS-NLLB/v1/mono/en.txt.gz | head -c 9000000000 | zcat | BEZ_PIERWSZEGO=1 ./licz_pary $W web.bin 28 test_web.txt 0 5000
+
 Pliki .bin zawierają numery linii slowa.txt, więc po zmianie słownika liczymy od nowa.
 
 Wynik: słowo, tab, do NA_SLOWO następnych słów rozdzielonych spacją (od najczęstszego), wszystko
@@ -28,7 +31,9 @@ import numpy as np
 NA_SLOWO = 20
 MIN = 50      # łącznie w obu zbiorach; niżej plik rośnie do 22 MB, a trafność o ok. 0,2 punktu
 WEB = 0.3      # waga internetu: piszemy raczej tak, jak mówimy
-WULGARNE = re.compile(r"^(kurw|chuj|huj|pierdol|jeb|pizd|spierd|wypierd|zajeb|odpierd|cip|fiut|kutas|dziwk|szmat|cwel|pedał|cioto)")
+WULGARNE = re.compile(r"^(kurw|chuj|huj|pierdol|jeb|pizd|spierd|wypierd|zajeb|odpierd|cip(?!her)|fiut|kutas|dziwk|szmat|cwel|pedał|cioto|"
+                      r"\w*fuck|shit|bullshit|horseshit|bitch|cunt|dick(s|head|heads)?$|cock(s|sucker|suckers)?$|pussy|pussies|asshole|"
+                      r"motherf|nigg(?!l)|fag(s|got|gots)?$|whore|slut|bastard|wank|twat|retard(s|ed)?$|tits$|jizz|cum$|dildo)")
 
 
 def wczytaj(plik: str):

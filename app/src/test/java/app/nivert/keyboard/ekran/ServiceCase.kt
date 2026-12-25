@@ -30,6 +30,10 @@ abstract class ServiceCase {
     val view
         get() = s.pole("view") as KeyboardView
 
+    /** Słownik i reszta dla języka, w którym się teraz pisze. */
+    val pack
+        get() = s.pole("pack")!!
+
     val cm
         get() = app.getSystemService(ClipboardManager::class.java)!!
 
@@ -55,20 +59,21 @@ abstract class ServiceCase {
     @Before
     fun start() {
         SystemClock.setCurrentTimeMillis(System.currentTimeMillis())
+        jezyki("pl")
         s = Robolectric.buildService(KeyboardService::class.java).create().get()
         // Usługa wczytuje słowniki w tle. Czekamy, żeby jej wątek nie podmienił ich w środku testu.
-        czekajAz("słowniki") { s.pole("fixer") != null && s.pole("next") != null }
-        s.ustaw("next", null)
-        s.ustaw("fixer", null)
-        s.ustaw("dict", dict)
+        czekajAz("słowniki") { pack.pole("fixer") != null && pack.pole("next") != null }
+        pack.ustaw("next", null)
+        pack.ustaw("fixer", null)
+        pack.ustaw("dict", dict)
         s.ustaw("view", (s.onCreateInputView() as KeyboardFrame).keyboard)
         field(zwykle)
     }
 
     /** Następne słowa i poprawki z kontekstu. Bez tego działa sam słownik. */
     fun kontekst() {
-        s.ustaw("next", next)
-        s.ustaw("fixer", fixer)
+        pack.ustaw("next", next)
+        pack.ustaw("fixer", fixer)
     }
 
     /** Nowe pole tekstowe z kursorem na końcu [text]. */
@@ -111,6 +116,12 @@ abstract class ServiceCase {
         s.ustaw("mStartedInputConnection", w)
         s.ustaw("mInputEditorInfo", info)
         s.onStartInputView(info, restart)
+    }
+
+    /** Włączone języki pisania, po przecinku. Bieżący jest pierwszy. */
+    fun jezyki(kody: String) {
+        Settings.prefs(app).edit().putString(Settings.LANGS, kody).putString(Settings.LANG, kody.substringBefore(',')).commit()
+        ShadowLooper.idleMainLooper()
     }
 
     fun type(t: String) = t.forEach { if (it == ' ') s.onSpace() else s.onText(it.toString()) }

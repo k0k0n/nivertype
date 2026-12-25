@@ -57,6 +57,9 @@ data class Prefs(
     val shots: String? = null,
     /** Karta „Włącz zrzuty ekranu” w schowku, dopóki nie ma folderu. */
     val shotsHint: Boolean = true,
+    /** Języki pisania, zawsze co najmniej jeden, i ten, w którym się teraz pisze. */
+    val langs: List<Lang> = listOf(Lang.PL),
+    val lang: Lang = langs.first(),
 )
 
 object Settings {
@@ -98,8 +101,6 @@ object Settings {
     const val PINS_FILE = "przypiete.txt"
     /** Znacznik czasu: zmiana mówi klawiaturze, żeby zapomniała przypięte teksty. */
     const val CLEAR_PINS = "wyczysc_przypiete"
-    /** Plik z nauczonymi parami słów w noBackupFilesDir. */
-    const val PAIRS_FILE = "pary_uzytkownika.txt"
     /** Znacznik czasu: zmiana mówi klawiaturze, żeby zapomniała nauczone pary. */
     const val CLEAR_PAIRS = "wyczysc_pary"
     /** Znacznik czasu: zmiana mówi klawiaturze, żeby zapomniała nauczone słowa. */
@@ -128,6 +129,32 @@ object Settings {
     const val SHOTS = "zrzuty_folder"
     const val SHOTS_HINT = "zrzuty_karta"
 
+    /** Włączone języki pisania (kody po przecinku) i bieżący. */
+    const val LANGS = "jezyki"
+    const val LANG = "jezyk"
+
+    fun langs(sp: SharedPreferences): List<Lang> =
+        sp.getString(LANGS, null)?.split(',')?.mapNotNull(Lang::of)?.distinct()?.sorted()?.ifEmpty { null } ?: listOf(Lang.PL)
+
+    fun setLang(sp: SharedPreferences, l: Lang) = sp.edit().putString(LANG, l.code).apply()
+
+    /** Ostatniego języka nie da się wyłączyć. */
+    fun toggleLang(sp: SharedPreferences, l: Lang, on: Boolean) {
+        val now = langs(sp)
+        val new = (if (on) now + l else now - l).distinct().ifEmpty { now }
+        sp.edit().putString(LANGS, new.sorted().joinToString(",") { it.code }).apply()
+    }
+
+    /**
+     * Raz, zaraz po instalacji: kto nie ma w telefonie polskiego, zaczyna od angielskiego. Przy aktualizacji
+     * ([fresh] = false) nic się nie zmienia: zostaje polski.
+     */
+    fun firstLang(sp: SharedPreferences, fresh: Boolean, phone: List<String>) {
+        if (sp.contains(LANGS)) return
+        val l = if (fresh && phone.isNotEmpty() && Lang.PL.code !in phone) Lang.EN else Lang.PL
+        sp.edit().putString(LANGS, l.code).putString(LANG, l.code).apply()
+    }
+
     const val MIN_HEIGHT = 80
     const val MAX_HEIGHT = 150
 
@@ -135,7 +162,10 @@ object Settings {
 
     fun load(sp: SharedPreferences): Prefs {
         val d = Prefs()
+        val langs = langs(sp)
         return Prefs(
+            langs = langs,
+            lang = Lang.of(sp.getString(LANG, null))?.takeIf { it in langs } ?: langs.first(),
             suggestions = sp.getBoolean(SUGGESTIONS, d.suggestions),
             heightPct = sp.getInt(HEIGHT, d.heightPct).coerceIn(MIN_HEIGHT, MAX_HEIGHT),
             vibrate = sp.getBoolean(VIBRATE, d.vibrate),

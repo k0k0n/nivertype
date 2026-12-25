@@ -1,10 +1,16 @@
 # 1.1.0 (64)
+- Pisanie po angielsku: osobny słownik, autokorekta, następne słowa, pisanie gestem i dyktowanie. Włączysz je w Ustawienia → Języki pisania.
+- Przy dwóch językach nazwa bieżącego jest na spacji. Przesuń po niej palcem w lewo albo w prawo, żeby zmienić język. Przytrzymanie dalej przesuwa kursor.
+- Po angielsku nie musisz wpisywać apostrofu: „dont” zmieni się w „don't”, a „i” w „I”.
 - Nivertype mówi po angielsku: ustawienia, klawiatura, powiadomienia i lista zmian. Język idzie za telefonem, a od Androida 13 wybierzesz go osobno w ustawieniach aplikacji.
-- Szukanie emoji zna angielskie słowa, gdy telefon jest po angielsku. Polskie działają dalej.
+- Szukanie emoji zna angielskie słowa, gdy telefon jest po angielsku albo piszesz po angielsku. Polskie działają dalej.
 
 English:
+* Typing in English: its own dictionary, autocorrect, next words, swipe typing and dictation. Turn it on in Settings → Typing languages.
+* With two languages, the space bar shows the current one. Swipe left or right on it to switch. Holding it still moves the cursor.
+* No need to type the apostrophe in English: “dont” becomes “don't” and “i” becomes “I”.
 * Nivertype now speaks English: settings, keyboard, notifications and the list of changes. It follows your phone’s language, and from Android 13 you can choose it separately in the app’s settings.
-* Emoji search knows English words when your phone is in English. Polish ones still work.
+* Emoji search knows English words when your phone is in English or you type in English. Polish ones still work.
 
 # 1.0.0 (63)
 - Pierwsza pełna wersja, koniec wersji testowych. Nauczone słowa, skróty i ustawienia zostają.

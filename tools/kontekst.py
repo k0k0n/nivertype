@@ -4,6 +4,9 @@
 Użycie (pliki .bin z tools/licz_pary.cpp; SLOWNIK_LICZENIA to slowa.txt z chwili liczenia, bo .bin ma numery linii):
   python3 tools/kontekst.py SLOWNIK_LICZENIA napisy.bin web.bin app/src/main/assets/slowa.txt app/src/main/assets/kontekst.bin
 
+Szósty argument (angielski: 490000000) przelicza liczby tak, żeby wszystkich słów było tyle, ile zakłada aplikacja
+(Neighbors.TOTAL); bez niego zostają takie, jakie wyszły z korpusu.
+
 Format (little endian): "VKON", liczba kubełków (int32), rozmiary kubełków (po bajcie), wpisy po 2 bajty.
 Klucz pary to 64-bitowy skrót obu słów: górne 32 bity wybierają kubełek, dolne 12 to odcisk. Wpis:
 odcisk << 4 | poziom, a liczba wystąpień to ok. MIN * 2^poziom. Samych słów w pliku nie ma. Pojedyncze słowa
@@ -59,6 +62,8 @@ def main():
     x, y = para >> 20, para & 0xFFFFF
     m = czy[x] & czy[y]
     x, y, ile = x[m], y[m], ile[m]
+    if len(sys.argv) > 6:
+        ile = ile * (float(sys.argv[6]) / ile.sum())
     # Słowo liczymy z par, w których stoi (średnio z obu stron).
     solo = (np.bincount(x, ile, len(slowa)) + np.bincount(y, ile, len(slowa))) / 2
     m = ile >= MIN

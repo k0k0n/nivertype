@@ -16,16 +16,18 @@ import javax.crypto.spec.SecretKeySpec
 
 // Czysty Kotlin, bez Androida: zaszyfrowana kopia danych użytkownika.
 
-/** Zawartość czterech plików z telefonu, w ich własnym formacie. */
+/** Zawartość plików z telefonu, w ich własnym formacie. */
 data class BackupData(
     val words: String = "",
     val pairs: String = "",
     val shortcuts: String = "",
     val pins: String = "",
+    /** Nauczone pary angielskie. Osobna część na końcu, więc starsze wersje wczytają resztę kopii. */
+    val pairsEn: String = "",
 ) {
     /** Ile czego jest: słowa, pary, skróty, przypięte teksty. */
     fun counts() = listOf(
-        UserWords.parse(words).size, UserPairs.parse(pairs).size,
+        UserWords.parse(words).size, UserPairs.parse(pairs).size + UserPairs.parse(pairsEn).size,
         Shortcuts.parse(shortcuts).size, Clips().also { it.loadPins(pins) }.pins,
     )
 
@@ -40,6 +42,7 @@ data class BackupData(
             for ((k, v) in Shortcuts.parse(shortcuts).entries) s.put(k, v)
         }.serialize(),
         Clips().also { it.loadPins(pins); it.loadPins(from.pins) }.serializePins(),
+        UserPairs.parse(pairsEn).also { it.merge(UserPairs.parse(from.pairsEn)) }.serialize(),
     )
 }
 
@@ -116,7 +119,7 @@ object Backup {
     private fun pack(d: BackupData): ByteArray {
         val out = ByteArrayOutputStream()
         DataOutputStream(out).run {
-            for (part in listOf(d.words, d.pairs, d.shortcuts, d.pins)) {
+            for (part in listOf(d.words, d.pairs, d.shortcuts, d.pins, d.pairsEn)) {
                 val b = part.toByteArray()
                 writeInt(b.size)
                 write(b)
@@ -132,6 +135,6 @@ object Backup {
             if (n < 0 || n > d.available()) throw IOException()
             return String(ByteArray(n).also(d::readFully))
         }
-        return BackupData(part(), part(), part(), part())
+        return BackupData(part(), part(), part(), part(), if (d.available() > 0) part() else "")
     }
 }
