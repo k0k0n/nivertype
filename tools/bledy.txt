@@ -56,3 +56,5 @@ niedziała
 got
 # Udające słowa, choć to literówki („myślę”, „książę”, „nie wiesz”):
 myśla myśle myślec książe pojda niewiesz niebyła rządza bądze jeszka sicko necko
+# Rzadkie nazwy, które zabierały poprawkę częstym słowom („jal” -> „jak”, „abu” -> „aby”):
+jal abu

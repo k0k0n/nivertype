@@ -40,4 +40,12 @@ class Pisownia2026Test {
         assertEquals("książę", d.correct("książe"))
         assertTrue(d.correct("niewiesz") == "nie wiesz")
     }
+
+    @Test
+    fun `slow z branzy nie zamienia na inne`() {
+        for (w in listOf("merge", "widget", "widgety", "buildzie", "dock", "repo", "klatkuje", "nadpisz", "wdróż", "legitnie"))
+            assertNull("$w -> ${d.correct(w)}", d.correct(w))
+        assertEquals("Nivert", d.correct("nibert"))
+        assertEquals("widgetów", d.correct("widgetow"))
+    }
 }

@@ -5456,3 +5456,222 @@ Sikorskim 12000 !
 Sikorska 20000 !
 Sikorskiej 20000 !
 Sikorską 20000 !
+# Słowa z branży i codziennego pisania, które autokorekta zamieniała na inne („merge” -> „mogę”)
+widget 6000
+widgetu 6899
+widgetowi 6899
+widgetem 6899
+widgecie 6899
+widgety 6899
+widgetów 6899
+widgetom 6899
+widgetami 6899
+widgetach 6899
+widżet 6899
+widżetu 6899
+widżetem 6899
+widżecie 6899
+widżety 6899
+widżetów 6899
+widżetom 6899
+widżetami 6899
+widżetach 6899
+build 9000 !
+builda 10350
+buildu 10350
+buildem 10350
+buildzie 10350
+buildy 10350
+buildów 10350
+buildami 10350
+buildach 10350
+merge 9000
+merga 10350
+mergem 10350
+mergować 10350
+zmergować 10350
+zmerguj 10350
+zmergowałem 10350
+zmergowany 10350
+mergowanie 10350
+mergu 10350
+repo 7000 !
+dock 12000
+docka 13799
+dockiem 13799
+docku 13799
+docki 13799
+docków 13799
+launcher 9000 !
+launchera 10350 !
+launcherowi 10350
+launcherem 10350 !
+launcherze 10350 !
+launchery 10350 !
+launcherów 10350 !
+branch 14000 !
+brancha 16099
+branchem 16099
+branchu 16099
+branche 16099
+branchy 16099
+branchach 16099
+commit 14000
+commita 16099
+commitem 16099
+commicie 16099
+commity 16099
+commitów 16099
+commitować 16099
+readme 16000
+changelog 18000
+changelogu 20700
+changelogi 20700
+feature 16000
+bug 9000 !
+buga 10350 !
+bugiem 10350 !
+bugi 10350 !
+bugów 10350 !
+bugami 10350
+bugach 10350
+updatem 18400
+updatecie 18400
+updaty 18400
+updatey 18400 !
+updatów 18400
+updateach 18400
+updatować 18400
+klatkować 14000
+klatkuje 16099
+klatkują 16099
+klatkowało 16099
+klatkował 16099
+klatkowała 16099
+klatkowanie 16099
+klatkowania 16099
+klatkowaniem 16099
+legitny 16000
+legitna 18400
+legitne 18400
+legitnie 18400
+potestować 14000
+potestuję 16099
+potestuje 16099
+potestuj 16099
+potestujemy 16099
+potestował 16099
+potestowałem 16099
+potestowałam 16099
+potestowanie 16099
+wdrożyć 12000 !
+wdróż 13799
+wdrożę 13799 !
+wdrażamy 13799 !
+wdrożymy 13799 !
+nadpisać 14000 !
+nadpisz 16099
+nadpisuje 16099 !
+nadpisany 16099 !
+nadpisane 16099 !
+nadpisuję 16099
+nadpisał 16099 !
+nadpisałem 16099
+wyszarzony 18000
+wyszarzone 20700
+wyszarzona 20700
+wyszarzonych 20700
+wyszarzyć 20700
+wycieniować 22000 !
+wycieniowane 25299 !
+wycieniowany 25299
+wycieniowana 25299
+wycieniowanie 25299
+wycieniowania 25299
+wycieniowaniem 25299
+popup 15000
+popupu 17250
+popupie 17250
+popupem 17250
+popupy 17250
+popupów 17250
+token 12000 !
+tokena 13799 !
+tokenu 13799
+tokenem 13799 !
+tokeny 13799 !
+tokenów 13799 !
+tokenami 13799 !
+tokenach 13799 !
+tester 12000 !
+testera 13799 !
+testerem 13799 !
+testerowi 13799 !
+testerzy 13799 !
+testerów 13799 !
+testerom 13799 !
+testerami 13799 !
+pulpit 8000 !
+pulpitu 9200 !
+pulpicie 9200 !
+pulpitem 9200 !
+suwak 14000 !
+suwaka 16099 !
+suwakiem 16099 !
+suwaki 16099 !
+suwaków 16099 !
+suwakami 16099 !
+haptyka 18000
+haptyki 20700
+haptykę 20700
+haptyką 20700
+swipe 18000
+swipować 20700
+swipuję 20700
+wideo 4000 !
+screen 9000 !
+screena 10350 !
+emoji 7000 !
+layout 15000 !
+layoutu 17250
+layoucie 17250
+layoutem 17250
+UI 16000 !
+UX 18400
+Nivert 20000
+Niverta 23000
+Nivertowi 23000
+Nivertem 23000
+Nivercie 23000
+Nivertype 23000
+Android 5000 !
+Androida 5750 !
+Androidem 5750 !
+Androidzie 5750 !
+Androidowi 5750 !
+GitHub 9000 !
+GitHuba 10350 !
+GitHubie 10350 !
+GitHubem 10350
+Samsung 6000 !
+Samsunga 6899 !
+Samsungu 6899 !
+Samsungiem 6899 !
+Samsungi 6899
+material 20000
+motywu 6899 !
+motywem 6899 !
+motywie 6899 !
+motywy 6899 !
+motywów 6899 !
+autokorekta 12000 !
+autokorekty 13799 !
+autokorektę 13799 !
+autokorektą 13799 !
+autokorekcie 13799
+zaktualizować 9000 !
+zaktualizuj 10350 !
+zaktualizował 10350 !
+zaktualizowałem 10350 !
+zaktualizowałam 10350 !
+zaktualizowane 10350 !
