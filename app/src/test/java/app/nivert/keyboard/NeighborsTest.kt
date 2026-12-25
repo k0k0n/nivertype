@@ -10,7 +10,7 @@ class NeighborsTest {
     companion object {
         private val d = Dictionary.parse(File("src/main/assets/slowa.txt").readText())
         private val near = Neighbors(File("src/main/assets/kontekst.bin").readBytes())
-        private val f = ContextFixer(d, near)
+        private val f = ContextFixer(d, near, Agreement(d, near, File("src/main/assets/zgoda.txt").readLines().toSet()))
         private val pairs = NextWords.parse(File("src/main/assets/pary.txt").readBytes())
     }
 
@@ -72,7 +72,7 @@ class NeighborsTest {
         assertEquals("dla testu", fix("dlatestu"))
         assertEquals("mam czas", fix("mamnczas"))
         assertTrue(!f.joins("się", "że") && !f.joins("w", "robić"))
-        assertNull(d.correct("dlantestu", pair = pairs::follows))
+        assertTrue(f.joins("dla", "testu") && !pairs.follows("dla", "testu"))
     }
 
     /** Jak w klawiaturze, razem z pamięcią o tym, co naprawdę wpisano. */

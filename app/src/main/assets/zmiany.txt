@@ -5,6 +5,8 @@
 - Ponad 2400 brakujących odmian nazwisk, np. Nawrockiego, Sikorskiemu, Świątkiem.
 - Nowe słowa: butelkomat, KSeF, prompt, airfryer, szponcić, ministerka i inne.
 - Autokorekta nie zamienia już m.in. „widget” na „widzę”, „merge” na „mogę” i „dock” na „rock”.
+- Klawiatura rozumie odmianę: „z moja aplikacja” poprawi na „z moją aplikacją”, a „delikatną animacja” na „delikatną animację”.
+- Poprawia też „w między czasie”, „że sobą” i literę trafioną zamiast spacji, np. „tocpowinna”.
 - „myśle”, „książe” i „rządza” są teraz poprawiane, wcześniej uchodziły za dobre.
 
 # 0.61 (61)

@@ -85,7 +85,10 @@ class Neighbors(private val data: ByteArray) {
  * i jedno przed nimi. Porównuje, jak często tekst wygląda tak jak wpisany, a jak często tak jak po poprawce,
  * i odejmuje karę za założenie, że ktoś się pomylił.
  */
-class ContextFixer(private val dict: Dictionary, private val near: Neighbors) {
+class ContextFixer(private val dict: Dictionary, private val near: Neighbors, private val agreement: Agreement? = null) {
+
+    /** Dwa słowa, które powinny być jednym: „w między czasie”. */
+    fun join(before: String, a: String, b: String): String? = agreement?.join(before, a, b)
 
     private class Cand(val word: String, val cost: Float, val h: Long, val count: Float, val marks: Boolean = false)
 
@@ -171,11 +174,14 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors) {
         before: String, a: String, b: String, keepA: Boolean = false, keepB: Boolean = false, margin: Float = MARGIN,
         typedA: String = a, typedB: String = b,
     ): Pair<String, String>? {
+        agreement?.fix(before, a, b, keepA, keepB)?.let { return it }
+        // Końcówka poprawiona z odmiany zostaje: następne słowo nie ma z „kroplą” zrobić z powrotem „kropla”.
+        val inflected = agreement != null && typedA != a && typedA.endsWith("a") && a.dropLast(1) == typedA.dropLast(1) && (a.endsWith("ą") || a.endsWith("ę"))
         val first = before.isEmpty()
         val hb = if (first) 0 else Neighbors.hash(before)
         val cb = if (first) 0f else near.word(hb)
         val right = candidates(b, typedB, keepB)
-        val left = candidates(a, typedA, keepA || first && a == typedA && a in OPENERS)
+        val left = candidates(a, if (inflected) a else typedA, keepA || inflected || first && a == typedA && a in OPENERS)
         // Czy to, co stoi w tekście, w ogóle spotyka się obok sąsiadów.
         val t = left[0]
         if (!first) near.pair(hb, t.h, cb, t.count)

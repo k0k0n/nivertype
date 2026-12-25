@@ -72,7 +72,7 @@ licencja CC BY-SA 4.0. Plik wynikowy jest na tej samej licencji. Część nazwis
 Nowsze słowa, imiona, miasta i nazwy dokłada `tools/nowe_slowa.py`: częstości z
 [OPUS](https://opus.nlpl.eu) (OpenSubtitles v2024 i NLLB v1, same liczby słów), odmiana i pisownia z
 Morfeusza/SGJP oraz ręczna lista `tools/nowe_slowa.txt`. Błędy usuwa `tools/bledy.py`.
-Wielkie litery i odmianę nazwisk odświeża `tools/aktualizacja.py`.
+Wielkie litery i odmianę nazwisk odświeża `tools/aktualizacja.py`. Po każdej zmianie słownika puść `tools/zgoda.py`: z niego wie, przy których słowach reguły odmiany się mylą.
 Poprawki z sąsiednich słów (`kontekst.bin`) buduje `tools/kontekst.py` z liczb par słów z tych samych
 zbiorów OPUS; w pliku są same odciski i liczby.
 

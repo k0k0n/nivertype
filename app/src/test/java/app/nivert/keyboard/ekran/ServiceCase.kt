@@ -12,6 +12,7 @@ import java.io.File
 import org.junit.Before
 import org.robolectric.Robolectric
 import org.robolectric.shadows.ShadowLooper
+import app.nivert.keyboard.Agreement
 import app.nivert.keyboard.Clips
 import app.nivert.keyboard.ContextFixer
 import app.nivert.keyboard.Dictionary
@@ -47,7 +48,7 @@ abstract class ServiceCase {
         val dict by lazy { Dictionary.parse(File("$ASSETS/slowa.txt").readText()) }
         private val next by lazy { NextWords.parse(File("$ASSETS/pary.txt").readBytes()) }
         private val fixer by lazy {
-            ContextFixer(dict, Neighbors(File("$ASSETS/kontekst.bin").readBytes()))
+            Neighbors(File("$ASSETS/kontekst.bin").readBytes()).let { ContextFixer(dict, it, Agreement(dict, it, File("$ASSETS/zgoda.txt").readLines().toSet())) }
         }
     }
 

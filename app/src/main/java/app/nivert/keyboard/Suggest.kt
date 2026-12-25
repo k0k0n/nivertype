@@ -316,9 +316,11 @@ class Dictionary(ranked: List<String>) {
 
         val joined = if (known < 0 && pair != null) splitPair(low, pair) else null
 
+        // „skrajnycj”, „animacjs”: tak nie kończy się żadne słowo, więc to nie odmiana, tylko chybiony klawisz.
+        val oddEnd = known < 0 && key.length >= 6 && key.takeLast(2) !in endings
         // Brakująca w słowniku odmiana ("wyglądowo", gdy jest tylko rzadkie "wyglądowi"): zostaje.
         // Zmieniamy je tylko na bardzo częste słowo, i to nie na końcu: "zorbić" -> "zrobić".
-        val inflected = known < 0 && joined == null && looksLikeInflection(key)
+        val inflected = known < 0 && joined == null && !oddEnd && looksLikeInflection(key)
 
         var bestCost = if (inflected) INFLECTED_RANK else maxRank1(key.length)
         var best: String? = null
@@ -338,7 +340,7 @@ class Dictionary(ranked: List<String>) {
                 if (c >= bestCost) continue
                 // Inna końcówka na rzadkie słowo to raczej brakująca w słowniku odmiana niż
                 // literówka: "wyglądowo" nie może stać się "wyglądowi".
-                if ((inflected || known >= 0 || r > RARE_ENDING_RANK) && endingOnly(key, e)) continue
+                if ((inflected || known >= 0 || r > RARE_ENDING_RANK) && !oddEnd && endingOnly(key, e)) continue
                 val w = words[r]
                 if (marks.all { it in w }) { bestCost = c; best = w }
             }
@@ -368,8 +370,33 @@ class Dictionary(ranked: List<String>) {
         if (inflected) return null
         split(low, SPLIT_RANK)?.let { return Words.matchCase(it, typed) }
         if (deep) splitLong(low, pair)?.let { return Words.matchCase(it, typed) }
+        if (deep && pair != null) splitPlain(low)?.let { return Words.matchCase(it, typed) }
         if (deep && low.length >= 5) twoEdits(key, marks, fits)?.let { return Words.matchCase(it, typed) }
         return null
+    }
+
+    /**
+     * Litera znad spacji zamiast niej między dwoma częstymi słowami, które rzadko stoją obok siebie: „tocpowinna”,
+     * „nanwideo”. Dopiero gdy nic innego nie pasuje, bo o tym, że to dwa słowa, świadczy sama litera.
+     */
+    private fun splitPlain(low: String): String? {
+        if (low.length < 7) return null
+        var best = 2 * PLAIN_RANK
+        var out: String? = null
+        for (i in 1 until low.length - 3) {
+            if (low[i] !in OVER_SPACE) continue
+            val a = low.substring(0, i)
+            val b = low.substring(i + 1)
+            // „numerbloku” to „numer bloku”, a nie „numer loku”: tu litera nie jest chybioną spacją.
+            if (a.length == 1 && a !in SINGLE || b.length < 4 ||
+                low.length - i > 4 && closest(low.substring(i)) in 0 until HIDDEN_RANK) continue
+            val x = if (a.length == 1) 0 else closest(a)
+            val y = closest(b)
+            if (x !in 0 until (if (a.length < 4) PLAIN_SHORT else PLAIN_RANK) || y !in 0 until PLAIN_RANK || x + y >= best) continue
+            best = x + y
+            out = (if (a.length == 1) a else display(words[x])) + " " + display(words[y])
+        }
+        return out
     }
 
     /** Shift zahaczony w środku słowa: „podlacOne” -> „podłączone”. Tylko gdy małymi literami to zwykłe słowo. */
@@ -430,6 +457,13 @@ class Dictionary(ranked: List<String>) {
             i++
         }
         return any
+    }
+
+    /** Dwie ostatnie litery zwykłych słów. Rzadkie słowa pomijamy, bo są wśród nich obce i skróty. */
+    private val endings: Set<String> by lazy {
+        val out = HashSet<String>()
+        for (i in 0 until minOf(words.size, ENDINGS_RANK)) if (words[i].length > 3) out += Words.fold(words[i].takeLast(2))
+        out
     }
 
     /** Czy [a] i [b] różnią się tylko na samym końcu (ostatnia litera inna, dodana lub ucięta). */
@@ -725,6 +759,10 @@ class Dictionary(ranked: List<String>) {
         private const val TYPO_PART_RANK = 5000
         /** Klawisze nad spacją: trafione zamiast niej. */
         private const val OVER_SPACE = "cvbnm"
+        /** [splitPlain]: oba słowa częste, a krótkie pierwsze („to”, „na”, „jak”) bardzo częste. */
+        private const val PLAIN_RANK = 6_000
+        private const val PLAIN_SHORT = 300
+        private const val ENDINGS_RANK = 60_000
         /** Krótkie słowa, które stoją prawie przed wszystkim: „tovkozemy” -> „to możemy”. */
         private val BEFORE_ANY = setOf("to", "no", "co", "tu")
         /** Tyle razy częstsze musi być słowo obok, żeby przebić rzadkie słowo bez ogonków. */

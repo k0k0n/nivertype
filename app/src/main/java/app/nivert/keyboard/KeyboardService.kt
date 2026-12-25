@@ -176,7 +176,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             dict = d
             // Klawiatura mogła już być otwarta: gesty i podpowiedzi włączają się bez czekania na klawisz.
             main.post { if (isInputViewShown) refreshSuggestions() }
-            fixer = ContextFixer(d, near.get())
+            fixer = ContextFixer(
+                d, near.get(),
+                Agreement(d, near.get(), assets.open("zgoda.txt").bufferedReader().use { it.readLines() }.toSet()),
+            )
         }.start()
         loadShortcuts()
         // Obrazy z poprzedniego uruchomienia nie mają już wpisu w historii.
@@ -1202,10 +1205,19 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             return low in kept || first != null && first.lowercase() in kept || low in chosen || low in Dictionary.SHORT_FORMS || user.count(first ?: low) >= UserWords.MIN_USES ||
                 first == null && (w.drop(1).any { it.isUpperCase() } || w[0].isUpperCase() && !start)
         }
+        val keepA = keep(a, firstA, sentenceStart(text.dropLast(b.length + 1), a)) || Words.inAddress(text.dropLast(b.length + 1), a)
+        val keepB = last != null && firstB == null || keep(b, firstB, false)
+        val joined = if (keepA || keepB) null else f.join(before.lowercase(), a.lowercase(), b.lowercase())
+        if (joined != null) {
+            ic.beginBatchEdit()
+            ic.deleteSurroundingText(tail.length, 0)
+            ic.commitText(joined, 1)
+            ic.endBatchEdit()
+            return Fix(tail, joined, sep, listOf(a, b))
+        }
         val (x, y) = f.fix(
             before.lowercase(), a.lowercase(), b.lowercase(),
-            keepA = keep(a, firstA, sentenceStart(text.dropLast(b.length + 1), a)) || Words.inAddress(text.dropLast(b.length + 1), a),
-            keepB = last != null && firstB == null || keep(b, firstB, false),
+            keepA = keepA, keepB = keepB,
             typedA = (firstA ?: a).lowercase(), typedB = (firstB ?: b).lowercase(),
         ) ?: return null
         val na = if (x == a.lowercase()) a else Words.matchCase(d.display(x), firstA ?: a)

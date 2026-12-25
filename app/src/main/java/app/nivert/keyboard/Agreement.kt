@@ -1,0 +1,92 @@
+package app.nivert.keyboard
+
+// Czysty Kotlin, bez Androida: poprawki z odmiany („z moja aplikacja” -> „z moją aplikacją”).
+
+/**
+ * Zgubione „ą” i „ę” na końcu słów rodzaju żeńskiego oraz kilka stałych pomyłek. Rodzaj i przypadek poznaje po tym,
+ * jakie inne końcówki słowa są w słowniku: „nowa” ma „nowej” i „nowych”, a „mapa” ma „mapę” i „mapą”.
+ * [wrong]: słowa, przy których ten domysł zawodzi (`zgoda.txt`, buduje `tools/zgoda.py`).
+ */
+class Agreement(private val dict: Dictionary, private val near: Neighbors, private val wrong: Set<String>) {
+
+    /** „nowa”, „moja”, „druga”: przymiotnik w mianowniku. */
+    private fun adjective(w: String): Boolean {
+        if (w.length < 3 || !w.endsWith("a") || w in wrong || !dict.contains(w)) return false
+        val s = w.dropLast(1)
+        return dict.contains(s + "ą") && (dict.contains(s + "ej") || dict.contains(s + "iej")) &&
+            (dict.contains(s + "ych") || dict.contains(s + "ich") || s.endsWith("j") && dict.contains(s.dropLast(1) + "ich"))
+    }
+
+    /** „mapa”, „aplikacja”: rzeczownik, który stoi tak tylko w mianowniku. */
+    private fun noun(w: String): Boolean {
+        if (w.length < 3 || !w.endsWith("a") || w in wrong || !dict.contains(w)) return false
+        val s = w.dropLast(1)
+        return dict.contains(s + "ą") && dict.contains(s + "ę") && !adjective(w)
+    }
+
+    private fun pair(a: String, b: String) = near.pair(Neighbors.hash(a), Neighbors.hash(b))
+
+    /** „chodzi o”, „walka o”: stoją razem dużo częściej, niż wynikałoby z przypadku. */
+    private fun together(a: String, b: String): Boolean {
+        if (a.isEmpty()) return false
+        val x = near.word(Neighbors.hash(a))
+        val y = near.word(Neighbors.hash(b))
+        val p = near.pair(Neighbors.hash(a), Neighbors.hash(b), x, y)
+        return near.seen && p - near.chance(x, y) > 2f
+    }
+
+    /** „ze” stoi tylko przed zbitką spółgłosek. Gdzie indziej to raczej „że” bez kropki. */
+    private fun cluster(w: String) = w.length > 1 && w[0] !in VOWELS && w[1] !in VOWELS
+
+    /** O ile bitów „-ą” jest po [prev] częstsze niż „-ę”. */
+    private fun leansTo(prev: String, stem: String) = pair(prev, stem + "ą") - pair(prev, stem + "ę")
+
+    /** [before]: słowo przed nimi albo "", wszystko małymi literami. Zwraca poprawioną parę albo null. */
+    fun fix(before: String, a: String, b: String, keepA: Boolean = false, keepB: Boolean = false): Pair<String, String>? {
+        if (!keepB) {
+            val s = b.dropLast(1)
+            // „z moja” -> „z moją”, „pod kropla” -> „pod kroplą”: po tych przyimkach nigdy nie ma mianownika.
+            if (a in WITH && (a != "ze" || cluster(b)) && b !in SET_PHRASES && !(before == "co" && a == "za")) {
+                // „za mała” to nie „za małą”.
+                if (adjective(b)) return if (a == "za") null else a to s + "ą"
+                if (noun(b)) return a to s + if (a == "z" || a == "ze" || a == "przed" || leansTo(a, s) >= if (a == "za") 0f else -SURE) "ą" else "ę"
+            }
+            // „nową aplikacja” -> „nową aplikację”, a po „z” „nową aplikacją”.
+            if (a.endsWith("ą") && a !in LINKS && noun(b) && adjective(a.dropLast(1) + "a")) {
+                val lean = leansTo(a, s)
+                return a to s + if (before == "z" || before == "ze" || before in WITH && lean > -EVEN || before in BEING || lean > SURE) "ą" else "ę"
+            }
+        }
+        if (keepA) return null
+        // „popupu o góry” -> „u góry”, ale „chodzi o góry” zostaje.
+        if (a == "o" && b == "góry" && !together(before, a)) return "u" to b
+        // „druga ikonkę” -> „drugą ikonkę”, „ta animację” -> „tę animację”.
+        if (b.length > 3 && b.endsWith("ę") && b != "trochę" && a !in ALONE && noun(b.dropLast(1) + "a")) {
+            if (before == "od") return null   // „od nowa tablicę…”
+            if (a == "ta") return "tę" to b
+            if (adjective(a)) return a.dropLast(1) + "ą" to b
+        }
+        if (a == "że" && b in SELF) return "ze" to b
+        return null
+    }
+
+    /** „w między czasie” -> „w międzyczasie”. Zwraca słowo, w które sklejają się oba. */
+    fun join(before: String, a: String, b: String): String? =
+        if (before == "w" && a == "między" && b in TIME) "międzyczasie" else null
+
+    companion object {
+        private val WITH = setOf("z", "ze", "pod", "nad", "przed", "między", "za")
+        private val BEING = setOf("jest", "jestem", "jesteś", "była", "byłam", "byłaś", "będzie", "będę", "będziesz", "zostanie", "zostanę", "została", "zostałam", "być", "zostać")
+        /** Po nich zaczyna się nowe zdanie, więc mianownik jest dobry: „książka, którą mama kupiła”. */
+        private val LINKS = setOf("którą", "jaką", "samą", "tą", "jedyną")
+        /** Te stoją bez rzeczownika: „mama, która książkę czyta”, „sama kawę piję”. */
+        private val ALONE = setOf("która", "jaka", "sama", "żadna", "każda", "jedna", "pewna", "ona")
+        /** „z daleka”, „z grubsza”: stare zwroty, które wyglądają jak mianownik. */
+        private val SET_PHRASES = setOf("daleka", "bliska", "wolna", "cicha", "lekka", "grubsza", "osobna", "głupia", "rzadka", "nagła", "dawna", "prosta", "pełna", "sucha", "gorąca", "pusta", "czysta", "niska", "wysoka", "polska", "ruska", "francuska", "angielska", "niemiecka", "włoska", "wiejska", "cudzoziemska", "obca", "świecka", "pańska", "chińska", "japońska", "amerykańska")
+        private const val VOWELS = "aeiouyąęó"
+        private val SELF = setOf("sobą", "mną", "wszystkimi")
+        private val TIME = setOf("czasie", "czas", "czasów", "czasu", "czasem")
+        private const val EVEN = 1f
+        private const val SURE = 3f
+    }
+}
