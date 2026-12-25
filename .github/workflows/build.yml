@@ -9,7 +9,7 @@ permissions:
   contents: read
 env:
   # Odcisk certyfikatu klucza wydań (publiczny). APK podpisany czymkolwiek innym nie przejdzie.
-  ODCISK: 244fe0e4ce260c6df829d54aa820de55d889c665d25cb025d8366a5ae2b6ffa7
+  ODCISK: ce0bcbeaa2a7904dd446205cedb08e057564287a9fcf43c2c0498f4667cb6f69
 jobs:
   # Testy osobno, bez klucza wydań: biblioteki testowe nigdy nie są na tej samej maszynie co klucz.
   # Bez wspólnej pamięci podręcznej, żeby nic z tego zadania nie trafiło do builda.
