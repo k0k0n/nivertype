@@ -60,6 +60,17 @@ class AgreementTest {
         )) assertEquals(s, type(s))
     }
 
+    /** Słowa o telefonie stały za nisko i przegrywały ze słowami z filmów. */
+    @Test
+    fun slowaZTelefonu() {
+        for ((typed, good) in listOf(
+            "klilam" to "klikam", "kliknalem" to "kliknąłem", "ustawenia" to "ustawienia", "dolder" to "folder", "przewijsm" to "przewijam",
+            "zainstalowslem" to "zainstalowałem", "ekraky" to "ekrany", "aplikscja" to "aplikacja",
+        )) assertEquals(good, d.correct(typed))
+        for (w in listOf("kupiłam", "ustalenia", "jestem", "klimat")) assertNull(d.correct(w))
+        assertEquals("jestem", d.correct("hestem"))
+    }
+
     @Test
     fun literaZamiastSpacji() {
         val p: (String, String) -> Boolean = { _, _ -> false }

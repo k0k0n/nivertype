@@ -5998,6 +5998,65 @@ ramionach
 ciepła
 podpis
 zaatakować
+autokorekta
+autokorekty
+autokorektą
+autokorektę
+bateria
+baterii
+dotknij
+dotknąłem
+dotknę
+działało
+ekran
+ekranie
+emoji
+galerii
+gest
+hasła
+jasności
+jasność
+komentarz
+komentarza
+komentarze
+naciskać
+nacisnąć
+naciśnij
+naprawiłem
+odświeżyć
+plik
+pliki
+plików
+pokazuję
+powiększyć
+przesunąć
+pulpit
+pulpitem
+pulpitu
+screen
+screena
+screenshot
+screeny
+screenów
+usunięte
+usuń
+wcisnąć
+wciśnij
+wyłączone
+wyłączony
+włącza
+włączone
+włączony
+włączę
+zaktualizować
+zaktualizował
+zaktualizowałam
+zaktualizowałem
+zaktualizuj
+zapisane
+zapisałem
+zapisz
+zmniejszyć
 Samsung
 widget
 pozwolą
@@ -6999,7 +7058,6 @@ winni
 prasy
 Kirk
 repo
-emoji
 zbrodnia
 gwiazdę
 podział
@@ -7671,7 +7729,6 @@ ułoży
 używamy
 staruszka
 gadam
-galerii
 brzuchu
 Finn
 mniejsze
@@ -7906,7 +7963,6 @@ spędziliśmy
 Courtney
 wykonał
 restaurację
-gest
 domach
 czoło
 tylne
@@ -7942,6 +7998,131 @@ bił
 pobił
 cody
 żyj
+aktualizacja
+aplikacja
+aplikacje
+aplikacji
+aplikację
+baterię
+czat
+dotknęłam
+działały
+ekranem
+ekranu
+ekrany
+folder
+galeria
+galerię
+gestami
+gestem
+gesty
+gestów
+hasłem
+ikona
+ikoną
+instalacja
+instalacji
+instalację
+klawiatury
+klawiaturze
+klawiaturę
+klika
+kliknij
+komentarzy
+link
+linka
+linki
+naciska
+naciskam
+naciskasz
+nacisnę
+naklejka
+naklejki
+naklejkę
+naprawione
+naprawiony
+naprawiłam
+odśwież
+plikach
+pliku
+pobiera
+pobieram
+pobieranie
+pobierać
+pobierz
+pobiorę
+pobrane
+pobrałem
+podpowiedzi
+podpowiedź
+powiadomienia
+powiadomienie
+powiększenie
+przesunie
+przesunę
+przesuwa
+przesuwać
+przewija
+przewinąć
+przewiń
+przełączam
+przełącznik
+przełączyć
+przełączę
+skopiować
+skopiował
+stuknąć
+słownik
+słownika
+słowniku
+tapeta
+tapety
+tapetę
+udostępnić
+ustawienia
+ustawienie
+usunąłem
+usunę
+usunęłam
+usuwam
+wciska
+wciskam
+wciskać
+wcisnąłem
+wtyczka
+wtyczki
+wtyczkę
+wyskakuje
+wyskakują
+wyszukiwania
+wyszukiwanie
+wyłącza
+wyłączam
+wyłączona
+wyłączyłam
+wyłączyłem
+wyłączę
+włączam
+włączasz
+włączona
+włączyłam
+włączyłem
+zacina
+zacięła
+zacięło
+zainstalować
+zainstalował
+zainstalowałem
+zalogować
+zapisany
+zapisałam
+zapisuje
+zapisuję
+zapisywać
+zresetować
+zrzut
+zrzutu
+ładowarkę
 wymyślę
 efekty
 otrzymać
@@ -7999,7 +8180,6 @@ zajść
 Baker
 odzyskam
 iPhone
-pulpit
 grobie
 zabiorą
 gabinet
@@ -8165,7 +8345,6 @@ Stark
 oferty
 nadajnik
 obrażenia
-dotknij
 planach
 głosowanie
 pięknych
@@ -8421,7 +8600,6 @@ spojrzy
 środowiska
 delta
 motor
-ekran
 zajmujemy
 krześle
 kolano
@@ -8485,7 +8663,6 @@ miasteczku
 swobodnie
 martini
 marca
-pliki
 pył
 ninja
 inteligentny
@@ -8582,7 +8759,6 @@ własnością
 produkt
 wybrałam
 przytrzymaj
-przesunąć
 boska
 wybrzeża
 teatru
@@ -8797,7 +8973,6 @@ powtarzał
 obiadu
 zasadę
 narzeczoną
-zapisz
 pracując
 walizki
 Georgia
@@ -9009,9 +9184,7 @@ Lewandowskim
 build
 launcher
 bug
-screen
 GitHub
-zaktualizować
 merge
 zadzwonimy
 diabłem
@@ -9198,9 +9371,7 @@ kamerą
 przybyliśmy
 well
 porwania
-pulpitu
 pulpicie
-pulpitem
 sprzedajesz
 wyrabiasz
 oddziale
@@ -9587,7 +9758,6 @@ zadajesz
 nosiła
 wstrząs
 schronienie
-plik
 jedne
 skakać
 stabilny
@@ -9970,7 +10140,6 @@ asystentka
 Teksasie
 Bruno
 potwierdził
-włączony
 sprzątać
 country
 zwolnił
@@ -10261,7 +10430,6 @@ gazeta
 zdecyduje
 partia
 przestraszyłeś
-wcisnąć
 zniszczyła
 uciekam
 przysłali
@@ -10301,7 +10469,6 @@ biedni
 sprawiać
 terenu
 ruszył
-ekranie
 przytulić
 wydam
 producent
@@ -10357,13 +10524,8 @@ buga
 bugiem
 bugi
 bugów
-screena
 GitHuba
 GitHubie
-zaktualizuj
-zaktualizował
-zaktualizowałem
-zaktualizowałam
 zaktualizowane
 builda
 buildu
@@ -10401,7 +10563,6 @@ jebana
 atakiem
 podzielimy
 wesela
-włączone
 spojrzysz
 Hamilton
 zbieram
@@ -10458,7 +10619,6 @@ podwójną
 rocznicę
 bella
 słuchałem
-wyłączony
 flota
 zabrania
 Ella
@@ -10541,7 +10701,6 @@ schodami
 dzwonią
 zapłacimy
 sałatkę
-działało
 medycznych
 negocjować
 kratki
@@ -10755,7 +10914,6 @@ patrzyła
 Hyde
 kochali
 zadziwiające
-naciśnij
 kosztem
 nazwali
 Jezusie
@@ -10840,6 +10998,132 @@ wykluczone
 przestało
 wierzycie
 śmieją
+aktualizacjach
+aktualizacjami
+aktualizacje
+aktualizacji
+aktualizacją
+aktualizację
+aktualizuje
+aplikacjach
+aplikacjami
+aplikacjom
+aplikacją
+baterią
+czatu
+czaty
+edytować
+edytuj
+ekranów
+folderu
+foldery
+folderze
+folderów
+gestach
+gestu
+ikonami
+ikonie
+ikonkę
+ikony
+ikonę
+instalować
+instaluje
+instalują
+klawiatura
+klawiaturą
+klikaj
+klikając
+klikamy
+klikasz
+klikać
+kliknie
+klikniesz
+kliknięcia
+kliknięcie
+kliknięciem
+kliknięciu
+kliknąć
+komentarzach
+komentarzem
+komentarzu
+kopiować
+kopiuj
+kopiuje
+linkiem
+linku
+linków
+literówka
+literówki
+logowania
+logowanie
+logowaniu
+logować
+loguje
+odinstalować
+odinstaluj
+plikami
+plikiem
+pobierasz
+pobrany
+powiadomieniem
+powiadomieniu
+powiadomień
+przewijanie
+przewijać
+przełącza
+przełączanie
+przełączać
+skleić
+skopiuj
+stukać
+stuknij
+słowniki
+słownikiem
+tapetą
+udostępnia
+udostępniasz
+udostępniać
+udostępnij
+ustawieniach
+ustawieniami
+ustawieniem
+ustawieniu
+ustawień
+wkleić
+wklej
+wylogować
+wyszukaj
+wyszukać
+wyszukiwarce
+wyszukiwarka
+wyszukiwarki
+wyszukiwarkę
+wyszukiwać
+wyłączasz
+wyświetla
+wyświetlacz
+wyświetlają
+wyświetlanie
+wyświetlać
+zainstalowana
+zainstalowane
+zainstalowany
+zainstalowała
+zainstaluj
+zainstaluje
+zainstalujesz
+zalogowania
+zalogowanie
+zalogowaniu
+zalogowany
+zaloguj
+zapisywanie
+zawiesza
+zrestartować
+zrzuty
+zrzutów
+ładowarka
+ładowarki
 lwa
 amerykańska
 pokazałem
@@ -11293,7 +11577,6 @@ kieszenie
 nowość
 zysk
 ulgę
-zapisane
 umyj
 Glen
 doc
@@ -11683,7 +11966,6 @@ niepokoić
 dwudziestu
 najdroższa
 sądowy
-zmniejszyć
 maszyną
 szeregu
 niewielkie
@@ -11775,7 +12057,6 @@ umowie
 Eugene
 ciężej
 motel
-komentarza
 pszczoły
 walczyliśmy
 starszą
@@ -12018,7 +12299,6 @@ Sikorskim
 wdrożyć
 token
 tester
-autokorekta
 dock
 wyświadcz
 odzyskał
@@ -12693,7 +12973,6 @@ połączeń
 dobija
 równe
 szanuje
-komentarz
 bmw
 żarcia
 demonem
@@ -12770,7 +13049,6 @@ sprawiła
 wymówkę
 maszynie
 przeniesiony
-bateria
 skrócie
 kartotekę
 trudnych
@@ -12888,7 +13166,6 @@ wycofał
 Sofia
 wybieraj
 Zoey
-naciskać
 krainie
 kropli
 kaca
@@ -12953,7 +13230,6 @@ mówiliście
 obcymi
 off
 modelką
-wciśnij
 zwracaj
 przekonaj
 śpiewają
@@ -12990,10 +13266,8 @@ skarby
 Jesus
 pakt
 glinami
-hasła
 rosyjski
 przerywać
-jasności
 zioło
 słodyczy
 beznadziejne
@@ -13245,7 +13519,6 @@ poleciał
 debil
 medycznego
 ubikacji
-wyłączone
 odzywaj
 pojechałam
 użyli
@@ -13725,6 +13998,123 @@ przekonania
 aniołów
 przysięgi
 układy
+aktualizuję
+czatem
+edytowałem
+edytuje
+edytuję
+emotka
+emotki
+emotkę
+folderem
+ikonach
+ikonek
+ikonka
+ikonki
+instaluję
+klawiaturach
+klikacie
+klikają
+klikam
+klikałem
+klikniecie
+klikniemy
+kliknijcie
+kliknięta
+kliknięte
+kliknięty
+klikną
+kliknął
+kliknąłem
+kliknąłeś
+kliknę
+kliknęli
+kliknęliśmy
+kliknęła
+kliknęłam
+kliknęłaś
+kopiuję
+literówką
+literówkę
+loguję
+nacisnąłem
+nacisnęłam
+odinstalowana
+odinstalowane
+odinstalowany
+odinstalował
+odinstalowałem
+odinstaluje
+odinstalujesz
+odświeżam
+odświeżyłem
+pobrałam
+pobrało
+powiadomieniach
+powiadomieniami
+przekopiować
+przesunąłem
+przesunęłam
+przesuwam
+przesuwasz
+przewijam
+przewijasz
+przewinąłem
+przewinęłam
+przełączają
+przełączasz
+przełączy
+przełączył
+przełączyłam
+przełączyłem
+skleił
+skleiła
+skleiłam
+skleiłem
+skopiowała
+skopiowałam
+skopiowałem
+skopiuje
+skopiuję
+stukam
+stuknąłem
+stuknę
+stuknęłam
+udostępniam
+udostępnię
+udostępniłam
+udostępniłem
+ustawieniom
+wcisnęłam
+wkleił
+wkleiła
+wkleiłam
+wkleiłem
+wkleja
+wklejam
+wklejasz
+wylogowania
+wylogowanie
+wylogowaniu
+wyloguj
+wyloguje
+wyloguję
+wyszukuję
+wyświetlam
+zainstalowałam
+zainstaluję
+zaktualizowała
+zalogowana
+zalogował
+zalogowała
+zalogowałam
+zalogowałem
+zaloguje
+zaloguję
+zmniejszyłem
+zresetowałem
+zrestartowałem
+zrzutem
 non
 zasobów
 Toronto
@@ -13813,9 +14203,6 @@ testerzy
 testerów
 testerom
 testerami
-autokorekty
-autokorektę
-autokorektą
 kłamałeś
 docka
 dockiem
@@ -14917,7 +15304,6 @@ wstydzisz
 zorientuje
 podpiszesz
 miesiącami
-plików
 liczył
 kapelusza
 zawiodłam
@@ -15001,7 +15387,6 @@ przynoszą
 chatbot
 smartwatch
 mem
-screen
 update
 recykling
 layout
@@ -15085,7 +15470,6 @@ przewody
 poznania
 wykorzystam
 dworzec
-baterii
 ip
 drzemkę
 wyrzuciłem
@@ -15421,7 +15805,6 @@ uroczystości
 Oswald
 tomografię
 kaucją
-dotknąłem
 flaga
 federalne
 nudno
@@ -15555,7 +15938,6 @@ nagła
 rundę
 wpadać
 formalnie
-zapisałem
 zmuszę
 popraw
 krzyża
@@ -15635,7 +16017,6 @@ zasłużyć
 przyjazdu
 przegrany
 urazu
-jasność
 worku
 ciąża
 opuszczaj
@@ -15837,7 +16218,6 @@ dorosłego
 sumy
 moda
 spotykał
-usuń
 ziarno
 wyższych
 świtem
@@ -16443,7 +16823,6 @@ pracujących
 zdesperowana
 sportowy
 płomieniach
-odświeżyć
 publiczną
 romantyczna
 naukowych
@@ -16742,7 +17121,6 @@ biedną
 porywacz
 areszt
 jeńców
-komentarze
 spędzał
 przemieszcza
 Lil
@@ -16819,7 +17197,6 @@ gitara
 Edith
 Tennessee
 wychodziłam
-nacisnąć
 leżę
 liści
 Margo
@@ -17255,9 +17632,6 @@ smartwatche
 smartwatchy
 smartwatchem
 smartwatchu
-screena
-screeny
-screenów
 screenem
 pozdrawiam
 popupu
@@ -17846,7 +18220,6 @@ nocnego
 zawodowo
 ciotkę
 materiałem
-włącza
 sprawdzone
 boziu
 korytarzem
@@ -17933,7 +18306,6 @@ juniora
 oczom
 przewodniczącego
 emocjonalny
-dotknę
 aye
 cząsteczki
 szopie
@@ -18001,7 +18373,6 @@ projektów
 streaming
 fejk
 powerbank
-screenshot
 hotspot
 roaming
 fotowoltaiczny
@@ -18195,7 +18566,6 @@ matmy
 przerasta
 złamałam
 niewielką
-pokazuję
 Reyes
 gadkę
 opanuj
@@ -18284,7 +18654,6 @@ kostiumie
 tęsknie
 stracie
 rozstanie
-włączę
 wybieracie
 przeglądałem
 ssanie
@@ -18609,7 +18978,6 @@ oszczędzę
 zarabiają
 czai
 pożycz
-usunięte
 ambasadzie
 zgłoście
 krwawe
@@ -19145,7 +19513,6 @@ pożytek
 siatki
 przesłuchiwać
 zobowiązanie
-powiększyć
 zająłeś
 przygnębiające
 ciosy
@@ -19827,7 +20194,6 @@ nietypowe
 obszary
 rejon
 wymyśliła
-naprawiłem
 uprawnienia
 idiotkę
 nawyki
@@ -19998,7 +20364,6 @@ krewnym
 ostrą
 żółta
 mężowie
-gestami
 streamingowy
 streamować
 frytkownica
@@ -20325,7 +20690,6 @@ Camp
 dziwaczny
 zachodem
 przeproszę
-zapisałam
 Atlanty
 Crosby
 szlaku
@@ -20385,7 +20749,6 @@ podejrzenie
 ironię
 niemiła
 ciepłą
-naciska
 potraktować
 gangsterem
 sprawdzian
@@ -21603,7 +21966,6 @@ szylingów
 markę
 Luisa
 zmieńmy
-włączam
 niechęć
 bat
 zapowiedzi
@@ -21732,7 +22094,6 @@ narkotykach
 zaufajcie
 biegam
 wywiadów
-wyłącza
 Mojżesz
 wywiady
 szal
@@ -21877,8 +22238,6 @@ uczelnię
 powierzyć
 drona
 dopuścił
-komentarzy
-usunę
 środkowej
 silnikiem
 wolimy
@@ -22265,7 +22624,6 @@ rezygnuje
 równania
 zobaczenie
 przebaczenia
-ekranu
 strange
 rozbity
 pocałowałam
@@ -22277,7 +22635,6 @@ duchowe
 odetnę
 uliczny
 brzegi
-pliku
 intensywne
 przeznaczeniu
 jagody
@@ -22745,7 +23102,6 @@ połamane
 druhną
 rama
 zdradziłam
-wyłączę
 usunięcia
 striptizerki
 zamknęłam
@@ -22771,7 +23127,6 @@ Turcji
 zorientować
 zmywam
 szpitalach
-wtyczkę
 lekceważ
 sławni
 zwyciężyć
@@ -23376,7 +23731,6 @@ siniaków
 gęś
 ręczników
 wyzdrowiejesz
-baterię
 ogrodzenia
 key
 garnek
@@ -23501,7 +23855,6 @@ zdejmiemy
 zwolniłem
 wstępny
 spocząć
-aplikacji
 sprawdzanie
 przykrością
 szminka
@@ -23852,7 +24205,6 @@ torach
 notatka
 blanche
 wycofa
-podpowiedź
 zniszczyłam
 poniżające
 autostradą
@@ -23996,7 +24348,6 @@ organ
 rosyjskim
 ekscytujący
 ufałam
-naciskasz
 nowoczesny
 postój
 rezygnować
@@ -24402,7 +24753,6 @@ Zhang
 uczciwości
 chemicznej
 wkładać
-wyłączam
 oddychasz
 twórca
 lotnictwa
@@ -25670,8 +26020,6 @@ Webb
 otworzyły
 budce
 zaoferowała
-ustawienie
-przełącznik
 twórcy
 obawiał
 poinformowano
@@ -25776,7 +26124,6 @@ Lung
 fall
 skorzystaj
 walisz
-wyskakuje
 kawior
 akumulator
 Romero
@@ -25883,7 +26230,6 @@ inżyniera
 kupony
 Channing
 kierujemy
-wyłączona
 przyprowadziłam
 przekażemy
 easy
@@ -26015,7 +26361,6 @@ golfowym
 drży
 tańczyła
 cher
-włączona
 podbródek
 studiujesz
 przewidzenia
@@ -26083,7 +26428,6 @@ Romano
 tacos
 maśle
 balkonu
-działały
 poprawę
 wyrazu
 nadejdą
@@ -26345,7 +26689,6 @@ pilnego
 podchodzisz
 Troi
 tabliczkę
-link
 pękł
 wyglądający
 mięczakiem
@@ -26358,7 +26701,6 @@ chmurach
 lala
 obserwując
 zanika
-wyłączyłem
 schowka
 okropnej
 Horace
@@ -26836,7 +27178,6 @@ wskaż
 pobije
 motywacji
 płakałaś
-aplikację
 pogotowia
 talia
 interesujących
@@ -27027,7 +27368,6 @@ prochach
 młotem
 podwyżki
 ustawiona
-ustawienia
 pokochają
 lekarka
 spełnione
@@ -27316,7 +27656,6 @@ wodnych
 atomowa
 zamieszkamy
 pozwie
-naciskam
 złoczyńcy
 Geoff
 narożniku
@@ -27382,7 +27721,6 @@ taktykę
 apelacji
 nieznajomymi
 Nemo
-hasłem
 amerykanką
 lekarskiej
 wprowadzili
@@ -27747,7 +28085,6 @@ papieros
 kwiatu
 rymuje
 chlebem
-galeria
 dotyczyło
 śmiem
 obym
@@ -28129,7 +28466,6 @@ gringo
 stracona
 cheerleaderek
 łoża
-włączyłem
 wózkiem
 tkwimy
 wybranych
@@ -28157,7 +28493,6 @@ Cape
 czując
 ruszyło
 majtkach
-przełączyć
 dzwoniliśmy
 pysznie
 uciskaj
@@ -28375,7 +28710,6 @@ zwalniać
 Rourke
 wyposażony
 dżin
-słownik
 przegrała
 pozostaniemy
 krzyczeli
@@ -28898,7 +29232,6 @@ ugryzie
 siedzeniem
 ławą
 wymienię
-przewiń
 oszukiwanie
 zasypiaj
 raportem
@@ -29015,7 +29348,6 @@ bzykać
 zniósł
 Misty
 letnią
-naprawione
 demonie
 Benjamina
 smakował
@@ -29211,7 +29543,6 @@ odpowiednik
 niezależność
 hojność
 rehabilitacji
-pobierz
 odcinków
 siki
 trade
@@ -29247,7 +29578,6 @@ zapytajmy
 rozmowny
 skórzane
 trust
-skopiować
 zajście
 FDA
 wywołała
@@ -29348,7 +29678,6 @@ Julianne
 gładkie
 horroru
 płata
-przesuwa
 lodowe
 grizzly
 współczesnej
@@ -29942,7 +30271,6 @@ czajnik
 wykurzyć
 wzywamy
 pepperoni
-usunąłem
 kima
 taśm
 założyciel
@@ -30040,7 +30368,6 @@ elektryczną
 zorganizowana
 rodzeństwem
 legalna
-powiększenie
 ściągniemy
 aparaty
 staromodny
@@ -30063,7 +30390,6 @@ storm
 ścigasz
 dopadli
 hukiem
-zapisany
 osobach
 kamionką
 elektrycznych
@@ -30534,7 +30860,6 @@ Amsterdamie
 poprawna
 gumowe
 goi
-zainstalować
 wspaniałymi
 pchły
 kosmitą
@@ -30651,7 +30976,6 @@ nosiłeś
 rozpadło
 podniesiesz
 sierść
-pobierać
 ubiegłego
 pianina
 pędź
@@ -31222,7 +31546,6 @@ potwierdzono
 zmusiło
 wchodziła
 skakał
-słowniku
 opiekujesz
 ostanie
 przyjrzyjcie
@@ -31843,7 +32166,6 @@ oszczędzam
 fontanna
 sportem
 tłumaczę
-wciskać
 kochającą
 bandytą
 dotykają
@@ -32702,7 +33024,6 @@ przerażenie
 adwokaci
 cipek
 wodnego
-zrzutu
 weszliście
 kręciła
 Pottera
@@ -33119,7 +33440,6 @@ dotarłaś
 wymigać
 war
 całowała
-zapisuję
 grzmot
 Beale
 miodowym
@@ -33369,7 +33689,6 @@ rozśmieszaj
 merry
 wymknęły
 elfów
-aplikacja
 gwieździe
 ar
 India
@@ -33391,7 +33710,6 @@ przepływa
 Solis
 wymyśla
 frustrację
-galerię
 afery
 ocalał
 łotr
@@ -33542,7 +33860,6 @@ zbiorów
 ciach
 żelazny
 wiatrak
-pobiera
 wydzwania
 bakteria
 najmniejsza
@@ -33557,7 +33874,6 @@ wariują
 odludziu
 zaułku
 DHS
-dotknęłam
 tamtąd
 cywilnych
 zaliczyłeś
@@ -34259,7 +34575,6 @@ Isles
 ogórki
 zdenerwowała
 matematykę
-zapisuje
 Meyers
 rozpoczną
 odwiedzających
@@ -34390,7 +34705,6 @@ księżniczce
 mądrzejsi
 przystojniejszy
 oszaleć
-zapisywać
 szpony
 geniusze
 głównymi
@@ -34888,7 +35202,6 @@ myśliwi
 wbija
 rozdać
 Dent
-wciska
 Elli
 niebezpieczeństw
 spieprzy
@@ -34942,7 +35255,6 @@ zapala
 wymówką
 Rosjanami
 zachęcam
-instalacji
 pamiętajmy
 ciemnością
 step
@@ -35442,7 +35754,6 @@ tańców
 postąpiła
 przejrzeliśmy
 change
-naklejki
 zarządcy
 mniemanie
 monkey
@@ -36316,7 +36627,6 @@ deseń
 sobotnią
 pomidor
 spłacił
-gesty
 postrzelać
 odpuścimy
 dalekim
@@ -36410,7 +36720,6 @@ terrorystycznej
 grozy
 rezonansu
 folię
-przełączam
 postarasz
 Kabulu
 Jerzego
@@ -37387,7 +37696,6 @@ kuloodporne
 spóźnione
 wsadziła
 zamknijmy
-instalacja
 dotacje
 warunkami
 zmienny
@@ -37597,7 +37905,6 @@ jeślibym
 wyborcze
 niedokładnie
 piersiami
-powiadomienie
 pogorszył
 bijcie
 seansu
@@ -38178,7 +38485,6 @@ Watergate
 handlowy
 owcą
 sposobami
-nacisnę
 utonięcie
 bezustannie
 rozpocznę
@@ -38671,7 +38977,6 @@ przyniesienie
 pelt
 ćma
 przebywają
-naprawiony
 schowasz
 przystojnie
 wątrobie
@@ -39290,7 +39595,6 @@ polowy
 gąbka
 Nigerii
 mleczko
-przewinąć
 rozpadu
 fiolkę
 psach
@@ -39316,7 +39620,6 @@ obiecano
 elastyczny
 poparł
 oskarżacie
-przesuwać
 starucha
 przeleciała
 honorowo
@@ -39414,7 +39717,6 @@ kryminalny
 najtrudniejszą
 goryle
 okularami
-wyłączyłam
 wspierała
 Cecilia
 zabójczyni
@@ -40012,7 +40314,6 @@ ewangelii
 tysiaka
 latałem
 pojemników
-wtyczka
 podciąć
 polegam
 control
@@ -40195,7 +40496,6 @@ księgą
 kulturą
 zachowali
 spadnę
-usuwam
 genetycznego
 rzucali
 hipnoza
@@ -40637,7 +40937,6 @@ niezbędnych
 upewni
 Presley
 namieszał
-linka
 podejmował
 otrzymaniu
 kapitulacji
@@ -40958,7 +41257,6 @@ znalezisko
 Bilu
 pożegnasz
 piorunem
-wyszukiwanie
 łask
 zapłacone
 pajacu
@@ -41761,7 +42059,6 @@ siodła
 groźbami
 drukarki
 getcie
-zacięła
 zjawa
 żreć
 Cunningham
@@ -41976,7 +42273,6 @@ przejrzała
 kupowali
 macierzyństwo
 dowiedzie
-ekrany
 posunąłeś
 wytrysk
 zagrożonych
@@ -42023,7 +42319,6 @@ sedan
 proporcje
 postąpisz
 przytrzymam
-zacięło
 pamiętając
 błyskawicy
 Magdalena
@@ -42143,7 +42438,6 @@ misce
 kradłem
 zbiorników
 pomocni
-przełączę
 chciwi
 pierdoleni
 ogierze
@@ -42199,7 +42493,6 @@ opady
 łączące
 lany
 osiągnęli
-kliknij
 piwka
 zapuka
 wycieka
@@ -42353,7 +42646,6 @@ desperacja
 doświadczonym
 uparci
 wezwą
-wtyczki
 biegunka
 wyruszy
 klamki
@@ -42651,7 +42943,6 @@ przelicz
 egzaminach
 śmiałbym
 różami
-linki
 spadająca
 spróbowałam
 uruchomienie
@@ -42942,7 +43233,6 @@ szybą
 podnóża
 ustawie
 kodeksem
-klika
 nowicjusz
 ćpunką
 niesprawiedliwie
@@ -43093,7 +43383,6 @@ ksywę
 wynaleźć
 bzyknąć
 uśmiechnięta
-zrzut
 przeprowadzone
 ignorancji
 dynia
@@ -43124,7 +43413,6 @@ ustalę
 Bosco
 hipokryzja
 uprowadzona
-powiadomienia
 opiekują
 brzydkiego
 relations
@@ -43236,7 +43524,6 @@ komiksami
 formularzu
 popchnij
 pradawni
-klawiaturze
 berło
 oceną
 wiza
@@ -43343,7 +43630,6 @@ ostrość
 wędrówkę
 śmiałość
 jikan
-wyszukiwania
 jag
 zanotować
 dzidziuś
@@ -43388,7 +43674,6 @@ Lise
 wydobycia
 niewiarygodną
 obserwacyjny
-przesunę
 perswazji
 panien
 sporów
@@ -43620,7 +43905,6 @@ płace
 wyłączając
 zjawiłaś
 związała
-pobiorę
 nieistotny
 spytamy
 łapał
@@ -44034,7 +44318,6 @@ zranię
 cieszycie
 lusterku
 przydziału
-naklejkę
 saracen
 laguna
 umożliwi
@@ -44357,7 +44640,6 @@ niewidzialni
 kliencie
 podciągnąć
 bone
-instalację
 nowojorski
 młynie
 ospy
@@ -45094,7 +45376,6 @@ chrześcijaństwa
 potrzebowało
 szanowałem
 poradzili
-aktualizacja
 gwizdka
 alternatywnej
 złośliwości
@@ -45573,7 +45854,6 @@ zegarem
 zatrzymując
 corpus
 korzyścią
-pobieranie
 powstałeś
 preferuje
 dawałaś
@@ -45646,7 +45926,6 @@ starożytną
 pożądaniem
 wytoczyć
 bolał
-usunęłam
 inwestorem
 śmierdzących
 obcemu
@@ -45919,7 +46198,6 @@ upiekę
 damską
 szpikulec
 bawełna
-wciskam
 mauzoleum
 zdechły
 zamieszkali
@@ -46651,7 +46929,6 @@ Piotrusiu
 tzu
 genetycznym
 billingi
-słownika
 Streisand
 luźna
 histeria
@@ -47064,7 +47341,6 @@ zgnije
 czegóż
 teleportować
 bramkarza
-zainstalował
 cup
 dogoni
 radzieckim
@@ -47272,7 +47548,6 @@ Koreańczycy
 rozwalać
 ujrzą
 istniejących
-włączyłam
 dolarami
 uczycie
 drzesz
@@ -47939,7 +48214,6 @@ napadnięta
 składałem
 pokutę
 barbarzyństwo
-aplikacje
 życzcie
 wtyka
 piany
@@ -47968,7 +48242,6 @@ pasożytów
 przyjacielską
 grosik
 przywykłeś
-zresetować
 zażalenie
 mechaniczny
 sprawiedliwego
@@ -48462,7 +48735,6 @@ projektami
 rozbiorę
 uwiódł
 suń
-włączasz
 opalenizna
 sprzątaczkę
 grożenie
@@ -48567,7 +48839,6 @@ wykrywaczem
 charaktery
 sometimes
 zedrzeć
-folder
 odpadną
 zabezpieczymy
 działalnością
@@ -49245,7 +49516,6 @@ zgrzeszyłam
 zgadzaliśmy
 tchórzysz
 kiju
-gestem
 Gross
 wyroczni
 wzywasz
@@ -49699,7 +49969,6 @@ Gonzalez
 wymarzone
 IRS
 Ewan
-gestów
 ryzykuj
 Bernardzie
 nadużywać
@@ -50047,7 +50316,6 @@ nasikał
 anemię
 arden
 żyjcie
-udostępnić
 wysadziłem
 celom
 dowal
@@ -50868,7 +51136,6 @@ broszurę
 orzeszkami
 narażał
 zamieszkach
-wyskakują
 pokoiku
 najbogatszy
 Watykanie
@@ -51337,7 +51604,6 @@ etc
 łuki
 świętowaliśmy
 poskarżyć
-zainstalowałem
 staniki
 wolniejszy
 ogórków
@@ -51645,10 +51911,8 @@ ręcznej
 zamówi
 tura
 cierpiący
-ekranem
 odlatuję
 gotowaniem
-klawiaturę
 zadbasz
 striptizerkę
 pociesz
@@ -51825,12 +52089,10 @@ wysłanych
 kandydatami
 przeciętnie
 tlenku
-zacina
 peruce
 wybielacza
 słabną
 wypożyczalnia
-odśwież
 odpycha
 obraziła
 bliźniacze
@@ -52135,7 +52397,6 @@ okład
 czytajcie
 strzeliłaś
 pussy
-pobrane
 wynikało
 obstawiasz
 rozbitego
@@ -52298,7 +52559,6 @@ podróżowałam
 sierż
 przyrodniego
 badałam
-podpowiedzi
 oceń
 rycerzami
 obydwóch
@@ -52310,7 +52570,6 @@ przejmowała
 skrzynką
 wykorzystywania
 przysięgłam
-ikoną
 wyczerpanie
 net
 Mahometa
@@ -52374,7 +52633,6 @@ cywilami
 kompozytorem
 tran
 nuklearnym
-wcisnąłem
 rozmazane
 występowałem
 piracki
@@ -52603,7 +52861,6 @@ nocnik
 sadzone
 firmowym
 urazówce
-przewija
 blind
 rozpieszczać
 odpoczywał
@@ -52626,7 +52883,6 @@ specjał
 nasieniem
 spierdolił
 poszczególne
-klawiatury
 kalkulator
 powierzchnie
 Barbarą
@@ -52918,7 +53174,6 @@ zapłodnienia
 podniosło
 obiecywałeś
 odstawia
-tapetę
 łańcuchach
 objęte
 zadźgany
@@ -54145,7 +54400,6 @@ potężnymi
 nowiną
 krajową
 Scottowi
-tapety
 zdjęte
 pokazane
 limity
@@ -54512,7 +54766,6 @@ zażądali
 robótkę
 odstawimy
 ucieczek
-plikach
 milionerami
 celność
 ketchupu
@@ -54827,7 +55080,6 @@ wirtualne
 komendą
 ae
 przebite
-pobrałem
 ciasnych
 chrapiesz
 wsadzają
@@ -55269,7 +55521,6 @@ identyfikatora
 wywołam
 stołówka
 celne
-tapeta
 odstęp
 wtykać
 wymądrzaj
@@ -55952,7 +56203,6 @@ nawiązując
 klaunie
 zaszkodził
 rozwaliło
-naklejka
 ubierzemy
 skaleczył
 recepcjonista
@@ -56585,7 +56835,6 @@ kostiumami
 ujawniłem
 namierzenie
 drapieżnikami
-skopiował
 warkocz
 realistką
 wydostaliśmy
@@ -56823,7 +57072,6 @@ poparzenie
 maź
 wysysają
 zaaranżowane
-ikona
 polecicie
 Nibylandii
 wyżywienia
@@ -57090,7 +57338,6 @@ niezauważeni
 kartele
 spadającą
 zakazanych
-stuknąć
 nabożeństwa
 gapiła
 żurawinowy
@@ -57174,7 +57421,6 @@ jeńcy
 pierdolił
 kwartału
 nadwagą
-ładowarkę
 potrafiły
 króle
 biustem
@@ -57327,7 +57573,6 @@ wypowiadam
 babel
 wygadasz
 ciążowe
-przesunie
 gypsy
 blokuj
 dźwigu
@@ -57609,7 +57854,6 @@ elektrony
 wytrenować
 naśmiewać
 entuzjastycznie
-naprawiłam
 skierujemy
 wynajęto
 dowcipne
@@ -57687,7 +57931,6 @@ subtelności
 podarowałem
 przeprosiłeś
 omiń
-pobieram
 łąki
 zbombardować
 zmora
@@ -58064,7 +58307,6 @@ babeczkami
 szoguna
 otrzymały
 pełnomocnikiem
-zalogować
 kurestwo
 Paulina
 anie
@@ -58276,7 +58518,6 @@ dzieciątka
 posunęła
 przyspieszenia
 tall
-czat
 dyżury
 wiaderko
 mortal
@@ -60238,7 +60479,6 @@ odstępie
 uzupełnienia
 obejdziemy
 Stirling
-aktualizacji
 heroes
 ewoluuje
 pocięty
@@ -60621,7 +60861,6 @@ zagadnienie
 omówię
 spadający
 Tarzana
-kopiować
 Mingo
 płonącą
 włocha
@@ -61099,7 +61338,6 @@ rozporządzenia
 członkowskich
 Microsoft
 dyrektywy
-edytuj
 użytkowania
 gospodarczej
 niniejszej
@@ -61159,7 +61397,6 @@ gospodarczy
 formacie
 prawidłowego
 pkb
-ustawień
 produktami
 załączniku
 oferowane
@@ -61381,7 +61618,6 @@ przyczyniają
 energetycznego
 energetyki
 łącznej
-aktualizacje
 akcesoriów
 kompozycji
 uchwały
@@ -61469,7 +61705,6 @@ uzyskuje
 smartfon
 lcd
 gwarantują
-wyszukiwarki
 regulacje
 minimalnej
 zróżnicowane
@@ -61507,7 +61742,6 @@ obniżenia
 gminie
 inflacji
 specyfikacji
-wyświetlacz
 językowych
 smartfona
 optymalne
@@ -61520,7 +61754,6 @@ gromadzenia
 piłkarzy
 skutecznej
 wspólnot
-kliknąć
 odchudzania
 specjalistyczne
 access
@@ -61548,7 +61781,6 @@ wyróżnić
 funkcjonowaniu
 filtrów
 niezawodne
-linków
 zwiększone
 rozwiniętych
 ułatwiają
@@ -61559,7 +61791,6 @@ obowiązującymi
 konsumenci
 bieżących
 rzeczywistych
-udostępnia
 sd
 etapem
 dynamicznie
@@ -61576,7 +61807,6 @@ standardami
 pojęć
 instrumentu
 przeglądania
-zainstalowane
 zalecają
 wykonywana
 soczewek
@@ -61652,7 +61882,6 @@ uczestniczą
 transportowych
 odzyskiwania
 kontaktowych
-zainstalowany
 międzynarodowymi
 sprawozdań
 elastyczności
@@ -61702,7 +61931,6 @@ MSZ
 spalanie
 fot
 tegorocznej
-aktualizację
 odtwarzania
 tłuszczowych
 liturgii
@@ -61772,7 +62000,6 @@ instytucjach
 istniejącego
 integralną
 PayPal
-logowania
 zbierane
 witrynę
 rezolucji
@@ -61790,7 +62017,6 @@ uczestnikom
 informacyjny
 kierunkiem
 wyrobu
-wyświetla
 pn
 autorki
 wydawane
@@ -61913,7 +62139,6 @@ przetargu
 państwom
 sg
 przeglądarka
-klikając
 indywidualną
 występowanie
 przedsięwzięć
@@ -61951,7 +62176,6 @@ efektywnego
 rocznego
 wykonawcze
 zlokalizowane
-udostępniać
 spółką
 graczom
 umożliwiający
@@ -62041,7 +62265,6 @@ fb
 saudyjska
 charakterystyki
 poszanowania
-aplikacją
 fiskalne
 ekologiczny
 komunikowania
@@ -62088,7 +62311,6 @@ ekonomicznym
 udostępnianie
 standardowego
 żywieniowych
-wyświetlać
 zarządzaniem
 dynamiczne
 uznanych
@@ -62106,7 +62328,6 @@ globalizacji
 podmiotom
 Szczecinie
 mineralnych
-komentarzach
 pielęgnacja
 stronom
 cieczy
@@ -62187,7 +62408,6 @@ wynikać
 diesla
 wybudowany
 kształcenie
-aplikacjach
 uwzględniać
 oc
 substancjami
@@ -62196,7 +62416,6 @@ długotrwałego
 Microsoftu
 regenerację
 chronionych
-aplikacjami
 placówkach
 podaży
 komunikatu
@@ -62258,7 +62477,6 @@ multi
 segmentu
 korzystnych
 informacyjnego
-ikony
 określany
 bezprzewodowej
 autonomii
@@ -62323,7 +62541,6 @@ zmniejszać
 niekorzystne
 poddawane
 promocyjne
-wyświetlanie
 specjalistami
 optymalną
 azjatyckich
@@ -62395,7 +62612,6 @@ etykiet
 deklaruje
 wykonawczych
 postanowieniami
-ikonę
 drukowanie
 Gdańsk
 turystyczną
@@ -62466,7 +62682,6 @@ Rumunia
 tabletu
 intensywnych
 transportowej
-plikiem
 odnawialnej
 oprocentowanie
 tematycznych
@@ -62530,7 +62745,6 @@ następującymi
 wpisie
 ekologiczna
 napięć
-edytować
 graficzny
 oddechowego
 standardowym
@@ -62565,7 +62779,6 @@ zabiegiem
 zbiorowego
 piłkarze
 trądziku
-powiadomień
 fiskalną
 koniecznym
 ugrupowania
@@ -62643,7 +62856,6 @@ koniecznych
 zgłaszania
 zamówieniu
 ilustracji
-ustawieniach
 procesorów
 doboru
 stanowiących
@@ -62844,7 +63056,6 @@ przestrzennego
 urzędy
 znacznych
 apostolskiej
-linku
 atrakcyjności
 modernizację
 rozliczeń
@@ -62852,7 +63063,6 @@ fachowców
 przemysłowym
 kapitałem
 ekologii
-wyszukać
 diagnostyczne
 zgłoszonych
 informacyjnej
@@ -63103,8 +63313,6 @@ osiągając
 szerszym
 posła
 widoczności
-odinstalować
-kliknięcie
 udzielane
 radzieckich
 lekturę
@@ -63124,7 +63332,6 @@ modelowania
 częstotliwością
 poniesione
 tagi
-linkiem
 właściwość
 ścisłym
 potencjałem
@@ -63191,7 +63398,6 @@ serwerem
 gp
 rządzących
 obowiązkowo
-plikami
 surowicy
 umowach
 mah
@@ -63243,7 +63449,6 @@ usługodawcy
 odpowiedzialnej
 przestrzegane
 realizują
-komentarzu
 tejże
 leasingu
 hosting
@@ -63295,7 +63500,6 @@ engine
 nadciśnienia
 trawienia
 kwestiami
-ekranów
 recesji
 dynamika
 izraelskiego
@@ -63558,7 +63762,6 @@ opcjami
 późniejszego
 uwarunkowania
 sprzyjać
-wyszukiwarka
 mieszkalne
 nazwami
 relacjami
@@ -63574,7 +63777,6 @@ przyczyniać
 miłośnicy
 granicznych
 rozwijające
-wyszukiwarce
 rozszerzeń
 bałtyckiego
 instalowania
@@ -63635,7 +63837,6 @@ standardowo
 poinformowało
 centralną
 glutenu
-kliknięciu
 niniejsza
 uruchomiona
 przyznawania
@@ -64007,7 +64208,6 @@ inwestują
 rosnąca
 podjęły
 użytych
-folderu
 ukraińskim
 charakterystykę
 ankietowanych
@@ -64126,7 +64326,6 @@ sezonowe
 patologia
 kopiowania
 RFID
-ładowarki
 sprzyjające
 festiwalach
 doskonalić
@@ -64550,7 +64749,6 @@ zainstalowanych
 korupcją
 prezydium
 zapewniania
-instalować
 Filipin
 współdziałania
 pokazany
@@ -64578,7 +64776,6 @@ prawodawstwa
 motion
 romów
 zdecydowano
-zainstalowana
 utraconych
 gamie
 blogerów
@@ -64590,7 +64787,6 @@ seminaria
 opracowanych
 ubezpieczyciela
 dokonany
-kliknięcia
 renty
 sukcesywnie
 komentowania
@@ -65203,7 +65399,6 @@ zbawiony
 kwh
 fachową
 alkoholizmu
-folderze
 konkurencyjny
 wycenę
 trudnymi
@@ -65346,7 +65541,6 @@ rozpatrywać
 opublikowało
 tabel
 ceramiczne
-komentarzem
 wdrożone
 gender
 wnoszą
@@ -65517,7 +65711,6 @@ zachowało
 Koreą
 wspomnianym
 specyfikację
-klawiatura
 Ubera
 camera
 nieważności
@@ -65658,7 +65851,6 @@ uzyskają
 dostarczana
 judaizmu
 adapter
-folderów
 egipskich
 prestiżową
 wydzieliny
@@ -65817,7 +66009,6 @@ austriackiej
 chemicznymi
 brodawki
 wyróżniony
-wyszukiwarkę
 kompatybilność
 Izraelowi
 kulturowo
@@ -65948,7 +66139,6 @@ transfery
 sygnalizacji
 uzupełniających
 Copa
-ustawieniu
 nakładają
 dopuszczenia
 kompaktowe
@@ -65987,7 +66177,6 @@ cytowany
 orzecznictwo
 korporacyjnego
 uszkodzonego
-czatu
 Tbilisi
 ukraińska
 Kreml
@@ -66112,7 +66301,6 @@ portfeli
 wykonawcza
 księstwa
 wykazania
-baterią
 obowiązującej
 szeregiem
 produkujących
@@ -66351,7 +66539,6 @@ internetowymi
 zbiorowa
 uprawiana
 alergicznej
-zapisywanie
 dwuosobowy
 NGO
 poświęcono
@@ -66600,7 +66787,6 @@ chrząstki
 PGE
 kotłów
 wtórnym
-zalogowaniu
 otyłych
 ustanawiającego
 nośnik
@@ -66783,7 +66969,6 @@ kandydatury
 Nixona
 informatyka
 personal
-zainstaluj
 przejawów
 stałymi
 miejscowo
@@ -66803,7 +66988,6 @@ kompatybilności
 sieciowa
 jednomyślnie
 rządzący
-zawiesza
 opłatami
 kalendarzowego
 poprzedza
@@ -66822,7 +67006,6 @@ płatniczej
 słuszności
 objętym
 wyższymi
-aktualizacją
 specyficznego
 doktryna
 podzielają
@@ -67080,7 +67263,6 @@ neutralności
 Gmail
 ojczystego
 służenia
-wyszukiwać
 portalem
 skupiając
 uzgodnień
@@ -67290,7 +67472,6 @@ gnu
 eksporterów
 debiutancki
 jonów
-ładowarka
 jod
 inhibitory
 technikum
@@ -67490,7 +67671,6 @@ dołączyły
 haram
 amerykańsko
 utrudnione
-ustawieniami
 uczęszcza
 wzbudzają
 benzynowe
@@ -67795,7 +67975,6 @@ pośredniego
 półrocze
 przełożenie
 Assassin
-zaloguj
 rozpowszechniać
 krzyżowa
 zidentyfikowanie
@@ -68465,7 +68644,6 @@ ozonu
 zapobiegające
 stosownego
 łączny
-foldery
 limfocytów
 naziemnych
 powołane
@@ -68589,7 +68767,6 @@ platinum
 gastronomiczne
 współdziałanie
 korzystały
-kliknięciem
 partnerskiego
 cerkiew
 patologię
@@ -68878,7 +69055,6 @@ pogłębienia
 doprowadzenia
 przeszkolenie
 obszerna
-logowanie
 zabezpieczający
 samoczynnie
 najczęstszym
@@ -69358,7 +69534,6 @@ kładąc
 transmitowane
 bonsai
 doświadczyły
-aktualizacjach
 WWE
 pasażerskie
 TomTom
@@ -69473,7 +69648,6 @@ transgranicznego
 chocolate
 rygorystycznych
 uniwersalną
-zalogowany
 różnicach
 statucie
 szczepić
@@ -69870,7 +70044,6 @@ plenarnej
 gif
 fiaskiem
 popaść
-aktualizuje
 rozwiniętym
 akwakultury
 adresowany
@@ -70207,7 +70380,6 @@ przeglądarkach
 malarstwie
 blizzard
 obcowania
-instaluje
 docenili
 przejęć
 baroku
@@ -70590,7 +70762,6 @@ kontekstach
 dewelopera
 leczeni
 gospodarzami
-przełączać
 elastycznej
 sezonowej
 rozproszenia
@@ -70971,7 +71142,6 @@ wpisując
 mater
 redakcję
 awansowała
-przełączanie
 oferowanej
 zagadnieniu
 blat
@@ -71379,7 +71549,6 @@ odprowadzania
 podaną
 korporacyjnym
 zaokrąglone
-wyświetlają
 kończący
 finalnie
 mogący
@@ -71723,7 +71892,6 @@ produkowanego
 prym
 uaktualnić
 winnice
-wyszukaj
 sporne
 leżenia
 zapytano
@@ -71909,7 +72077,6 @@ kierowniczego
 organizmach
 mieszkającym
 inżynierskich
-gestu
 gdańskiej
 prześladowanych
 Senegalu
@@ -72274,7 +72441,6 @@ zaistniała
 melaniny
 powierzchniowe
 chcące
-pobrany
 zapewniającym
 spostrzeżeniami
 otrzymywane
@@ -72535,7 +72701,6 @@ uzdrowił
 wojnami
 percepcja
 Oceanii
-stuknij
 sprosta
 europarlamentu
 kwitnące
@@ -73800,7 +73965,6 @@ zaprzestał
 zasadność
 biochemiczne
 zastosowanego
-zrzuty
 uznanego
 skupiał
 krytykowany
@@ -75014,7 +75178,6 @@ odznaczeń
 Snapchat
 przekonanych
 pozycjami
-klikniesz
 szczęśliwsze
 odrębnie
 przeciwzapalnych
@@ -75643,7 +75806,6 @@ nieregularnie
 idealnymi
 zautomatyzowanego
 małżonkiem
-wkleić
 smażonych
 wycofywania
 najdalszych
@@ -76089,7 +76251,6 @@ nieprzyjemną
 cieńsze
 zachowywania
 opracowało
-udostępnij
 sugerujące
 nieskończonym
 kapłanom
@@ -77318,7 +77479,6 @@ apart
 Lagos
 przestarzałych
 plakatach
-zrzutów
 prospektu
 obszernych
 wyruszą
@@ -77671,7 +77831,6 @@ ciągniki
 prezentowali
 wysokiemu
 zbudowanej
-klawiaturą
 przyswajania
 realizujących
 przerażającej
@@ -77691,7 +77850,6 @@ Apolla
 głosowego
 odczuł
 obciążeni
-klikamy
 Norwegię
 ułożeniu
 ludowo
@@ -78782,7 +78940,6 @@ najczęstsza
 biurową
 zgubne
 osłabiać
-aplikacjom
 Railway
 wieczystej
 kryptografii
@@ -78930,7 +79087,6 @@ blogera
 zdążyło
 nieuwagi
 przyciągał
-przełącza
 ewoluują
 popadła
 wiejską
@@ -79144,7 +79300,6 @@ nieskuteczny
 pracom
 sporządzonej
 włączonych
-zalogowania
 emocjonalnymi
 scenariuszach
 niewiadoma
@@ -80018,7 +80173,6 @@ głodówki
 zawzięcie
 wodoodporne
 konwentu
-aktualizacjami
 dołączać
 wcielamy
 bohaterek
@@ -80627,7 +80781,6 @@ aktorski
 minerału
 lago
 ruszenia
-ustawieniem
 staranie
 odnotowany
 widzialny
@@ -80961,7 +81114,6 @@ długoletnią
 smogiem
 gimnazjów
 budzenia
-kopiuje
 marsze
 jachtem
 Gerarda
@@ -81261,7 +81413,6 @@ zwróćmy
 raptora
 odmłodzić
 totalitaryzmu
-słowniki
 dw
 dziennikach
 Lunar
@@ -83630,7 +83781,6 @@ próbowania
 pępkiem
 epoką
 misy
-odinstaluj
 bezwizowego
 wyciekiem
 unikali
@@ -84926,7 +85076,6 @@ materiałom
 szczotkowanie
 papieże
 miłośnikami
-zrestartować
 papierosach
 erotycznej
 premią
@@ -85402,7 +85551,6 @@ zatwierdzanie
 niżeli
 mentalnych
 perle
-kliknie
 kociego
 książkowego
 zgagi
@@ -85552,7 +85700,6 @@ wyczynu
 prezentujących
 dotknięciu
 prawniczym
-wklej
 samopoczuciem
 fantastic
 mera
@@ -85805,7 +85952,6 @@ Kaliszu
 uważały
 korygujące
 galaktykach
-kopiuj
 pośladkach
 mroźny
 zbrojeniowego
@@ -85843,7 +85989,6 @@ dźwigów
 skrępowania
 wieloosobowej
 przechwytywanie
-literówki
 uprzedzeniami
 dekoracjami
 rezerwowe
@@ -85940,7 +86085,6 @@ kominy
 deficyty
 dziedziczone
 zniszczeniach
-powiadomieniu
 proponowanym
 wytrzymali
 kardiolog
@@ -86803,7 +86947,6 @@ kibicuję
 SpongeBob
 odpędzić
 zamiennikiem
-logować
 galaktycznego
 zleceniodawca
 baronów
@@ -87461,7 +87604,6 @@ Talmud
 przewidzieliśmy
 heroizmu
 przyspieszyło
-przewijać
 nieaktywnych
 tchnąć
 osłabnie
@@ -88342,7 +88484,6 @@ spadkobiercę
 odstaje
 tarczyca
 gładkość
-przewijanie
 chamstwo
 mchu
 Irańczycy
@@ -89357,7 +89498,6 @@ pędzli
 przeprawić
 zakończonego
 wałki
-czaty
 przyszłościowo
 Praha
 konteksty
@@ -90637,7 +90777,6 @@ zaangażowało
 Elbląga
 pozorna
 kaktusy
-udostępniasz
 zarządzała
 OCD
 energooszczędnego
@@ -90836,7 +90975,6 @@ poruszało
 mental
 dyrektywach
 skomponowane
-zalogowanie
 naganne
 prawicowego
 populizmu
@@ -91414,7 +91552,6 @@ kompozytorzy
 eurobarometru
 zgubą
 przyjmowano
-wylogować
 Pullman
 kolaż
 krzyżowego
@@ -93213,7 +93350,6 @@ wrogością
 skanerem
 Cohn
 umocniła
-powiadomieniem
 zagłosowała
 Brazylijczyk
 poskutkuje
@@ -93498,7 +93634,6 @@ Gaal
 rajskiej
 niepełnoletnie
 fotografowaniu
-klikać
 majestatyczny
 usuwaj
 przeciwstawił
@@ -95116,7 +95251,6 @@ odczytaniu
 rekonstrukcją
 aktywowanego
 prozę
-instalują
 sąsiedzkiej
 ekumeniczne
 zgadzając
@@ -95567,7 +95701,6 @@ odkrywcze
 przyczynienie
 czerwcem
 prowokujące
-ikonami
 rychłego
 wirnik
 wołów
@@ -96910,7 +97043,6 @@ efektom
 pamiętny
 koronnym
 rozgorzała
-zainstaluje
 uzdrawiał
 rodzenie
 oślepł
@@ -97076,7 +97208,6 @@ pokręcił
 wznak
 Faulkner
 batalionie
-skleić
 wypływu
 błyszczały
 posprzątane
@@ -100788,7 +100919,6 @@ Sparcie
 blondynem
 zdane
 kanionem
-słownikiem
 stewii
 zespolone
 wysięk
@@ -102285,7 +102415,6 @@ miazga
 agua
 pozostawią
 Platz
-zainstalowała
 zazdrościł
 baloniki
 ojczystą
@@ -102560,7 +102689,6 @@ wgłębienie
 betę
 niewiarygodnej
 grillować
-skopiuj
 wydychanym
 Watersa
 zaprzeczania
@@ -102649,7 +102777,6 @@ starannym
 spokrewnionych
 nadczynność
 oczyścisz
-literówka
 odpadu
 zakupiłem
 nakreślił
@@ -102992,7 +103119,6 @@ kompozycjach
 pooperacyjny
 narażonym
 wizie
-pobierasz
 uginają
 zaparkowanym
 rdzeniowy
@@ -103888,7 +104014,6 @@ pogańskim
 szczurom
 szkatułę
 sprowadzeniu
-gestach
 szaleństwu
 podstawiony
 szalup
@@ -104376,7 +104501,6 @@ męczarni
 hurtową
 Mirandzie
 kuchenką
-loguje
 rośniesz
 łowisk
 ewaluacją
@@ -105242,7 +105366,6 @@ wcześniaka
 diamentowego
 przynoszenie
 powitają
-logowaniu
 paradis
 taksówkach
 astronautami
@@ -105982,7 +106105,6 @@ scalone
 zuchwałe
 doskwierać
 potępiał
-klikaj
 opodatkowana
 macicą
 chęciami
@@ -107311,7 +107433,6 @@ utożsamiane
 natłok
 sygnatariuszem
 dojrzałością
-ikonie
 czystkę
 zwątpiłam
 olbrzymimi
@@ -109747,7 +109868,6 @@ bezinteresowności
 neutron
 przybyłym
 ciemniejszą
-stukać
 Arktyka
 plane
 trzcina
@@ -114460,7 +114580,6 @@ wystawionego
 banały
 wypróbowany
 krążeniu
-tapetą
 wystawiło
 mechanizacji
 startach
@@ -115260,7 +115379,6 @@ zanotowaliśmy
 porywał
 mydle
 albańskiej
-ikonkę
 przedłożyła
 zdyskwalifikowani
 wszechświatach
@@ -116613,7 +116731,6 @@ najbogatsza
 odłogiem
 skrzywdzono
 dziedzińcem
-zainstalujesz
 wędkarska
 eksportowego
 przyrządzane
@@ -117007,7 +117124,6 @@ wielostronnego
 śniadaniowa
 popaprańców
 pojednał
-wyłączasz
 odwdzięczysz
 chrapał
 fetor
@@ -117563,7 +117679,6 @@ scali
 rdzennym
 syntetyzowane
 Ismail
-klikasz
 pomnóż
 liczono
 błotna
@@ -121566,7 +121681,6 @@ niepokoiłem
 przyleciałaś
 imperialne
 niebywałej
-klikają
 ciemniejszych
 pedofilią
 zażądano
@@ -122784,7 +122898,6 @@ kaburę
 interpretacyjnych
 kantoru
 kwiatowej
-zalogował
 przepaski
 uzupełniały
 odczytali
@@ -126196,7 +126309,6 @@ monochromatyczny
 charyzmatycznej
 okultystycznych
 kancelariami
-przełączy
 przetwórczego
 skonfiskował
 udławił
@@ -126442,7 +126554,6 @@ zdrowotności
 zacofane
 rozpoznajecie
 ocaleniem
-nacisnąłem
 odnośnymi
 wewnątrzwspólnotowego
 powłokami
@@ -127254,7 +127365,6 @@ zalegalizowana
 ratalne
 zadziorny
 Elizeusza
-przesuwasz
 knuta
 kolebki
 proktologa
@@ -130725,7 +130835,6 @@ sobolewska
 kurateli
 trafnej
 wyrzeknie
-zmniejszyłem
 porobimy
 unoszących
 deflacją
@@ -131305,7 +131414,6 @@ przepracowaniu
 autofocus
 miseczka
 pełnometrażowych
-udostępniam
 cyrylicy
 odhaczyć
 wywołuję
@@ -131981,7 +132089,6 @@ rozdzielacz
 zaklinaczem
 kompromituje
 paciorkowce
-powiadomieniami
 syjonistycznej
 emitując
 ciekawskim
@@ -133229,7 +133336,6 @@ podsunęło
 odrętwienia
 wcielał
 naw
-ikonki
 blueberry
 rokowaniach
 lekkoatletycznych
@@ -137332,7 +137438,6 @@ protektoratu
 wyprzedają
 przeniknięcie
 papiernicze
-zaloguje
 runów
 pogryzienia
 wygłoszona
@@ -140118,7 +140223,6 @@ teriery
 Taylorowi
 wlazła
 rozebranie
-udostępnię
 obustronną
 zamieszkującymi
 sięgałam
@@ -141291,7 +141395,6 @@ Ezdrasza
 niezwiązana
 mikroskopie
 leszczu
-kliknął
 odznacz
 empatyczna
 niepopularnych
@@ -142611,7 +142714,6 @@ sukcesom
 Aleksandrowicz
 przyciągani
 niewart
-wylogowanie
 rokita
 Krzyśka
 tragarze
@@ -144303,7 +144405,6 @@ wysadzona
 piskliwy
 czubkami
 rozpoznałbym
-wyloguj
 dezaktywację
 grafitowy
 uczęszczane
@@ -144707,7 +144808,6 @@ pomasować
 heal
 żwirem
 październikową
-zaktualizowała
 najbrzydszy
 traktorze
 postojowy
@@ -145071,7 +145171,6 @@ dwuznaczny
 dzikiem
 zajmowaliście
 wydorośleć
-literówkę
 roboczogodzin
 zaklinowała
 wywyższenie
@@ -146216,7 +146315,6 @@ zaparkujesz
 wnioskowała
 niezmierzony
 objazdów
-pobrało
 ćpaj
 opłacaną
 zaciągając
@@ -147561,7 +147659,6 @@ jałowiec
 bezkresny
 milionowa
 skontrolowano
-wklejam
 pniem
 Abruzji
 siedzisk
@@ -148252,7 +148349,6 @@ apelacyjnych
 radnemu
 szwagrowi
 teściu
-wcisnęłam
 okazaliśmy
 zbieracza
 Pipera
@@ -148360,7 +148456,6 @@ matczyny
 astrolabium
 Arubę
 tęczówka
-przesunąłem
 namiętnego
 krasnoludzkich
 zatęsknić
@@ -149053,7 +149148,6 @@ obmyślać
 potocki
 zdawanie
 kapelanów
-skopiowałem
 podbiciu
 studiowało
 potroił
@@ -149808,7 +149902,6 @@ piekł
 domo
 bitwami
 wujów
-skopiuje
 celebrowana
 opisaniu
 społecznik
@@ -150725,7 +150818,6 @@ przeradzają
 urzędującym
 kanciarza
 ominęłam
-kliknijcie
 przemieszczone
 nudnie
 krokusy
@@ -151919,7 +152011,6 @@ występkiem
 zużywanych
 muchachos
 koniny
-wylogowania
 zamykajmy
 zaciśniętymi
 WSW
@@ -152733,7 +152824,6 @@ dostarczałem
 prefabrykacji
 labiryntów
 szałwię
-przesuwam
 sentymentalizmu
 snowboarding
 przypłynęły
@@ -158834,7 +158924,6 @@ zwracanego
 dźwiękom
 oddychałem
 własnoręczny
-powiadomieniach
 storczyk
 matołów
 spamie
@@ -161239,7 +161328,6 @@ traszki
 niezamieszkały
 wygadywał
 wyczekując
-ikonach
 gemmie
 dwuwymiarowy
 łysolu
@@ -161550,7 +161638,6 @@ więzione
 przylgnęło
 umami
 zmiksowane
-pobrałam
 kładce
 oranżeria
 pasjonował
@@ -162441,7 +162528,6 @@ zetknęło
 pobłogosławię
 dentystką
 wej
-kliknęli
 najcudowniejszym
 przeprowadzające
 umacniamy
@@ -162786,7 +162872,6 @@ góralskiej
 ogólnodostępnym
 rozszerz
 analizowaniem
-klikną
 maniakalna
 papieroska
 międzywojennej
@@ -165170,7 +165255,6 @@ marketera
 wdrożeniowej
 zapytaniach
 montrealskiego
-emotki
 obstawiałem
 wtapiają
 przyłazi
@@ -165896,7 +165980,6 @@ nadleśnictwie
 rzeźbach
 przygarnąłeś
 prorocza
-ikonka
 wykręcał
 nietrafionych
 jeziorku
@@ -168401,7 +168484,6 @@ mikrobiolog
 porcelanowej
 ujmą
 kuweta
-przełączył
 opanowywania
 wybrykami
 nefryt
@@ -175380,7 +175462,6 @@ czerwonka
 wmawiamy
 menażkę
 zgrzeszyłeś
-klikam
 prawowita
 rozważaniem
 marksistowskiego
@@ -176272,7 +176353,6 @@ monachijskim
 kuje
 uśmiechało
 zmieniłabyś
-zainstaluję
 zaślepki
 pożółkłe
 podważające
@@ -176943,7 +177023,6 @@ dudach
 dzięcioły
 równał
 posprzeczaliśmy
-kopiuję
 pogubiliśmy
 nieplanowanego
 zmówili
@@ -177268,7 +177347,6 @@ zapchlonego
 katyńskiego
 przeciwnowotworowej
 zarządczą
-ustawieniom
 charakterystykami
 antykonkurencyjnych
 dystrybuowania
@@ -177524,7 +177602,6 @@ wafelki
 plenerach
 bliźniaczo
 obdarzam
-nacisnęłam
 przeczołgać
 zabawiłem
 wymarłej
@@ -177724,7 +177801,6 @@ kibicowałam
 slug
 akrylowymi
 sytuują
-edytuje
 wywalczony
 dzidzię
 wichurze
@@ -178638,7 +178714,6 @@ posadka
 odtwarzasz
 winylową
 windom
-przełączają
 truskawkowa
 grzędy
 pokierowała
@@ -180405,7 +180480,6 @@ porzygać
 estakady
 sasi
 pochylasz
-skopiowała
 skopiowałeś
 przyłożyłam
 amortyzuje
@@ -181833,7 +181907,6 @@ asystentom
 aparycji
 pośredniaka
 całodniowej
-kliknąłem
 piersiom
 zaleję
 zezwól
@@ -184125,7 +184198,6 @@ parówkami
 tonącą
 zwiastujący
 liczyliście
-zalogowana
 barbarzyńcom
 Fredry
 szczecinka
@@ -185105,7 +185177,6 @@ felgami
 mesjańskim
 kopenhaskiego
 fluorków
-kliknąłeś
 rywalu
 tantal
 tłumoku
@@ -185721,7 +185792,6 @@ licealisty
 makroekonomią
 dziurawą
 chrupiącego
-wylogowaniu
 anonimowemu
 chochoł
 cytujemy
@@ -187921,7 +187991,6 @@ przeciwgorączkowy
 grudniowa
 maturzysty
 poczynimy
-stuknąłem
 wypierdki
 cudaku
 ampułce
@@ -192930,7 +192999,6 @@ szczędziła
 lirycznym
 chrzcielnicy
 czytanki
-wkleił
 jedzona
 uraża
 powierzał
@@ -194331,7 +194399,6 @@ właścicielskiego
 zharmonizowanym
 niechętnym
 rozstrzeliwani
-stukam
 dwudzielna
 Rubinsteina
 baczniejszą
@@ -194730,7 +194797,6 @@ bandycki
 poczekalnie
 uganiania
 przeszczepili
-stuknę
 trzyosobowym
 lekceważeniu
 forensics
@@ -198687,7 +198753,6 @@ sztandarową
 futrach
 odkrywacie
 cnotom
-skopiowałam
 pierwszoroczniak
 przemierzający
 Szampania
@@ -199146,7 +199211,6 @@ zadziałanie
 niekochane
 trockim
 mocarstwom
-zainstalowałam
 pokiereszowana
 rozgniewała
 pojeździ
@@ -199839,7 +199903,6 @@ utajenia
 poćwiczmy
 pomórz
 mchy
-klikniecie
 perfidia
 popadnięcie
 milenijnego
@@ -201552,7 +201615,6 @@ Kirył
 nędzarze
 deportował
 taraz
-wyszukuję
 Walijczycy
 kwotom
 naginają
@@ -202270,7 +202332,6 @@ fokami
 okrążający
 wykiełkują
 szerzącą
-emotkę
 odstawmy
 cieknąć
 stokrotkami
@@ -207320,7 +207381,6 @@ przedmiesiączkowym
 błaganiach
 upijając
 przedślubna
-czatem
 dwustopniowa
 instruktorze
 pożeram
@@ -207392,7 +207452,6 @@ podziwiało
 ścierwami
 solenie
 pchle
-folderem
 dojrzewająca
 komunikatorach
 dywagacji
@@ -208693,7 +208752,6 @@ koralu
 lutnia
 wywalona
 gangsterki
-ikonek
 opisowego
 perspektywiczna
 wystawcom
@@ -210058,7 +210116,6 @@ zatapianie
 odleglejszych
 rehabilitantów
 podjęlibyśmy
-zalogowałem
 tog
 rozwścieczona
 zirytuje
@@ -210604,7 +210661,6 @@ mocarze
 anus
 gardziłem
 oryginałach
-przesunęłam
 Jonesów
 zwęszyli
 dewocji
@@ -211402,7 +211458,6 @@ spencerze
 łączyłem
 melodramaty
 wymarłą
-zrzutem
 ryneczku
 ciągliwość
 izomery
@@ -211508,7 +211563,6 @@ wojakiem
 nieuchronnością
 szumowinie
 marnowałabym
-przełączasz
 obiadowego
 wszczepiła
 przerabiasz
@@ -213773,7 +213827,6 @@ przywiezionego
 prawowitości
 szkocku
 chropowata
-przełączyłem
 pochwalone
 rozpętały
 odprężcie
@@ -216732,7 +216785,6 @@ mewami
 tartaki
 kundlowi
 ozdobach
-kliknę
 zasłonią
 andaluzyjski
 sprostowań
@@ -218487,7 +218539,6 @@ Szymańskiej
 Szymańską
 wrabianie
 najbystrzejsza
-odświeżam
 spełniałam
 lubiano
 wymiernym
@@ -218997,7 +219048,6 @@ upominkową
 dekadencka
 koronowanym
 pracowaniem
-aktualizuję
 wywarłeś
 przepadłaś
 przypilnowała
@@ -221268,7 +221318,6 @@ sprzeczasz
 prażynki
 przytłoczyły
 zakompleksiona
-instaluję
 zapędami
 bezosobowym
 fenyloketonurię
@@ -224451,7 +224500,6 @@ ureguluję
 grozicie
 kolegujemy
 synowe
-udostępniłem
 nieledwie
 podkreśliłam
 prokonsul
@@ -225427,7 +225475,6 @@ poporodowych
 czesane
 składujemy
 senacki
-klawiaturach
 przesuwających
 uzależniającym
 prostytuować
@@ -226042,7 +226089,6 @@ mieszkalnictwie
 wybijane
 sponsorowaniu
 niestałości
-skopiuję
 przestawałeś
 kokosu
 fenickiego
@@ -227581,7 +227627,6 @@ podniośle
 oszczędzały
 uścisnęliśmy
 wyjącego
-emotka
 nieboszczykowi
 uciekinierowi
 aioli
@@ -235332,7 +235377,6 @@ terminologiczna
 chika
 dobiegnę
 przegrywaniem
-przewijasz
 szwankował
 zagrałaby
 Kandyd
@@ -238339,7 +238383,6 @@ trojaki
 goiło
 upojna
 zakłuć
-wkleiłem
 blasków
 przedterminowym
 udupi
@@ -239332,7 +239375,6 @@ doręczaniu
 dyfuzorem
 nienachalny
 mawiałem
-skleił
 orangutanem
 osiedliliśmy
 szczękowe
@@ -241142,7 +241184,6 @@ innowiercy
 pokaleczyć
 chlorowodoru
 muzealnik
-zalogowała
 protestuj
 sprzeczkach
 podsufitki
@@ -244357,7 +244398,6 @@ interleukina
 kalkulowana
 kapitalizowane
 klasyfikatora
-klikniemy
 koniunkturalnym
 laktacyjnego
 międzyregionalna
@@ -245162,7 +245202,6 @@ hydrodynamiczne
 karmelitańskiej
 kategoryzowanie
 klasycystyczne
-kliknięte
 lifestylowych
 manifestowane
 mediowej
@@ -247801,7 +247840,6 @@ saksońskich
 umiejąca
 problematycznie
 przyszłotygodniowym
-przekopiować
 króciutkich
 rozdzielonymi
 zeszlifować
@@ -250141,7 +250179,6 @@ przeinacza
 zbytkiem
 północnozachodniej
 jasnoczerwone
-loguję
 uwzględniłam
 ślubując
 zaaresztowano
@@ -250240,7 +250277,6 @@ samoczynnej
 zaostrzających
 przeżuj
 uśpiliśmy
-wkleja
 odwiedziłabym
 najgłośniejszego
 uzdolnionymi
@@ -250862,7 +250898,6 @@ drzewostanem
 dwuetapowym
 generalizowania
 katodowej
-kliknięty
 komutacji
 konsorcjach
 mieszalniki
@@ -252697,7 +252732,6 @@ zamojskich
 łuskane
 wiewiórkom
 meteorytowych
-wklejasz
 nieodróżnialne
 księstwu
 antykoagulantami
@@ -253746,7 +253780,6 @@ manifestujące
 parytecie
 prześwicie
 sformułuj
-zaloguję
 dręczcie
 funtową
 psikać
@@ -257611,7 +257644,6 @@ przeterminowaną
 szaleństwami
 tatuażystę
 kandelabry
-przewijam
 przypatrzysz
 zakwestionujesz
 przekopują
@@ -264483,7 +264515,6 @@ Kirami
 katatoniczką
 pilarką
 znajdowałoby
-kliknęłam
 przemaszerował
 staczania
 klubowiczem
@@ -264555,7 +264586,6 @@ wydzierżawi
 kończony
 kurhanie
 pozbywającym
-zalogowałam
 woalką
 internie
 małostkowego
@@ -270324,7 +270354,6 @@ wykiełkowało
 pompujące
 nieumyślny
 odszukiwać
-wyloguje
 zachowałyby
 rozdzierane
 uważającego
@@ -275082,7 +275111,6 @@ niestawiennictwo
 zmiękczającego
 dewy
 cabra
-odświeżyłem
 nienawidzono
 lunecie
 tłumaczce
@@ -279397,7 +279425,6 @@ niewystarczalność
 niezgłoszonej
 Nowosielskiego
 objawiane
-odinstalowane
 odprowadzonych
 paginacji
 pastelowej
@@ -280163,7 +280190,6 @@ przeciwgazowych
 dzielnicowej
 cynkowego
 rozciągliwych
-kliknęła
 pogładził
 olśniewającymi
 tatuażom
@@ -280424,7 +280450,6 @@ ośmieszające
 przemnożyć
 wielostopniowa
 Wojnarowski
-udostępniłam
 lekceważonych
 zgrzytało
 wyprzedzeniu
@@ -285252,7 +285277,6 @@ zawstydzającym
 zagłuszenie
 gołąbkami
 cmentarzyku
-przełączyłam
 pobyli
 marudzicie
 przysuńcie
@@ -286599,7 +286623,6 @@ cycuchów
 naszprycują
 bizanty
 pankotu
-edytuję
 spacerowaniu
 sunęły
 opałem
@@ -287410,7 +287433,6 @@ wujkom
 wywleczony
 beształ
 hajem
-skleiła
 fanklubie
 zmyślną
 przyklepane
@@ -292657,7 +292679,6 @@ orzełki
 osowiała
 zadziw
 wyzwoliłam
-przewinąłem
 grzeszyłeś
 wymelduje
 jadłodajnią
@@ -303818,7 +303839,6 @@ modelarskim
 napiętnowaniem
 pamiętliwe
 szukanym
-wkleiłam
 wypróbowaliście
 potykanie
 krtaniowy
@@ -309734,7 +309754,6 @@ sfabrykowania
 wniosłaby
 chromochłonnym
 zaprzyjaźniając
-zresetowałem
 magio
 schowałabym
 maluteńkie
@@ -310693,7 +310712,6 @@ dobieranego
 fedrować
 osoloną
 wyróżniłem
-skleiłem
 wypocząłem
 angażowałeś
 podupadłą
@@ -321166,7 +321184,6 @@ katarska
 kilkunastoletnich
 kilkutygodniowa
 kleparz
-kliknięta
 koszowym
 końcoworoczna
 kresowego
@@ -321631,7 +321648,6 @@ feralne
 samoświadomym
 zniszczeją
 nope
-wyświetlam
 rozplanujemy
 przyrzeczono
 wytkną
@@ -323868,7 +323884,6 @@ wygładziła
 podręcznikowego
 puszkowanej
 zlewach
-literówką
 dziesiątkowane
 odrzucanym
 podszeptu
@@ -325491,7 +325506,6 @@ zaczepiałeś
 zboczyłaś
 ukryłbyś
 fretko
-stuknęłam
 spiłaś
 obcinałeś
 jebałam
@@ -329055,7 +329069,6 @@ odnaleźliby
 żabcia
 przebadałeś
 ranków
-wyloguję
 oświetlaj
 paliłby
 zadziałałam
@@ -330392,7 +330405,6 @@ codzie
 wizualni
 biegunowym
 eksponowała
-klikacie
 nieprzyjęty
 producenckiego
 przejedzone
@@ -331180,7 +331192,6 @@ skonstruujesz
 świadczyłem
 poszarpanego
 wolontariuszce
-edytowałem
 ostrzyże
 restauratorką
 łzawi
@@ -332062,7 +332073,6 @@ notyfikowanego
 notyfikujące
 ochłodzono
 odchylana
-odinstalował
 odradzaniem
 odróżniającymi
 odsłuchach
@@ -336749,7 +336759,6 @@ niwelację
 notowało
 oczyszczanych
 odbojnice
-odinstalowana
 odnawialności
 odpryskiwania
 odrobaczenia
@@ -340882,7 +340891,6 @@ wskrzeszali
 ichnie
 mebelek
 zatrzaśniemy
-wkleiła
 chodnikową
 umiejscowiło
 oficjelom
@@ -345828,7 +345836,6 @@ objaśniana
 obsadziły
 odczuwanymi
 oddymiających
-odinstalowany
 odmierzenie
 oferujmy
 ogrzanych
@@ -354850,7 +354857,6 @@ harówę
 zapędzę
 bitnik
 zasnęłyśmy
-przewinęłam
 napociłem
 szeptaliśmy
 ciężkawy
@@ -376695,7 +376701,6 @@ dorosłyśmy
 cofałam
 zagotowałam
 folkowi
-zrestartowałem
 najdumniejszych
 mastodont
 zakaziły
@@ -377020,7 +377025,6 @@ obwiednia
 oczywistsza
 odchowaniu
 odchudzał
-odinstaluje
 odparowywany
 odpolitycznić
 odprowadzającym
@@ -379089,7 +379093,6 @@ ochrydzkim
 ocieplonego
 oczywistszy
 odchowie
-odinstalowałem
 odniósłszy
 odradzacie
 odstaniu
@@ -394857,7 +394860,6 @@ rankach
 niewykrywalnymi
 eszelonów
 kapitanki
-kliknęłaś
 machinacja
 machnięciu
 mocowała
@@ -401170,7 +401172,6 @@ elektroencefalografię
 Galicjanie
 ischias
 kinematograficzna
-kliknęliśmy
 kumulujący
 kurtuazyjnej
 kłusaki
@@ -428620,7 +428621,6 @@ odczarowane
 oddelegowało
 oddzwaniajcie
 odejmował
-odinstalujesz
 odkrywanymi
 odliczanych
 odparowano
@@ -430414,7 +430414,6 @@ zgromadziłby
 zrównujemy
 łatwowiernie
 żebraniny
-skleiłam
 pasożytując
 upublicznij
 odegrajcie
@@ -436460,7 +436459,6 @@ goździkowym
 grochowe
 insulinowym
 każących
-klikałem
 kompulsjami
 kontraproduktywne
 korygowaliśmy

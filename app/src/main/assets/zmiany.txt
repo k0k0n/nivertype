@@ -1,3 +1,9 @@
+# 1.2.2 (67)
+- Autokorekta dużo lepiej zna słowa o telefonie: „klikam”, „ustawienia”, „folder”, „ikona”, „zainstalowałem” i ponad 400 innych. „klilam” nie zmienia się już w „kupiłam”.
+
+English:
+* Polish autocorrect knows words about phones much better: “klikam”, “ustawienia”, “folder”, “ikona”, “zainstalowałem” and over 400 more.
+
 # 1.2.1 (66)
 - Pisanie gestem przy obu językach naraz: słowo wybiera Twój ruch, z obu słowników. „znalazło” po angielskich słowach nie zmienia się już w „Zhangjiakou”.
 
