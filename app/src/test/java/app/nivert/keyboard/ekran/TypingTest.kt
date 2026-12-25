@@ -391,7 +391,15 @@ class TypingTest : ServiceCase() {
         field(zwykle)
         type("to woec ")
         assertEquals("to więc ", t())
-        // Wybrane w pasku zostaje na stałe.
+        // Wybrane w pasku raz zostaje tylko w tym polu (to mogła być pomyłka), a drugi raz na stałe.
+        field(zwykle)
+        type("to woec")
+        s.onSuggestion("woec")
+        type("to woec ")
+        assertEquals("to woec to woec ", t())
+        field(zwykle)
+        type("to woec ")
+        assertEquals("to więc ", t())
         field(zwykle)
         type("to woec")
         s.onSuggestion("woec")
@@ -502,6 +510,28 @@ class TypingTest : ServiceCase() {
         assertEquals("czasami też", wynik())
         ustawienie(Settings.CONTEXT, false)
         assertEquals("czasami teraz", wynik())
+    }
+
+    /** Zgłoszone z telefonu: „hestem” stuknięte raz w pasku nie poprawiało się już nigdzie. */
+    @Test
+    fun razStuknietaLiterowka() {
+        kontekst()
+        val u = s.pole("user") as UserWords
+        ustawienie(Settings.LEARNING, true)
+        repeat(21) { u.learn("hestem") }   // tak zapisywały wersje do 1.2.2
+        field(zwykle)
+        type("Nie wpisałem hestem wpisałem gestem więc nie poprawiło ")
+        assertEquals("Nie wpisałem gestem wpisałem gestem więc nie poprawiło ", t())
+        // Zapamiętane na stałe: poprawka czeka w pasku, a jej wybranie oducza literówki.
+        repeat(20) { u.learn("hestem") }
+        field(zwykle)
+        type("nie pisałem hestem ")
+        assertEquals("nie pisałem hestem ", t())
+        field(zwykle, text = "nie pisałem hestem")
+        assertEquals(listOf("hestem", "gestem"), pasek().first.take(2))
+        s.onSuggestion("gestem")
+        assertEquals("nie pisałem gestem ", t())
+        assertEquals(0, u.count("hestem"))
     }
 
     /** Zgłoszone z telefonu: miało być „gestem”, a zostawało „hestem”. O słowie decyduje zdanie. */

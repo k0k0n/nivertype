@@ -1033,6 +1033,11 @@ class UserWords(private val maxWords: Int = 5000) {
         dirty = true
     }
 
+    /** Zapomina słowo: ktoś wybrał zamiast niego poprawkę. */
+    fun forget(word: String) {
+        if (counts.remove(word.lowercase()) != null) dirty = true
+    }
+
     fun count(word: String) = counts[word.lowercase()] ?: 0
 
     fun clear() {
@@ -1071,7 +1076,9 @@ class UserWords(private val maxWords: Int = 5000) {
         const val MIN_USES = 2
 
         /** Tyle dostaje słowo, które ktoś sam wybrał zamiast poprawki: nie ruszamy go, nawet gdy wygląda na literówkę. */
-        const val SURE_USES = 20
+        const val SURE_USES = 40
+        /** Literówka stuknięta w pasku pierwszy raz: mogła być pomyłką, więc jeszcze nie chroni poza tym polem. */
+        const val ONCE_USES = 20
 
         private fun ok(w: String) = w.length in 2..40 && w.all { it.isLetter() }
 

@@ -46,6 +46,9 @@ class SentenceShape(private val data: ByteArray) {
         }
     }
 
+    /** To samo tylko po [prev], bez słowa wcześniej. */
+    fun after(prev: String, w: String): Float = level(first, kind(prev), kind(w)).let { if (w in CLAUSE) maxOf(it, 0f) else it }
+
     companion object {
         val CLAUSE = "więc że ale bo żeby czy gdy gdyż jeśli jeżeli ponieważ który która które których którzy którą którego której którym aby czyli lecz chociaż dlatego kiedy".split(' ').toSet()
         private const val START = 0

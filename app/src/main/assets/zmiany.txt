@@ -1,3 +1,13 @@
+# 1.2.3 (68)
+- Literówka stuknięta raz w pasku nie zostaje już na zawsze. „hestem” wybrane przypadkiem blokowało poprawki w każdej aplikacji. Teraz słowo zostaje na stałe dopiero po drugim stuknięciu.
+- Gdy wybierzesz poprawkę z paska, klawiatura zapomina zapamiętaną literówkę.
+- Dobrze wpisane słowo rzadziej zmienia się w inne: „wpisałem gestem więc” nie zamieni się w „jestem”.
+
+English:
+* A typo tapped once in the bar no longer stays forever. One accidental tap used to block its correction in every app. Now a word stays for good only after a second tap.
+* When you pick a correction from the bar, the keyboard forgets the typo it had remembered.
+* Correct Polish words are changed into other ones less often.
+
 # 1.2.2 (67)
 - Autokorekta dużo lepiej zna słowa o telefonie: „klikam”, „ustawienia”, „folder”, „ikona”, „zainstalowałem” i ponad 400 innych. „klilam” nie zmienia się już w „kupiłam”.
 - Klawiatura dobiera słowo do zdania: patrzy na dwa poprzednie słowa i ich formę. Po „w nowym te” podpowiada „telefonie”, a „pisałem hestem” poprawia na „gestem”, nie na „jestem”. Działa w podpowiedziach, poprawkach i pisaniu gestami po polsku.

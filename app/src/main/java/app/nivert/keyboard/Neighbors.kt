@@ -211,10 +211,12 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
             // Zmienione słowo musi stać w tekstach obok sąsiadów, inaczej wygrywałyby rzadkie słowa. Jednego
             // sąsiada może nie znać tylko wtedy, gdy wpisane też go nie zna („testów kak na”).
             if (x !== left[0] && !seenLeft && knownLeft) continue
+            // Zmienione słowo nie może pasować do poprzedniego gorzej niż wpisane: „wpisałem gestem więc” to nie „jestem”.
+            val worse = if (first || x === left[0] || x.marks || shape == null) 0f else FORM * (shape.after(before, x.word) - shape.after(before, left[0].word)).coerceAtMost(0f)
             for (y in right) {
                 val r = near.pair(x.h, y.h, x.count, y.count)
                 val same = x === left[0] && y === right[0]
-                var s = l + r0(r, x.marks || y.marks) - x.count - x.cost - y.cost
+                var s = l + r0(r, x.marks || y.marks) - x.count - x.cost - y.cost + worse
                 if (!same && !(near.seen && seenLeft)) {
                     if (!near.seen && (knownRight || first || y !== right[0]) || !near.seen && !seenLeft) continue
                     if (!(x.marks || y.marks)) s -= ONE
@@ -248,6 +250,8 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
         const val LETTER = 10f
         /** Słowa mylone ze słuchu: „your” i „you're”. */
         const val SOUND = 4f
+        /** Waga tego, że zamienione słowo gorzej pasuje do poprzedniego. */
+        private const val FORM = 0.5f
         const val NAME = 4f
         const val LAST = 3f
         const val ENDING = 2f

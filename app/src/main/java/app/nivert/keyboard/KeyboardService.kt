@@ -1117,8 +1117,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         autoSpace = space.isNotEmpty()
         if (space.isNotEmpty()) autoComma()?.let { lastFix = it }
         if (space.isNotEmpty()) learnPair()
-        // Wybrane nauczone słowo awansuje.
-        if (canLearn() && user.count(word) > 0) user.learn(word)
+        // Wybrana poprawka: wpisana literówka nie jest jednak czyimś słowem.
+        if (word != typed && canLearn() && slipOnly(typed)) user.forget(typed)
+        // Wybrane nauczone słowo awansuje. O literówkach decydują same stuknięcia ([keep]).
+        if (canLearn() && user.count(word) > 0 && !slipOnly(word)) user.learn(word)
         refreshShift()
     }
 
@@ -1434,15 +1436,18 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         return true
     }
 
+    /** Zapamiętane słowo, które wygląda na oczywistą literówkę. */
+    private fun slipOnly(word: String) = user.count(word) > 0 && dict?.isClearSlip(word) == true
+
     /**
      * Słowo, które użytkownik chce zostawić: w pamięci pola, a za zgodą też na liście słów. Backspace po poprawce oczywistej
-     * literówki to często pomyłka, więc na stałe zostaje dopiero po stuknięciu w pasku ([sure]).
+     * literówki to często pomyłka, więc na stałe zostaje dopiero po dwóch stuknięciach w pasku ([sure]).
      */
     private fun keep(word: String, sure: Boolean = false) {
         kept += word.lowercase()
         // Od razu dwa użycia: autokorekta i podpowiedzi traktują je jak znane słowo.
         val slip = dict?.isClearSlip(word) == true
-        val uses = if (!slip) UserWords.MIN_USES else if (sure) UserWords.SURE_USES else 0
+        val uses = if (!slip) UserWords.MIN_USES else if (!sure) 0 else if (user.count(word) >= UserWords.ONCE_USES) UserWords.SURE_USES else UserWords.ONCE_USES
         if (canLearn()) repeat(maxOf(0, uses - user.count(word))) { user.learn(word) }
     }
 
@@ -1624,6 +1629,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             // Obok poprawki druga możliwość: „hestem” to „jestem” albo „gestem”.
             val rest = list.filter { it != fix }.ifEmpty { listOfNotNull(secondChoice(d, word, before, rejected[word.lowercase()].orEmpty() + fix.lowercase())) }
             v.setSuggestions((listOf(fix) + rest).take(2), word)
+        } else if (user.count(word) >= UserWords.SURE_USES && slipOnly(word)) {
+            // Zapamiętana literówka: poprawka zostaje pod ręką, a wybranie jej cofa zapamiętanie.
+            v.setSuggestions((listOf(word) + listOfNotNull(secondChoice(d, word, before, emptySet())) + list).distinct().take(3))
         } else v.setSuggestions(list)
     }
 
