@@ -58,6 +58,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     // Słowa, które w tym polu cofnięto: autokorekta już ich nie rusza. Tylko w pamięci.
     private val kept = HashSet<String>()
 
+    /** Cofnięte poprawki oczywistych literówek: wpisane -> odrzucone. Następna spacja próbuje innego słowa. */
+    private val rejected = HashMap<String, MutableSet<String>>()
+
     /** [words]: słowa zmienione przez kontekst, po cofnięciu zostają w spokoju. */
     private class Fix(val typed: String, val fixed: String, val sep: String, val words: List<String> = emptyList())
 
@@ -297,6 +300,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         swipedWord = null
         if (newField) {
             kept.clear()
+            rejected.clear()
             chosen.clear()
             originals.clear()
             undone = null
@@ -1238,6 +1242,13 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         pack = if (t.isMain(TwoLanguages.lastWords(before?.dropLast(word.length) ?: ""), word)) m else second ?: m
     }
 
+    /** Najlepsze słowo o jedną pomyłkę od [typed], poza odrzuconymi. */
+    private fun secondChoice(d: Dictionary, typed: String, before: CharSequence?, not: Set<String>): String? {
+        val prev = Words.previousWord(before?.dropLast(typed.length))
+        val expected = if (prev.isEmpty()) emptyList() else next?.suggest(prev, null, Swipe.EXPECTED).orEmpty()
+        return d.similar(typed, expected, limit = 6).firstOrNull { it.lowercase() !in not }
+    }
+
     private fun otherPack(): Pack? = if (second == null) null else if (pack === second) packs[base] else second
 
     /** Autokorekta w języku słowa. Gdy tam nic nie pasuje, próbujemy drugiego: „idę na meetnig”. */
@@ -1245,6 +1256,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val d = dict ?: return null
         val learned = if (prefs.learning) user else null
         val start = sentenceStart(before, typed)
+        val not = rejected[typed.lowercase()]
+        if (not != null) return if (typed.lowercase() in kept) null else secondChoice(d, typed, before, not)
         d.correct(typed, learned, kept, start, deep, follows, fits(before, typed))?.let { return it }
         val o = otherPack() ?: return null
         val e = o.dict ?: return null
@@ -1408,6 +1421,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         }
         // Słowa bez ogonków („uzywa”) nie chronimy: backspace po poprawce to zwykle chęć dopisania
         // końcówki. Zostawi je stuknięcie „wpisanego słowa” w pasku.
+        val low = f.typed.lowercase()
+        // „hestem” -> „jestem”, cofnięte: to dalej literówka, tylko od innego słowa. Drugie cofnięcie zostawia wpisane.
+        if (dict?.isClearSlip(low) == true && low !in rejected && ' ' !in f.fixed) {
+            rejected[low] = mutableSetOf(f.fixed.lowercase())
+            return true
+        }
         if (dict?.isFoldTwin(f.typed) != true) keep(f.typed)
         return true
     }
@@ -1595,8 +1614,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         // Autokorekta czeka na spację: poprawka na środku, wpisane słowo po lewej.
         val fix = if (Words.inAddress(before, word)) null else shortcut(word)
             ?: if (correctOn()) correctWord(word, before, deep = false) else null
-        if (fix != null) v.setSuggestions((listOf(fix) + list.filter { it != fix }).take(2), word)
-        else v.setSuggestions(list)
+        if (fix != null) {
+            // Obok poprawki druga możliwość: „hestem” to „jestem” albo „gestem”.
+            val rest = list.filter { it != fix }.ifEmpty { listOfNotNull(secondChoice(d, word, before, rejected[word.lowercase()].orEmpty() + fix.lowercase())) }
+            v.setSuggestions((listOf(fix) + rest).take(2), word)
+        } else v.setSuggestions(list)
     }
 
     /** Propozycje dla słowa, na którym stoi kursor. Samo nic się nie zmienia, dopiero po stuknięciu. */
