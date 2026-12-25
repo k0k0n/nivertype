@@ -1,0 +1,4 @@
+# 0.61 (61)
+- Pierwsze publiczne wydanie. Nowa nazwa: Nivertype, wcześniej Vertokey.
+- Aktualizacje działają bez wklejania tokenu. Automatyczne włączysz w „Aktualizacje”.
+- Kopia danych z Vertokey wczytuje się w „Kopia danych”.

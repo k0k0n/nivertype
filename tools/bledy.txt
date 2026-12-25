@@ -1,0 +1,56 @@
+# Błędy, które trafiły do słownika z napisów filmowych. Dopóki tu są, klawiatura uważa je za poprawne.
+# Sklejone słowa (autokorekta rozdzieli je sama):
+poprostu napewno wporządku wogóle wogole odemnie pozatym wkońcu wkoncu dzieńdobry poraz nieżyje naprzykład
+przedemną jakto znim dozobaczenia niechcę niechce bezemnie oczym potym jużnie coto niejest wtym przezemnie byćmoże
+zpowrotem ajeśli dobrywieczór zabardzo ajak niemożesz przedewszystkim nademną sięz znami otym jakaśtam jakiśtam cośtam
+niemożemy zapóźno takjest dokońca teżnie niejestem tymbardziej takjak zadużo unas pomóżmi niebędzie jużiść niemoże
+gównoprawda narazie conajmniej niewiem niemam wrazie poczym pokolei nierozumiem niechcesz niemoge naszczęście
+niemartw nieznam niemiałem niemiałam niemieliśmy niemiałeś codzień coty ochodzi
+# „być” zamiast „by” i podobne:
+mógłbyć mogłabyć musiałbyć miałbyć chciałbyć żebyć
+# Podwójne i oraz inne końcówki:
+ziemii krwii złodzieji koleji konopii miłośći alibii kuchnii jaskinii kawiarnii latarnii każego dotłumaczenie
+# Zwykłe błędy:
+wziąść poszłem przyszłem badzo żeczy dalczego daltego powidzieć powidziałem powidział
+niemogę niecierpię nieznoszę niechciałbym nieszkodzi niedoceniasz
+wziąśc wziąźć poszłeś przyszłeś rob
+# Literówki z napisów, które mają dużo częstszy poprawny odpowiednik (0.44):
+wszytko chesz wszytsko jescze wszysko chcia dzie spójż powiedzia wszysto pożądku właciwie wszyskie chod jetem
+nidgy wszystki powiniśmy uwieżyć chcem wszytkie jestm widzia tłumacznie wszycy jeteś zosta wszyskich powiniem
+przpraszam takiś dzwi miejce wszytkich ostanio zabi krótce powinnać napradę ostani niom wszytskie przperaszam
+kaptanie wiedzia wszytkim przecierz ożesz porstu dzisaj będzisz powiedzić tobe nima naprwdę jeszcz czemy
+prawdopodbnie chiałem przynajmiej dobrz znowy póść wszsytko przes wietnie jeżli ostaniej równierz zajmnie któy
+zadzownić pewiem chiałbym ldzie wreście jedym wystarczjąco chiał jestś znalesc pewka pierwsz chej wszytskich
+kedy wszystcy przepraszm poka holera wszyskim czasmi prosz powinineś adnie jeśl któr kiedykowiek powiniene
+moża powineneś mógłym porząku ostanim poniważ powiedzeć mnei powinenem wszytskim będziem jedn gdzy bradzo
+będzimy powiedzał ciebe muisz dlaczgo powininem mierci znalaz jestemy jeśi będzi chemy wystraczy tylk naprwadę
+rzadnych miesiący chiałam przyszed ostanią lubieć powinienen jaby wydażyło cego zrobiłe chiałabym jeteśmy
+miałe adnych prawdopodonie człowiekem przeciesz kóry zadzownię przynajmnie któego pierszy poniewa sibie
+przeraszam możemu widziesz mężczyna zakmnij porszę dzisz prawdopodobie któym uwarzaj dzię czsu jetsem mógłyś
+wsystko ojcec któzy zawsz cobry któych prepraszam takei starsznie któe miom wogle powinam powinaś mnieć czem
+chociarz słyszłam zapomij protu spojżeć moji porzą usiąć będze uwież pownienem napierw czmu każym wzystko
+bardz pomys naszy gdzi musimu jesteści dobr miejca przesta przepaszam wystaczy jeli więzenia dzrwi naprawd
+jesteśmu świenie ostanich dziwczyny pradę igdy pownieneś wszystk powinen dore jedyn dziesz przyjació wszscy
+zanczy zajaca wszytkiego widzałem jesy tuaj chceli teaz wszstko zadzownił potrzbuję porządu gdze mówiesz
+próbowa bardzej wszystich napawdę potzrebuję jesten nalepszy powiniście powiedził poczas powtrzymać dzęki
+wszytskiego jedego potzrebuje więcj powiedziła powiedzili dokłanie jetseś eraz daczego nawt widziałe mierć
+czyjesz wystaczająco weznę wiel dlczego potrzbuje słyszłem jedny wystraczająco powidziała urzyć spowodu
+wiadmość jestśmy tytaj nazwajem żadem traz matk chiała pzepraszam któa jedej zwenątrz musę wyskość
+całkowice powinienm dzownił spóbuj jedengo dziwczyna nigy keidy widzałeś jesem badziej mężczyną miejcu
+wszyskiego porozmawaić przeprszam mysimy połuchaj koretka czsami rówież chciałym ebym potrzbujesz sobe jsteś
+zabra najpier prozmawiać zaczy chciaż sznasę dzięuję mówiłe uwarzasz ostatno ojcie własni poniewarz torchę
+ciebi znaleśc wiedzić zadowolny pienądze pewnien powinienieś powinnieneś muszisz powinnien powinieniem
+powienien powinnienem powienieneś powienienem jedzienie nieczego innaczej powinienneś powiniennem wyglądzasz
+jednen powiedziałe dzrzwi całkowiecie przoszę widziecie umar wreszczie niegdzie chciecie dollarów milliony
+jedem jeste
+znaleść jeźli wpożądku
+# Literówki i urwane słowa z napisów, o jedną pomyłkę od bardzo częstego (0.50; przejrzane ręcznie, angielskie, slang i skróty zostają):
+olan ldź ldż ldę ldą jes nei porz nkate zale aja szyji histori dzi chę eby tob lch armi niepco zie tano energi iemu chc
+wzamian łaskiś dze cza zdażyło zdaża trz ple czę sze czu ludzią moż mne nnie mnnie mmnie nak dzia ogi niu jst wim słu lowa
+owiek kiem niem rze soe sei żadko powa coć lubiał usi doa boji ogl trona dwuch malum spo onie dzę pne dwi zamin głupiś ise
+zha jaą niel siem calla kore zgona ską czo asz będ gło takk policia niez edz obejżeć wkółko duż punkta skie imę ake czyć pójd
+spó nienie żadny przys wem iden omało bior wiecz tysiący obódź staci teg sły przyk stą wyn kwesti enia cowi anem połuż
+takiem zro woza okie mijo bie
+niedziała
+# angielskie, blokuje „git”:
+got

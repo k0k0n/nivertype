@@ -1,0 +1,470 @@
+package app.nivert.keyboard.ekran
+
+import android.os.SystemClock
+import android.text.InputType
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import app.nivert.keyboard.ContextFixer
+import app.nivert.keyboard.Pt
+import app.nivert.keyboard.Settings
+import app.nivert.keyboard.Swipe
+import app.nivert.keyboard.UserWords
+
+/** Pisanie w prawdziwym polu: poprawki, spacje, kontekst i cofanie. */
+@RunWith(RobolectricTestRunner::class)
+class TypingTest : ServiceCase() {
+    @Test
+    fun cofanie() {
+        type("uzywa ")
+        assertEquals("używa ", t())
+        s.onBackspace(false)
+        assertEquals("uzywa", t())
+        type(" ")
+        assertEquals("używa ", t())
+        field(zwykle)
+        type("zrobikem ")
+        assertEquals("zrobiłem ", t())
+        s.onBackspace(false)
+        type(" ")
+        assertEquals("zrobikem ", t())
+    }
+
+    @Test
+    fun spacje() {
+        s.onSuggestion("island")
+        type(",")
+        assertEquals("island, ", t())
+        type(" jak")
+        assertEquals("island, jak", t())
+        field(zwykle)
+        type("pomysł ?")
+        assertEquals("pomysł?", t())
+        field(zwykle)
+        type("powiadomieniami ")
+        assertEquals("powiadomieniami ", t())
+    }
+
+    @Test
+    fun powrotNaSlowo() {
+        kontekst()
+        field(zwykle, text = "to jest zrobikem dzisiaj")
+        ms(1000)
+        for (at in listOf(8, 11, 16)) {
+            kursor(at)
+            ms(200)
+            assertEquals("zrobikem", pasek().second)
+            assertEquals("zrobiłem", pasek().first[0])
+        }
+        kursor(11)
+        ms(200)
+        s.onSuggestion("zrobiłem")
+        assertEquals("to jest zrobiłem dzisiaj", t())
+        assertEquals(16, et.selectionStart)
+        // Tekst zmienił się w międzyczasie: nic nie psujemy.
+        kursor(12)
+        ms(200)
+        et.setText("coś innego")
+        et.setSelection(10)
+        s.onSuggestion("zrobiłam")
+        assertEquals("coś innego", t())
+    }
+
+    @Test
+    fun powrotNaSlowoNieWHasle() {
+        for (t in
+            listOf(haslo, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)) {
+            field(t, text = "to zrobikem x")
+            ms(1000)
+            kursor(6)
+            ms(500)
+            assertEquals(emptyList<String>(), pasek().first)
+        }
+    }
+
+    @Test
+    fun pisanieWSrodku() {
+        kontekst()
+        field(zwykle, text = "ala  ma")
+        ms(1000)
+        kursor(4)
+        ms(500)
+        for (c in "zrob") {
+            val o = et.selectionStart
+            s.onText(c.toString())
+            s.onUpdateSelection(o, o, o + 1, o + 1, -1, -1)
+            ms(300)
+        }
+        assertNull(s.pole("target"))
+        s.onSuggestion("zrobić")
+        assertEquals("ala zrobić ma", t())
+    }
+
+    @Test
+    fun sklejone() {
+        kontekst()
+        field(zwykle)
+        type("takjest ")
+        assertEquals("tak jest ", t())
+        s.onBackspace(false)
+        assertEquals("takjest", t())
+        field(zwykle)
+        type("Chyba takbjest.")
+        assertEquals("Chyba tak jest.", t().trim())
+        field(zwykle)
+        type("napewno wogole ")
+        assertEquals("na pewno w ogóle ", t())
+    }
+
+    @Test
+    fun kontekstZdania() {
+        kontekst()
+        field(zwykle)
+        type("U rob ")
+        assertEquals("I rób ", t())
+        s.onBackspace(false)
+        assertEquals("U rob", t())
+        field(zwykle)
+        type("U rob to dobrze ")
+        assertEquals("I rób to dobrze ", t())
+        field(zwykle)
+        type("bo tal jest.")
+        assertEquals("bo tak jest.", t().trim())
+        field(zwykle)
+        type("domu u wracam ")
+        assertEquals("domu i wracam ", t())
+        s.onBackspace(false)
+        assertEquals("domu u wracam", t())
+        type(" do ")
+        assertEquals("domu u wracam do ", t())
+    }
+
+    @Test
+    fun kontekstBezZmian() {
+        kontekst()
+        field(zwykle)
+        s.onSuggestion("tal")
+        type("jest ")
+        assertEquals("tal jest ", t()) // wybrane w pasku
+        field(zwykle)
+        type("domu U wracam ")
+        assertEquals("domu U wracam ", t())
+        field(haslo)
+        type("domu u wracam ")
+        assertEquals("domu u wracam ", t())
+        ustawienie(Settings.CONTEXT, false)
+        field(zwykle)
+        type("domu u wracam ")
+        assertEquals("domu u wracam ", t())
+    }
+
+    @Test
+    fun kontekstZPaska() {
+        kontekst()
+        field(zwykle)
+        type("domu u wra")
+        s.onSuggestion("wracam")
+        assertEquals("domu i wracam ", t())
+        s.onBackspace(false)
+        assertEquals("domu u wracam", t())
+        field(zwykle, text = "bo tal jest poprawnie")
+        ms(1000)
+        kursor(4)
+        ms(200)
+        assertEquals("tak", pasek().first[0])
+    }
+
+    /**
+     * Ile razy klawiatura czeka na odpowiedź aplikacji przy jednym klawiszu (z ruchem kursora po
+     * nim).
+     */
+    @Test
+    fun maloPytanDoAplikacji() {
+        field(zwykle, text = "ala ma ko")
+        fun kursor() {
+            val n = et.selectionEnd
+            s.onUpdateSelection(n, n, n, n, -1, -1)
+        }
+        kursor()
+        pytan = 0
+        s.onText("t")
+        kursor()
+        val l = pytan
+        pytan = 0
+        s.onSpace()
+        kursor()
+        val sp = pytan
+        pytan = 0
+        s.onBackspace(false)
+        kursor()
+        assertTrue(l <= 4 && sp <= 8)
+    }
+
+    /** Tekst zmieniony przez aplikację między klawiszami nie może zostać w pamięci klawiatury. */
+    @Test
+    fun zmianaPrzezAplikacje() {
+        field(zwykle)
+        type("zrobikem")
+        et.setText("dobrze niewiem")
+        et.setSelection(14)
+        s.onSpace()
+        assertEquals("dobrze nie wiem ", t())
+        et.setText("x")
+        et.setSelection(1)
+        s.onSuggestion("kot")
+        assertEquals("kot ", t())
+    }
+
+    /** Poprawka dobrana do poprzedniego slowa, backspace cofa. */
+    @Test
+    fun poprawkaPoPoprzednimSlowie() {
+        field(zwykle)
+        type("do jrdnej")
+        s.onSpace()
+        assertEquals("do jednej ", t())
+        s.onBackspace(false)
+        assertEquals("do jrdnej", t().trimEnd())
+    }
+
+    @Test
+    fun cofnietyPrzecinekNieWraca() {
+        type("wiem \u017ce ")
+        assertEquals("wiem, \u017ce ", t())
+        s.onBackspace(false)
+        assertEquals("wiem \u017ce", t())
+        type(" ")
+        assertEquals("wiem \u017ce ", t())
+        type("on wie \u017ce ")
+        assertEquals("wiem \u017ce on wie, \u017ce ", t())
+    }
+
+    @Test
+    fun adresyBezPoprawek() {
+        type("www.wroclaw")
+        type(".")
+        assertEquals("www.wroclaw.", t())
+        field(zwykle)
+        type("jan@gmail ")
+        assertEquals("jan@gmail ", t())
+        field(zwykle)
+        type("wroclaw ")
+        assertEquals("Wroc\u0142aw ", t())
+    }
+
+    @Test
+    fun spacjaPoPrzesunieciuKursora() {
+        type("ala ")
+        s.onSuggestion("dom")
+        assertEquals("ala dom ", t())
+        SystemClock.sleep(600)
+        et.setSelection(0, 3)
+        s.onUpdateSelection(8, 8, 0, 3, -1, -1)
+        et.setSelection(4, 7)
+        s.onUpdateSelection(0, 3, 4, 7, -1, -1)
+        s.onSpace()
+        assertEquals("ala   ", t())
+    }
+
+    @Test
+    fun cudzyslowINawiasPoPodpowiedzi() {
+        type("\"dzie\u0144 ")
+        s.onSuggestion("dobry")
+        type("\"")
+        assertEquals("\u201edzie\u0144 dobry\u201d ", t())
+        type(".")
+        assertEquals("\u201edzie\u0144 dobry\u201d. ", t())
+        field(zwykle)
+        type("(")
+        s.onSuggestion("jutro")
+        type(")")
+        assertEquals("(jutro) ", t())
+    }
+
+    @Test
+    fun drugaSzansaPoNastepnymSlowie() {
+        kontekst()
+        type("albo jal ")
+        type("mamy ")
+        assertEquals("albo jak mamy ", t())
+        field(zwykle)
+        type("z testów kak ")
+        type("na ")
+        assertEquals("z testów jak na ", t())
+        s.onBackspace(false)
+        assertEquals("z testów kak na", t())
+        type(" razie ")
+        assertEquals("z testów kak na razie ", t())
+        field(zwykle)
+        type("z testów kak na razie jest ok ")
+        assertEquals("z testów jak na razie jest ok ", t())
+        field(zwykle)
+        type("jest w tej widomości ")
+        assertEquals("jest w tej wiadomości ", t())
+        field(zwykle)
+        type("zgodnie z zalozeniamicpolskiej ortografii.")
+        assertEquals("zgodnie z założeniami polskiej ortografii.", t().trim())
+        field(zwykle)
+        type("Jal mamy czas ")
+        assertEquals("Jak mamy czas ", t())
+        field(zwykle)
+        type("jest USA i Kaczmarek ma mb ")
+        assertEquals("jest USA i Kaczmarek ma mb ", t())
+    }
+
+    @Test
+    fun kropkaZamiastSpacji() {
+        kontekst()
+        type("nie wiem czy.sie udało ")
+        assertEquals("nie wiem czy się udało ", t())
+        field(zwykle)
+        type("nie wiem czy.sie ")
+        s.onBackspace(false)
+        type(" ")
+        assertTrue(t(), t().contains("czy.sie "))
+        field(zwykle)
+        type("jestem w domu.potem ")
+        assertEquals("jestem w domu. Potem ", t())
+        for (x in
+            listOf(
+                "onet.pl ",
+                "qwtest.pl ",
+                "zrobikem.pl ",
+                "www.wroc ",
+                "wejdź na allegro.com ",
+                "m.in. ",
+                "np. tak ",
+                "godz.szósta ",
+                "a@b.nowa ",
+            )) {
+            field(zwykle)
+            type(x)
+            assertEquals(x, t())
+        }
+        field(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
+        type("strona.nowa ")
+        assertEquals("strona.nowa ", t())
+    }
+
+    @Test
+    fun literowkaNieJestUczona() {
+        kontekst()
+        val u = s.pole("user") as UserWords
+        ustawienie(Settings.LEARNING, true)
+        repeat(3) {
+            field(zwykle)
+            type("tu mq problemy ")
+        }
+        assertEquals("tu ma problemy ", t())
+        assertEquals("literowka nie zostaje na liscie", 0, u.count("mq"))
+        field(haslo)
+        type("albo jal mamy.sie ")
+        assertEquals("albo jal mamy.sie ", t())
+    }
+
+    @Test
+    fun sklejoneLitera() {
+        kontekst()
+        type("to zdanie dlantestu ")
+        assertEquals("to zdanie dla testu ", t())
+        s.onBackspace(false)
+        assertEquals("to zdanie dlantestu", t())
+        type(" ")
+        assertEquals("to zdanie dlantestu ", t())
+    }
+
+    @Test
+    fun zdaniaWlasciciela() {
+        kontekst()
+        type("Nobede testować ")
+        assertEquals("No będę testować ", t())
+        field(zwykle)
+        type("a nie olan, ")
+        assertEquals("a nie plan, ", t())
+        field(zwykle)
+        type("nie tak, a  xo jest ok ")
+        assertEquals("nie tak, a co jest ok ", t())
+        field(zwykle)
+        type("ok  ")
+        assertEquals("ok. ", t())
+        field(zwykle)
+        type("wiem że  jest")
+        assertEquals("wiem, że jest", t())
+        field(haslo)
+        type("a  b")
+        assertEquals("a  b", t())
+    }
+
+    @Test
+    fun poleBezPodpowiedzi() {
+        val N = InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        val T = InputType.TYPE_CLASS_TEXT
+        fun wynik(typ: Int): String {
+            field(typ)
+            type("zrobikem to ")
+            return t()
+        }
+        assertEquals("zrobiłem to ", wynik(T or N or InputType.TYPE_TEXT_FLAG_MULTI_LINE))
+        assertEquals("zrobiłem to ", wynik(T or N or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES))
+        assertEquals("zrobikem to ", wynik(T or N))
+        assertEquals(
+            "zrobikem to ",
+            wynik(
+                T or
+                    N or
+                    InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                    InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
+            ),
+        )
+        assertEquals(
+            "zrobikem to ",
+            wynik(
+                T or
+                    N or
+                    InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                    InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            ),
+        )
+        ustawienie(Settings.EVERYWHERE, false)
+        assertEquals("zrobikem to ", wynik(T or N or InputType.TYPE_TEXT_FLAG_MULTI_LINE))
+    }
+
+    /**
+     * Ruch w pół drogi między „też” a „teraz”: decyduje poprzednie słowo (zgłoszone: „czasami
+     * teraz”).
+     */
+    @Test
+    fun gestPoPoprzednimSlowie() {
+        kontekst()
+        s.ustaw("next", null)
+        val keys = HashMap<Char, Pt>()
+        listOf("qwertyuiop" to 0f, "asdfghjkl" to 0.5f, "zxcvbnm" to 1.5f).forEachIndexed {
+            r,
+            (l, o) ->
+            l.forEachIndexed { i, c -> keys[c] = Pt(108f * (i + o + 0.5f), 163f * (r + 0.5f)) }
+        }
+        val a = Swipe.resample(Swipe.idealPath("tez", keys)!!, 60)
+        val b = Swipe.resample(Swipe.idealPath("teraz", keys)!!, 60)
+        val fits = (s.pole("fixer") as ContextFixer).fits("czasami")
+        fun slowo(p: List<Pt>, f: ((String) -> Float)?) =
+            Swipe.decode(p, keys, 108f, dict, 3, fits = f).first()
+        val ruch =
+            (0..100)
+                .map { q ->
+                    val t = q / 100f
+                    a.zip(b) { x, y -> Pt(x.x + t * (y.x - x.x), x.y + t * (y.y - x.y)) }
+                }
+                .first { slowo(it, null) == "teraz" && slowo(it, fits) == "też" }
+        fun wynik(): String {
+            field(zwykle)
+            type("czasami ")
+            s.onSwipe(ruch, keys, 108f, false)
+            return t()
+        }
+        assertEquals("czasami też", wynik())
+        ustawienie(Settings.CONTEXT, false)
+        assertEquals("czasami teraz", wynik())
+    }
+}

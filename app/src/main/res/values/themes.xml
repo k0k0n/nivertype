@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ustawienia, jasny motyw telefonu. Ciemny: values-night. Kolory widoków: Tokens w ui/Blocks.kt. -->
+    <style name="Ustawienia" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F2F2F7</item>
+        <item name="android:colorAccent">#007AFF</item>
+        <item name="android:colorControlActivated">#007AFF</item>
+        <item name="android:textColorHighlight">#55007AFF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

@@ -1,0 +1,104 @@
+# Marki, technika i slang, których nie ma w SGJP albo trzeba im ustalić pisownię.
+# Linia: słowo i jego odmiana; „+x” to końcówka doklejona do ostatniego pełnego słowa przed nią. „#” zaczyna komentarz.
+# Aplikacje i serwisy
+Google Googlem Googlu googlować wygooglować wygoogluj wygooglowałem wygooglowałam googluję googlam
+YouTube YouTubie YouTubem youtuber +a +zy +ów +em +owi +ką youtuberka youtuberki
+Facebook +a +owi +iem +u fejs +a +ie +em fejsbuk +a +iem +u
+Instagram +a +owi +em +ie insta instastory
+TikTok +a +owi +iem +u tiktoker +a +zy +ów tiktokerka tiktokerki
+WhatsApp +a +owi +em WhatsAppie
+Messenger +a +owi +em Messengerze
+Netflix +a +owi +em +ie
+Spotify Snapchat +a +em Snapchacie Discord +a +em Discordzie Telegram +a +em Twitter +a +em Twitterze
+Pinterest +a +em Pintereście LinkedIn +ie +a Reddit +a +em Reddicie Twitch +a +em +u Tinder +a +em Tinderze
+Gmail +a +em +u Chrome Android +a +em +zie Windows +a +em +ie Samsung +a +iem +u Xiaomi Huawei Motorola Motoroli Motorolę
+Uber +a +em Uberze Uberem Bolt +a +em Bolcie Glovo Wolt +a +em Wolcie
+Vinted Zalando Shein AliExpress +ie +u AliExpressem Amazon +a +em +ie eBay +a +u
+Zoom +a +em +ie Teams +ach +y Steam +a +em +ie Xbox +a +em +ie PlayStation Minecraft +a +em Minecrafcie
+Disney +a +em +u Wikipedia Wikipedii Wikipedię Wikipedią
+ChatGPT OpenAI Gemini Claude
+# Polska codzienność
+żappka żappki żappkę
+Lidl +a +em +u +owi Kaufland +u +em +zie Auchan +a Carrefour +a +em Carrefourze
+Rossmann +a +em +ie Hebe Pepco Ikea Ikei Ikeę Ikeą Castorama Castoramy Castoramie Castoramę Decathlon +u +em +ie
+Empik +u +iem Allegro OLX InPost +u +em InPoście
+Orlen +u +em +ie Pendolino
+blik +a +iem +u +i +ów +ować blikuj
+paczkomat +u
+mObywatel +a +u +em
+paczkomaty paczkomatów paczkomacie paczkomatem paczkomatach
+# Technika
+smartfon +a +u +em +ie +y +ów +ach smartwatch +a +em +u +e +y
+powerbank +a +iem +u +i +ów laptop +a +em +ie +y +ów tablet +a +em tablecie tablety tabletów
+bluetooth +a wifi hotspot +a +em hotspocie router +a +em routerze routery
+ładowarka ładowarki ładowarkę ładowarką ładowarce słuchawki airpodsy airpodsów
+streaming +u +iem +owy +owe +owa streamować streamuje stream +a +em +ie +y +ów streamer +a +zy +ów +em
+podcast +u +em podcaście +y +ów +ach chatbot +a +em chatbocie +y +ów czatbot +a +y +ów
+screen +a +em +ie +y +ów +ach screenshot +a +em screenshocie +y +ów
+apka apki apkę apką apce apek apkach emoji emotka emotki emotkę emotek
+selfie selfiacz selfika mem +a +em +ie +y +ów +ach gif +a +em +ie +y +ów
+login +u +em +ie zalogować logowanie logowania
+link +a +iem +u +i +ów linka podlinkować podlinkuj hasztag +i +ów hashtag +i +ów
+feed +a +zie scrollować scrolluję scrolluje scrollowanie przescrollować
+update +u +y +ów upgrade backup +u +em +ie +y +ów deadline +u +em +y +ów
+startup +u +em +ie +y +ów pendrive +a +em +y +ów drukarka drukarki
+influencer +a +em +zy +ów +om influencerka influencerki influencerkę
+influencerów bloger +a +zy +ów blogerka blogerki vlog +a +iem +u +i +ów vloger +a +zy
+lajk +a +iem +u +i +ów lajkować lajkuje lajkuj polajkować zalajkować
+hejt +u +em hejcie hejty hejtów hejter +a +zy +ów hejtować hejtuje
+follow follower +a +zy +ów followersi followersów
+post +y +ów +ach repost +y +ów story storki relacja relacji relację
+kryptowaluta kryptowaluty kryptowalut kryptowalutę kryptowalucie kryptowalutach kryptowalutami bitcoin +a +y +ów +em
+fotowoltaika fotowoltaiki fotowoltaikę fotowoltaice fotowoltaiką fotowoltaiczny fotowoltaiczna fotowoltaiczne fotowoltaicznych
+hulajnoga hulajnogi hulajnogę hulajnogą hulajnodze dron +a +em +ie +y +ów elektryk +a +iem +i +ów
+webinar +u +em webinarze webinary webinarów online offline
+# Jedzenie
+matcha matchy matchę matchą latte sushi ramen +u +em +ie kebab +a +em +ie +y +ów kebsa kebs +y
+bowl +a +e hummus +u +em +ie tofu falafel +a +e +i burger +a +em +y +ów burgerze
+prosecco aperol +a +u +e chillout gofr +a +y +ów
+# Slang
+krindż +u +em +e +owy +owe +owa krindżowo cringe cringowy
+sztos +u +em +y +ów sztosik +a +i git gitara gites luzik +iem luźno spoko spoczko spoczi siema siemka siemanko siemano elo elko nara narka narazie
+ziomek ziomka ziomki ziomków ziomkiem ziom +a +y +ów ziomal +a +e +i typ +a +iara typiara typiary typiarę
+rel essa essy sigma sigmy bambik +a +i slay delulu rizz +u +em odklejka odklejki odklejkę odklejony odklejona
+beka beki bekę beką xd xdd lol lolz omg nwm nmzc btw imo wgl jprdl okej okejka okejki oki okii okidoki
+crush +a +em +u boomer +a +zy +ów boomerski czilować chillować chilluję chilluje chill +u +em wychillować wychilluj
+ogarniać ogarniam ogarniasz ogarnia ogarniemy ogarnę ogarniesz ogarnij ogarnięty ogarnięta nieogar +a +em nieogarnięty nieogarnięta
+wbijaj wbijam wbijasz wbijacie wbijamy ustawka ustawki ustawkę melanż +u +e domówka domówki domówkę domówce
+mega meega hajs +u +em +y sianko flex +u +ować flexuje dissować diss +u +y
+randka randki randkę ghosting +u ghostować ghostuje toksyk +a +i toksyczny
+friendzone gaslighting +u +iem
+łapka łapki kciuk +i
+# Świat i zdrowie
+covid +u +em +owy covidowy covidowe covidowych koronawirus +a +em +ie +owi lockdown +u +em +ie +y
+zdalnie zdalka zdalki zdalce zdalną
+Ukraina Ukrainy Ukrainie Ukrainę Ukrainą Zełenski Zełenskiego Zełenskiemu Zełenskim Putin +a +em +ie +owi
+Trump +a +em +ie +owi Tusk +a +iem +u +owi
+# Polskie miasta i miejsca, które są też zwykłymi słowami albo rzadko padają w filmach
+Warszawa Warszawy Warszawie Warszawę Warszawą Kraków Krakowa Krakowie Krakowem Krakowowi Poznań Poznania Poznaniu Poznaniem
+Wrocław +ia +iu +iem Gdańsk +a +u +iem Gdynia Gdyni Gdynię Gdynią Sopot +u +em Sopocie Szczecin +a +ie +em
+Lublin +a +ie +em Katowice Katowic Katowicach Katowicami Białystok Białegostoku Białymstoku Rzeszów Rzeszowa Rzeszowie Rzeszowem
+Bydgoszcz +y +ą Toruń Torunia Toruniu Toruniem Olsztyn +a +ie +em Kielce Kielc Kielcach Opole Opola Opolu Opolem
+Częstochowa Częstochowy Częstochowie Częstochowę Radom +ia +iu +iem Sosnowiec Sosnowca Sosnowcu Gliwice Gliwic Gliwicach
+Zabrze Zabrza Zabrzu Bytom +ia +iu Tychy Tychów Tychach Rybnik +a +u Tarnów Tarnowa Tarnowie Koszalin +a +ie
+Słupsk +a +u Elbląg +a +u Płock +a +u Kalisz +a +u Legnica Legnicy Zielonej Suwałki Suwałk Suwałkach
+Kołobrzeg +u Świnoujście Świnoujścia Świnoujściu Zakopanem Zakopanego Mazury Mazur Mazurach Bieszczady Bieszczad Bieszczadach Bieszczadów
+Śląsk +a +u +iem Podhale Podhala Podhalu Pomorze Pomorza Pomorzu Podlasie Podlasia Podlasiu Mazowsze Mazowsza Mazowszu
+Małopolska Małopolski Małopolsce Wielkopolska Wielkopolski Wielkopolsce Tatry Tatr Tatrach Karkonosze Karkonoszy Karkonoszach
+Bałtyk +u +iem Wisła Wisłą Trójmiasto Trójmiasta Trójmieście
+# Imiona
+Zuzia Zuzi Zuzię Zuzią Zuziu Bartek Bartka Bartkowi Bartkiem Bartku Ania Ani Anię Anią Aniu Kasia Kasi Kasię Kasią Kasiu
+Asia Asi Asię Asią Asiu Basia Basi Basię Basią Basiu Gosia Gosi Gosię Gosią Gosiu Ola Olę Olą Olu Julka Julki Julkę Julką Julce
+Hania Hani Hanię Hanią Haniu Natalia Natalii Natalię Natalią Natalio Wiktoria Oliwia Oliwii Oliwię Oliwią Lena Leny Lenie Lenę Leną
+Zosia Zosi Zosię Zosią Zosiu Antek Antka Antkowi Antkiem Antku Franek Franka Frankowi Frankiem Staś Stasia Stasiowi Stasiem Stasiu
+Kuba Kubą Szymek Szymka Szymkowi Szymkiem Szymku Kacper Kacpra Kacprowi Kacprem Kacprze Mateusz +a +owi +em +u
+Wojtek Wojtka Wojtkowi Wojtkiem Wojtku Przemek Przemka Przemkowi Przemkiem Przemku Krzysiek Krzyśka Krzyśkowi Krzyśkiem Krzysiu
+Michał +a +owi +em Michale Paweł Pawła Pawłowi Pawłem Pawle Łukasz +a +owi +em +u Bartosz +a +owi +em +u Damian +a +owi +em +ie
+Patryk +a +owi +iem +u Kamil +a +owi +em +u Dawid +a +owi +em +zie Igor +a +owi +em +ze Tymek Tymka Tymkowi Tymkiem Tymku
+Magda Magdy Magdzie Magdę Magdą Madzia Madzi Madzię Madzią Madziu Agnieszka Agnieszki Agnieszkę Agnieszką Agnieszko Agnieszce
+Paulina Pauliny Paulinie Paulinę Pauliną Karolina Karoliny Karolinie Karolinę Karoliną Dominika Dominiki Dominikę Dominiką Dominice
+Weronika Weroniki Weronikę Weroniką Weronice Martyna Martyny Martynie Martynę Martyną Klaudia Klaudii Klaudię Klaudią
+Ewelina Eweliny Ewelinie Ewelinę Eweliną Kinga Kingi Kingę Kingą Kindze Alicja Alicji Alicję Alicją Alicjo
+# Tak wyglądają na imiona, ale zwykle znaczą co innego
+nick nicka nicku nickiem nicki nicków dani jar turka ren
+king white brown price rice gold grey green black rose stone crew keys winter plaza group miles ray games

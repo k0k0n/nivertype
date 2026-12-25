@@ -1,0 +1,16 @@
+.gradle/
+build/
+local.properties
+.idea/
+__pycache__/
+
+# Klucze i hasła nigdy nie trafiają do repo
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.nivertype
+*.vertokey
+.env
+.kotlin/

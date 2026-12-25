@@ -1,0 +1,1570 @@
+package app.nivert.keyboard
+
+import android.Manifest
+import android.annotation.TargetApi
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.content.Intent
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.inputmethodservice.InputMethodService
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.text.InputType
+import android.view.KeyEvent
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedTextRequest
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputContentInfo
+import android.view.inputmethod.InlineSuggestionsRequest
+import android.view.inputmethod.InlineSuggestionsResponse
+import android.view.inputmethod.InputMethodManager
+import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.FutureTask
+
+/**
+ * Prywatność: tekst idzie wyłącznie do aktywnego pola. Nic nie jest logowane ani wysyłane.
+ * Jedyny zapis to lista nowych słów (UserWords), za zgodą i z wyłącznikiem w ustawieniach:
+ * same słowa z licznikiem, nigdy w hasłach ani w polach, które proszą o brak uczenia.
+ */
+class KeyboardService : InputMethodService(), KeyboardView.Listener {
+
+    private var view: KeyboardView? = null
+    private var frame: KeyboardFrame? = null
+    private var fieldId = 0
+    private var inputType = 0
+    private var lastSpace = 0L
+    private var suggestOn = false
+    private var hasSelection = false
+    private var learnOn = false
+    // Spacja dodana razem z podpowiedzią: przecinek albo kropka wskoczą przed nią.
+    private var autoSpace = false
+    // Ostatnia autokorekta: backspace zaraz po niej przywraca wpisane słowo.
+    private var lastFix: Fix? = null
+    // Słowa, które w tym polu cofnięto: autokorekta już ich nie rusza. Tylko w pamięci.
+    private val kept = HashSet<String>()
+
+    /** [words]: słowa zmienione przez kontekst, po cofnięciu zostają w spokoju. */
+    private class Fix(val typed: String, val fixed: String, val sep: String, val words: List<String> = emptyList())
+
+    // Słowa z gestu i z paska: ktoś je wybrał, więc kontekst ich nie zmienia.
+    private val chosen = ArrayList<String>()
+    @Volatile private var fixer: ContextFixer? = null
+
+    // Ostatnie słowo z gestu i jego alternatywy (w pasku). Backspace zaraz potem kasuje całe słowo.
+    private var swiped: Swiped? = null
+    // Co naprawdę wpisano, zanim zmieniła to autokorekta: poprawione (małymi literami) -> wpisane.
+    // Dwa ostatnie słowa, tylko w pamięci: po następnym słowie kontekst wybiera jeszcze raz.
+    private val originals = ArrayList<Pair<String, String>>()
+    private class Swiped(val word: String, val alternatives: List<String>)
+    // Słowo z gestu jest ze słownika: autokorekta go nie rusza (także rzadkiego).
+    private var swipedWord: String? = null
+    // Powrót kursorem na gotowe słowo: jego kawałki przed kursorem i za nim. Stuknięcie w pasku zmienia całe.
+    private var target: Pair<String, String>? = null
+    private var typedAt = 0L
+    private var returned = false
+    private val showTarget = Runnable { suggestForTarget() }
+
+    // Słownik ładuje się w tle; do tego czasu po prostu nie ma podpowiedzi.
+    @Volatile private var dict: Dictionary? = null
+    @Volatile private var user = UserWords()
+    private val userFile get() = File(noBackupFilesDir, Settings.WORDS_FILE)
+    // Następne słowo: pary z korpusu napisów i pary nauczone (za zgodą, samo „słowo -> słowo”).
+    @Volatile private var next: NextWords? = null
+    @Volatile private var pairs = UserPairs()
+    private val pairsFile get() = File(noBackupFilesDir, Settings.PAIRS_FILE)
+    // Emoji: szukanie (dane z CLDR) i ostatnio użyte (za zgodą, same emoji).
+    @Volatile private var emojiSearch: EmojiSearch? = null
+    @Volatile private var recent = RecentEmoji()
+    private val recentFile get() = File(noBackupFilesDir, Settings.RECENT_FILE)
+    // Zamiana tekstu: skróty wpisane przez użytkownika w ustawieniach.
+    @Volatile private var shortcuts = Shortcuts()
+    private val shortcutsFile get() = File(noBackupFilesDir, Settings.SHORTCUTS_FILE)
+
+    // Schowek: teksty tylko w pamięci, obrazy w pamięci podręcznej aplikacji. Znika po godzinie.
+    private val thumbs = HashMap<String, Bitmap>()
+    private val clips = Clips(dropped = { f ->
+        // Razem z kopią w innym formacie, jeśli powstała przy wklejaniu.
+        for (e in listOf("png", "jpg")) File(f.parentFile, "${f.nameWithoutExtension}.$e").delete()
+        f.delete()
+        thumbs.remove(f.name)
+    })
+    private var clipProblem: String? = null
+    private val pinsFile get() = File(noBackupFilesDir, Settings.PINS_FILE)
+    private var clipManager: ClipboardManager? = null
+    private var lastClipTime = 0L
+    private var lastImage = 0L
+    // Po kolei, żeby najnowszy obraz był pierwszy.
+    private val images = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    private val onClipChanged = ClipboardManager.OnPrimaryClipChangedListener { checkClip(); readClip(); refreshSuggestions() }
+    private val expireClips = Runnable { showClips() }
+
+    private lateinit var sp: SharedPreferences
+    private var prefs = Prefs()
+
+    // Zmiana w ustawieniach działa od razu, także w otwartej klawiaturze.
+    private val onPrefs = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == Settings.CLEAR_WORDS) {
+            user = UserWords()
+            erase(userFile)
+        }
+        if (key == Settings.CLEAR_PAIRS) {
+            pairs = UserPairs()
+            erase(pairsFile)
+        }
+        if (key == Settings.CLEAR_PINS) {
+            clips.clearPins()
+            erase(pinsFile)
+            showClips()
+        }
+        if (key == Settings.SHOTS) {
+            shotFolder = null
+            shotsSeen.clear()
+        }
+        if (key == Settings.SHORTCUTS_CHANGED) loadShortcuts()
+        if (key == Settings.RESTORED) {
+            userFile.let { if (it.exists()) user = UserWords.parse(it.readText()) }
+            pairsFile.let { if (it.exists()) pairs = UserPairs.parse(it.readText()) }
+            clips.clearPins()
+            pinsFile.let { if (it.exists()) clips.loadPins(it.readText()) }
+            showClips()
+            loadShortcuts()
+        }
+        if (key == Settings.CLEAR_EMOJI) {
+            recent = RecentEmoji()
+            erase(recentFile)
+            view?.setRecentEmoji(emptyList())
+        }
+        prefs = Settings.load(sp)
+        if (!prefs.clipboard) clips.clear()
+        if (!prefs.clipboard || key == Settings.SHOTS || key == Settings.SHOTS_HINT) showClips()
+        frame?.applySettings(prefs)
+        view?.setRecentEmoji(if (prefs.recentEmoji) recent.items else emptyList())
+        refreshShift()
+        refreshSuggestions()
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        sp = Settings.prefs(this)
+        prefs = Settings.load(sp)
+        sp.registerOnSharedPreferenceChangeListener(onPrefs)
+        // Słownik jest potrzebny najszybciej, więc nic na niego nie czeka i on na nic nie czeka.
+        val near = FutureTask { Neighbors(assets.open("kontekst.bin").use { it.readBytes() }) }
+        Thread(near).start()
+        Thread {
+            next = NextWords.parse(assets.open("pary.txt").use { it.readBytes() })
+            pairsFile.let { if (it.exists()) pairs = UserPairs.parse(it.readText()) }
+        }.start()
+        Thread {
+            userFile.let { if (it.exists()) user = UserWords.parse(it.readText()) }
+            val d = Dictionary.parse(assets.open("slowa.txt").bufferedReader().use { it.readText() })
+            dict = d
+            // Klawiatura mogła już być otwarta: gesty i podpowiedzi włączają się bez czekania na klawisz.
+            main.post { if (isInputViewShown) refreshSuggestions() }
+            fixer = ContextFixer(d, near.get())
+        }.start()
+        loadShortcuts()
+        // Obrazy z poprzedniego uruchomienia nie mają już wpisu w historii.
+        ClipProvider.dir(this).deleteRecursively()
+        pinsFile.let { if (it.exists()) clips.loadPins(it.readText()) }
+        clipManager = getSystemService(ClipboardManager::class.java)
+        clipManager?.addPrimaryClipChangedListener(onClipChanged)
+        Thread {
+            val s = EmojiSearch.parse(
+                assets.open("emoji_pl.txt").bufferedReader().use { it.readText() },
+                assets.open("emoji_hasla.txt").bufferedReader().use { it.readText() },
+            )
+            val r = recentFile.let { if (it.exists()) RecentEmoji.parse(it.readText()) else RecentEmoji() }
+            emojiSearch = s
+            recent = r
+            view?.post { view?.setEmojiSearch(s); view?.setRecentEmoji(r.items) }
+        }.start()
+    }
+
+    override fun onCreateInputView(): View {
+        val v = KeyboardView(this, this)
+        val f = KeyboardFrame(this, v) { Settings.setHand(sp, it) }
+        f.applySettings(prefs)
+        frame = f
+        emojiSearch?.let(v::setEmojiSearch)
+        v.setRecentEmoji(if (prefs.recentEmoji) recent.items else emptyList())
+        view = v
+        window?.window?.let { w ->
+            w.navigationBarColor = v.backgroundColorInt
+            // Bez tego Android 15+ kładzie na trzech przyciskach nawigacji półprzezroczysty pas w innym kolorze.
+            w.isNavigationBarContrastEnforced = false
+            val flag = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            val old = w.decorView.systemUiVisibility
+            w.decorView.systemUiVisibility = if (v.isDark) old and flag.inv() else old or flag
+        }
+        return f
+    }
+
+    override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        field?.forget()
+        // Przeglądarki i niektóre aplikacje przechodzą między polami „restartem”: poznajemy to po typie pola.
+        val newField = !restarting || info.inputType != inputType || info.fieldId != fieldId
+        // Dyktowanie z poprzedniego pola nie może pisać w nowym, a już na pewno nie w haśle.
+        if (newField) endVoice()
+        inputType = info.inputType
+        fieldId = info.fieldId
+        lastSpace = 0
+        hasSelection = info.initialSelStart != info.initialSelEnd
+        // Hasła, adresy i e-maile bez podpowiedzi. Prośbę pola o ich brak szanujemy, chyba że to zwykły tekst.
+        suggestOn = isPlainText() &&
+            (inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS == 0 || prefs.everywhere && isProse())
+        learnOn = isPlainText() &&
+            info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING == 0
+        autoSpace = false
+        lastFix = null
+        swiped = null
+        swipedWord = null
+        if (newField) {
+            kept.clear()
+            chosen.clear()
+            originals.clear()
+            undone = null
+            returned = true
+        }
+        // Skopiowane, gdy klawiatura nie działała (system mógł ją zamknąć).
+        checkClip()
+        readClip()
+        readShots(force = false)
+        showClips()
+        if (newField) {
+            val cls = inputType and InputType.TYPE_MASK_CLASS
+            val digits = cls == InputType.TYPE_CLASS_NUMBER ||
+                cls == InputType.TYPE_CLASS_PHONE || cls == InputType.TYPE_CLASS_DATETIME
+            view?.startField(
+                if (digits) Page.NUMBERS else Page.LETTERS,
+                enterLabel(info),
+                showPreview = !isPassword(),
+                emojiRow = isPlainText(),
+            )
+        } else view?.updateField(enterLabel(info), showPreview = !isPassword(), emojiRow = isPlainText())
+        refreshShift()
+        refreshSuggestions()
+    }
+
+    override fun onDestroy() {
+        sp.unregisterOnSharedPreferenceChangeListener(onPrefs)
+        endVoice()
+        clipManager?.removePrimaryClipChangedListener(onClipChanged)
+        main.removeCallbacksAndMessages(null)
+        fading?.destroy()
+        fading = null
+        images.shutdown()
+        clips.clear()
+        saveWords()
+        disk.shutdown()   // zlecone zapisy jeszcze się wykonają
+        super.onDestroy()
+    }
+
+    override fun onFinishInput() {
+        saveWords()
+        super.onFinishInput()
+    }
+
+    // ---------- Menedżer haseł (Android 11+) ----------
+
+    // Numer pola: przyciski przychodzą osobno i z opóźnieniem, spóźnione odrzucamy.
+    private var loginsFor = 0
+
+    override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        if (!restarting || attribute?.inputType != inputType) clearLogins()
+    }
+
+    private fun clearLogins() {
+        loginsFor++
+        frame?.setLogins(emptyList())
+    }
+
+    @TargetApi(30)
+    override fun onCreateInlineSuggestionsRequest(uiExtras: Bundle): InlineSuggestionsRequest? {
+        // System pyta czasem, zanim powstanie widok klawiatury, więc motyw bierzemy z telefonu.
+        val dark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        return if (prefs.autofill) Logins.request(this, dark) else null
+    }
+
+    /** Lista od menedżera haseł. Nie znamy jej treści: dostajemy gotowe widoki rysowane przez system. */
+    @TargetApi(30)
+    override fun onInlineSuggestionsResponse(response: InlineSuggestionsResponse): Boolean {
+        clearLogins()
+        if (!prefs.autofill) return false
+        val field = loginsFor
+        Logins.inflate(this, response) { if (field == loginsFor) frame?.setLogins(it) }
+        return true
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        clearLogins()
+        endVoice()
+        view?.cancelAll()
+        super.onFinishInputView(finishingInput)
+    }
+
+    override fun onUpdateSelection(
+        oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int,
+        candidatesStart: Int, candidatesEnd: Int,
+    ) {
+        super.onUpdateSelection(
+            oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd,
+        )
+        field?.forget()
+        hasSelection = newSelStart != newSelEnd
+        // Kursor ruszył się sam z siebie, nie od pisania: ktoś wrócił do wcześniejszego miejsca.
+        returned = SystemClock.uptimeMillis() - typedAt > 400
+        // Spacja przed kursorem nie jest już tą, którą przed chwilą dodała klawiatura.
+        if (returned || hasSelection) autoSpace = false
+        refreshShift()
+        refreshSuggestions()
+    }
+
+    // Bez pełnoekranowego edytora w poziomie.
+    override fun onEvaluateFullscreenMode() = false
+
+    // ---------- Zdarzenia z klawiatury ----------
+
+    override fun onText(text: String) {
+        endVoice()
+        typing()
+        lastSpace = 0
+        swiped = null
+        lastFix = null
+        val ic = currentInputConnection ?: return
+        val closing = if (autoSpace) TextLogic.closingAfterSpace(text, ic.getTextBeforeCursor(128, 0), prefs.smartPunctuation && isPlainText()) else null
+        if (closing != null) {
+            ic.beginBatchEdit()
+            ic.deleteSurroundingText(closing.delete, 0)
+            ic.commitText(closing.text, 1)
+            ic.endBatchEdit()
+            return   // spacja za znakiem dalej jest nasza
+        }
+        val smart = if (prefs.smartPunctuation && isPlainText())
+            TextLogic.smartPunctuation(text, ic.getTextBeforeCursor(1, 0)) else null
+        if (smart != null) {
+            ic.beginBatchEdit()
+            if (smart.delete > 0) ic.deleteSurroundingText(smart.delete, 0)
+            ic.commitText(smart.text, 1)
+            ic.endBatchEdit()
+            autoSpace = false
+            return
+        }
+        val punct = text.length == 1 && text[0] in PUNCTUATION
+        if (punct) {
+            val fix = autoCorrect()
+            learnWord()
+            val dot = autoDot(fix, text)
+            val near = contextFix(fix, text) ?: dot
+            if (fix != null || near != null) {
+                ic.commitText(text, 1)
+                lastFix = near ?: Fix(fix!!.first, fix.second, text)
+                autoSpace = false
+                return
+            }
+        }
+        // Spacja przed znakiem: nasza (po podpowiedzi) albo ręczna, gdy włączona inteligentna interpunkcja.
+        val fixed = if (autoSpace || (prefs.smartPunctuation && isPlainText()))
+            TextLogic.punctuationAfterSpace(text, ic.getTextBeforeCursor(2, 0), autoSpace) else null
+        if (fixed != null) {
+            ic.beginBatchEdit()
+            ic.deleteSurroundingText(fixed.delete, 0)
+            ic.commitText(fixed.text, 1)
+            ic.endBatchEdit()
+            // Dalej nasza spacja: "?!" i spacja z przyzwyczajenia nie zrobią podwójnej.
+            autoSpace = fixed.text.endsWith(" ")
+            return
+        }
+        ic.commitText(text, 1)
+        autoSpace = false
+    }
+
+    override fun onSpace() {
+        endVoice()
+        typing()
+        val ours = autoSpace
+        autoSpace = false
+        swiped = null
+        // Spację dodała już klawiatura (po podpowiedzi albo znaku): druga byłaby podwójna.
+        if (ours && currentInputConnection?.getTextBeforeCursor(1, 0)?.toString() == " ") {
+            lastSpace = SystemClock.uptimeMillis()
+            return
+        }
+        if (isPlainText() && !hasSelection && TextLogic.spaceIsExtra(currentInputConnection?.getTextBeforeCursor(12, 0))) return
+        lastFix = null
+        val fix = autoCorrect()
+        learnWord()
+        val ic = currentInputConnection ?: return
+        if (fix == null) restoreAddress()
+        val dot = autoDot(fix, " ")
+        val comma = autoComma() ?: autoZe() ?: contextFix(fix, " ") ?: dot
+        if (fix != null || comma != null) {
+            ic.commitText(" ", 1)
+            // Backspace cofa najpierw przecinek, jeśli był.
+            lastFix = comma ?: Fix(fix!!.first, fix.second, " ")
+            lastSpace = SystemClock.uptimeMillis()
+            learnPair()
+            refreshShift()
+            return
+        }
+        val now = SystemClock.uptimeMillis()
+        val quick = now - lastSpace < 500
+        lastSpace = now
+        if (quick && prefs.doubleSpacePeriod && isPlainText() && TextLogic.doubleSpaceMakesPeriod(ic.getTextBeforeCursor(2, 0))) {
+            ic.beginBatchEdit()
+            ic.deleteSurroundingText(1, 0)
+            ic.commitText(". ", 1)
+            ic.endBatchEdit()
+            lastSpace = 0
+        } else {
+            ic.commitText(" ", 1)
+            learnPair()
+        }
+        refreshShift()
+    }
+
+    override fun onBackspace(wholeWord: Boolean) {
+        endVoice()
+        typing()
+        lastSpace = 0
+        autoSpace = false
+        val ic = currentInputConnection ?: return
+        if (!wholeWord && undoFix()) return
+        lastFix = null
+        val sw = swiped
+        swiped = null
+        if (sw != null && Words.currentWord(ic.getTextBeforeCursor(48, 0)) == sw.word &&
+            ic.getSelectedText(0).isNullOrEmpty()
+        ) {
+            ic.deleteSurroundingText(sw.word.length, 0)
+            return
+        }
+        if (wholeWord && ic.getSelectedText(0).isNullOrEmpty()) {
+            val n = TextLogic.lastWordLength(ic.getTextBeforeCursor(64, 0) ?: "")
+            if (n > 0) {
+                ic.deleteSurroundingText(n, 0)
+                return
+            }
+        }
+        // Zdarzenie DEL obsługuje też zaznaczenie i emoji złożone z kilku znaków.
+        sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+    }
+
+    override fun onEnter() {
+        endVoice()
+        typing()
+        lastSpace = 0
+        swiped = null
+        autoSpace = false
+        lastFix = null
+        val fix = autoCorrect()
+        learnWord()
+        if (fix == null) restoreAddress()
+        autoDot(fix, "")
+        contextFix(fix, "")
+        val action = enterAction(currentInputEditorInfo)
+        if (action != null) currentInputConnection?.performEditorAction(action)
+        else sendKeyChar('\n')
+        refreshShift()
+    }
+
+    override fun onCursor(direction: Int) {
+        endVoice()
+        autoSpace = false
+        swiped = null
+        lastFix = null
+        val ic = currentInputConnection ?: return
+        // Na krańcu tekstu strzałka przeniosłaby fokus do innego pola.
+        val side = if (direction < 0) ic.getTextBeforeCursor(1, 0) else ic.getTextAfterCursor(1, 0)
+        if (side.isNullOrEmpty()) return
+        sendDownUpKeyEvents(
+            if (direction < 0) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT,
+        )
+    }
+
+    // ---------- Ikony w pasku i schowek ----------
+
+    override fun onTool(tool: Tool) {
+        if (tool == Tool.ONE_HAND) return Settings.toggleHand(sp)   // nie dotyka tekstu
+        endVoice()
+        lastSpace = 0
+        lastFix = null
+        swiped = null
+        autoSpace = false
+        val ic = currentInputConnection ?: return
+        when (tool) {
+            Tool.CLIPBOARD -> {
+                readShots(force = true)
+                showClips()
+                view?.openClips()
+                clipProblem?.let { view?.showNote(it) }
+                clipProblem = null
+            }
+            Tool.PASTE -> paste(ic)
+            Tool.SELECT_ALL -> selectAll(ic)
+            Tool.COPY -> ic.performContextMenuAction(android.R.id.copy)
+            Tool.CUT -> ic.performContextMenuAction(android.R.id.cut)
+            Tool.UNDO -> {
+                // Ctrl+Z rozumie więcej aplikacji niż systemowe „cofnij” z menu.
+                val before = around(ic)
+                ctrl(ic, KeyEvent.KEYCODE_Z)
+                later(ic) {
+                    if (before != null && around(ic) == before) view?.showNote("Nie ma czego cofnąć albo aplikacja tego nie umie")
+                }
+            }
+            Tool.ONE_HAND -> Unit
+            Tool.SETTINGS -> startActivity(
+                Intent(this, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+    }
+
+    private fun ctrl(ic: InputConnection, key: Int) {
+        val t = SystemClock.uptimeMillis()
+        val ctrl = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
+        ic.sendKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, key, 0, ctrl))
+        ic.sendKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_UP, key, 0, ctrl))
+    }
+
+    /** Aplikacja robi swoje osobno, więc skutek sprawdzamy po chwili (o ile to dalej to samo pole). */
+    private fun later(ic: InputConnection, check: () -> Unit) {
+        main.postDelayed({ if (currentInputConnection === ic) check() }, 250)
+    }
+
+    /** Tekst wokół kursora, tylko do porównania „zmieniło się czy nie”. Nigdzie nie zostaje. */
+    private fun around(ic: InputConnection): String? {
+        val b = ic.getTextBeforeCursor(500, 0) ?: return null
+        return "$b\u0000${ic.getTextAfterCursor(500, 0) ?: return null}"
+    }
+
+    /** Pewne „puste” tylko, gdy aplikacja odpowiada na oba pytania. */
+    private fun isEmptyField(ic: InputConnection) =
+        ic.getTextBeforeCursor(1, 0)?.isEmpty() == true && ic.getTextAfterCursor(1, 0)?.isEmpty() == true && !hasSelection
+
+    /** Prośba do aplikacji, a gdy ją zignoruje: ustawienie zaznaczenia wprost i na końcu Ctrl+A. */
+    private fun selectAll(ic: InputConnection) {
+        if (isEmptyField(ic)) { view?.showNote("Pole jest puste"); return }
+        fun selected() = hasSelection || !ic.getSelectedText(0).isNullOrEmpty()
+        ic.performContextMenuAction(android.R.id.selectAll)
+        later(ic) {
+            if (selected()) return@later
+            val all = ic.getExtractedText(ExtractedTextRequest(), 0)
+            val n = all?.text?.length ?: 0
+            if (n > 0) ic.setSelection(0, all.startOffset + n)
+            later(ic) second@{
+                if (selected()) return@second
+                ctrl(ic, KeyEvent.KEYCODE_A)
+                later(ic) { if (!selected()) view?.showNote("Ta aplikacja nie pozwala zaznaczyć tekstu") }
+            }
+        }
+    }
+
+    private fun paste(ic: InputConnection) {
+        val cm = clipManager
+        if (cm?.hasPrimaryClip() != true) { view?.showNote("Schowek jest pusty"); return }
+        val isText = cm.primaryClipDescription?.hasMimeType("text/*") == true
+        if (!isText) {
+            // Obraz: najpierw wprost do pola, a gdy się nie da, zwykłe wklejenie.
+            val time = cm.primaryClipDescription?.timestamp
+            val clip = clips.items.firstOrNull { it.image != null && it.time == time }
+            if (clip != null) sendImage(ic, clip) else pasteImage(ic)
+            return
+        }
+        // Wklejenie w miejsce zaznaczenia może dać ten sam tekst, wtedy nie ma czego porównywać.
+        val before = if (!hasSelection) around(ic) else null
+        ic.performContextMenuAction(android.R.id.paste)
+        if (before != null) later(ic) { if (around(ic) == before) view?.showNote("Tutaj nie da się wkleić") }
+    }
+
+    // Do przygaszania „Wklej”: pytanie do systemu tylko po zmianie schowka, nie przy każdej literze.
+    private var hasClip = false
+
+    private fun checkClip() { hasClip = clipManager?.hasPrimaryClip() == true }
+
+    /** Nowa rzecz w systemowym schowku. Poufnych (np. z menedżera haseł) nie czytamy. */
+    private fun readClip() {
+        if (!prefs.clipboard) return
+        val cm = clipManager ?: return
+        val about = cm.primaryClipDescription ?: return
+        if (about.timestamp == lastClipTime) return
+        lastClipTime = about.timestamp
+        val now = System.currentTimeMillis()
+        if (now - about.timestamp > 60 * 60 * 1000L) return
+        if (about.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true) return
+        val clip = cm.primaryClip?.takeIf { it.itemCount > 0 } ?: return
+        clipProblem = null
+        val text = clip.getItemAt(0).text?.toString()
+        // Aplikacje różnie opisują obrazy (czasem tylko jako adres), więc rozstrzyga zawartość.
+        val uri = (0 until clip.itemCount).firstNotNullOfOrNull { clip.getItemAt(it).uri }
+        val image = about.hasMimeType("image/*")
+        if (uri != null && (image || text == null)) { readImage(uri, image, about.timestamp); return }
+        if (text == null) return
+        if (clips.addText(text, about.timestamp)) showClips()
+    }
+
+    // Zrzuty ekranu: jeden folder wskazany przez użytkownika, tylko odczyt.
+    private val shotsSeen = HashSet<String>()
+    private var shotFolder: ShotFolder? = null
+    private var shotsBusy = false
+
+    /** Nowe zrzuty z ostatniej godziny. Bez [force] zagląda do środka tylko, gdy folder się zmienił. */
+    private fun readShots(force: Boolean) {
+        if (!prefs.clipboard || shotsBusy || images.isShutdown) return
+        val tree = prefs.shots?.let(Uri::parse) ?: return
+        val folder = shotFolder?.takeIf { it.tree == tree } ?: ShotFolder(contentResolver, tree).also { shotFolder = it }
+        shotsBusy = true
+        images.execute {
+            var found: List<Shot>? = null
+            var problem: String? = null
+            try {
+                found = folder.read(force)
+                if (!folder.sure && found?.none(Shots::isImage) == true) problem = "W wybranym folderze nie ma zrzutów, zmień go w ustawieniach"
+            } catch (e: SecurityException) {
+                problem = "Brak dostępu do folderu ze zrzutami, wskaż go w ustawieniach"
+            } catch (e: Exception) {
+                problem = "Nie udało się zajrzeć do folderu ze zrzutami"
+            }
+            main.post {
+                shotsBusy = false
+                if (!prefs.clipboard || prefs.shots != tree.toString()) return@post
+                if (problem != null) clipTrouble(problem)
+                for (s in Shots.pick(found.orEmpty(), System.currentTimeMillis(), shotsSeen)) {
+                    shotsSeen += s.id
+                    readImage(folder.uri(s), true, s.time)
+                }
+            }
+        }
+    }
+
+    /** Od razu, gdy schowek jest otwarty, a inaczej przy najbliższym otwarciu. */
+    private fun clipTrouble(text: String) {
+        if (view?.clipsOpen == true) view?.showNote(text) else clipProblem = text
+    }
+
+    /** Okno wyboru folderu może otworzyć tylko aktywność. */
+    private fun askShots() = startActivity(
+        // Własna akcja: bez niej system tylko pokazałby już otwarte ustawienia, bez tej prośby.
+        Intent(this, SetupActivity::class.java).setAction(SetupActivity.EXTRA_SHOTS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(SetupActivity.EXTRA_SHOTS, true),
+    )
+
+    /** Kopia obrazu: system zabiera dostęp do oryginału, gdy skopiujemy coś następnego. */
+    private fun readImage(uri: Uri, sure: Boolean, time: Long) {
+        if (uri.scheme != "content" || uri.authority == ClipProvider.AUTHORITY || images.isShutdown) return
+        lastImage = maxOf(lastImage + 1, time)
+        val id = lastImage
+        images.execute {
+            val dir = ClipProvider.dir(this).apply { mkdirs() }
+            val tmp = File(dir, "$id.tmp")
+            var problem: String? = null
+            try {
+                // Inne pliki (np. PDF) nas nie interesują.
+                if (!sure && contentResolver.getType(uri)?.startsWith("image/") != true) return@execute
+                val whole = contentResolver.openInputStream(uri)?.use { copyLimited(it, tmp) }
+                val thumb = if (whole == true) thumbnail(tmp) else null
+                if (whole == false) problem = "Obraz jest za duży na schowek (ponad 20 MB)"
+                else if (thumb == null) problem = "Nie udało się odczytać skopiowanego obrazu"
+                else {
+                    // Format z samego pliku: opis bywa ogólny („image/*”) albo błędny. Inne niż nasze -> JPEG.
+                    val real = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        .also { BitmapFactory.decodeFile(tmp.path, it) }.outMimeType
+                    val mime = real?.takeIf { Clips.extension(it) != null } ?: "image/jpeg"
+                    val file = File(dir, "$id.${Clips.extension(mime)}")
+                    val saved = if (mime == real) tmp.renameTo(file) else convert(tmp, file, mime)
+                    if (saved) main.post {
+                        if (!prefs.clipboard) { file.delete(); return@post }
+                        thumbs[file.name] = thumb
+                        clips.addImage(file, mime, time)
+                        showClips()
+                    } else problem = "Nie udało się odczytać skopiowanego obrazu"
+                }
+            } catch (e: SecurityException) {
+                problem = "Aplikacja nie dała dostępu do obrazu"
+            } catch (e: Exception) {
+                problem = "Nie udało się odczytać skopiowanego obrazu"
+            } catch (e: OutOfMemoryError) {
+                problem = "Obraz jest za duży na schowek"
+            } finally {
+                tmp.delete()
+            }
+            if (problem != null && sure) main.post { clipTrouble(problem) }
+        }
+    }
+
+    /** Ten sam obraz w innym formacie (najwyżej ok. 16 mln pikseli, żeby starczyło pamięci). */
+    private fun convert(from: File, to: File, mime: String): Boolean {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(from.path, o)
+        var sample = 1
+        while (o.outWidth.toLong() * o.outHeight / (sample.toLong() * sample) > 16_000_000) sample *= 2
+        val b = BitmapFactory.decodeFile(from.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return false
+        val format = if (mime == "image/png") Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
+        val ok = to.outputStream().use { b.compress(format, 95, it) }
+        b.recycle()
+        if (!ok) to.delete()
+        return ok
+    }
+
+    /** False, gdy obraz jest większy niż limit. */
+    private fun copyLimited(from: java.io.InputStream, to: File): Boolean {
+        val buf = ByteArray(64 * 1024)
+        var total = 0
+        to.outputStream().use { o ->
+            while (true) {
+                val n = from.read(buf)
+                if (n < 0) return total > 0
+                total += n
+                if (total > Clips.MAX_IMAGE) return false
+                o.write(buf, 0, n)
+            }
+        }
+    }
+
+    private fun thumbnail(f: File): Bitmap? {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(f.path, o)
+        if (o.outWidth <= 0 || o.outHeight <= 0) return null
+        var sample = 1
+        while (minOf(o.outWidth, o.outHeight) / (sample * 2) >= 400) sample *= 2
+        // Bardzo wysokie zrzuty (przewijane) też mają być małe w pamięci.
+        while (o.outWidth.toLong() * o.outHeight / (sample.toLong() * sample) > 2_000_000) sample *= 2
+        return BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = sample })
+    }
+
+    /** Odświeża karty w widoku i pilnuje, żeby stare znikały także bez pisania. */
+    private fun showClips() {
+        val now = System.currentTimeMillis()
+        clips.expire(now)
+        val hint = if (prefs.clipboard && prefs.shots == null && prefs.shotsHint) {
+            listOf(KeyboardView.ClipCard(SHOTS_CARD, "Zrzuty ekranu w schowku: stuknij, żeby włączyć", null, action = true))
+        } else emptyList()
+        view?.setClips(hint + clips.items.map { KeyboardView.ClipCard(it.id, it.text, it.image?.let { f -> thumbs[f.name] }, it.pinned, clips.canPin(it)) })
+        main.removeCallbacks(expireClips)
+        clips.items.filter { !it.pinned }.minOfOrNull { it.time }?.let {
+            main.postDelayed(expireClips, (it + 60 * 60 * 1000L - now).coerceAtLeast(1000))
+        }
+    }
+
+    override fun onClipDelete(id: Long) {
+        if (id == SHOTS_CARD) {
+            sp.edit().putBoolean(Settings.SHOTS_HINT, false).apply()
+            view?.showNote("Zrzuty włączysz w ustawieniach: „Pasek i schowek”")
+            return
+        }
+        val pinned = clips.find(id)?.pinned == true
+        clips.remove(id)
+        if (pinned) savePins()
+        showClips()
+    }
+
+    override fun onClipPin(id: Long) {
+        val changed = if (clips.find(id)?.pinned == true) clips.unpin(id, System.currentTimeMillis()) else clips.pin(id)
+        if (changed) savePins()
+        showClips()
+    }
+
+    /** Od razu na dysk: przypięcie to świadoma decyzja, a system może zamknąć klawiaturę. */
+    private fun savePins() {
+        if (clips.pins == 0) { erase(pinsFile); return }
+        // Brak miejsca: tekst zostaje przypięty do zamknięcia klawiatury.
+        save(pinsFile, clips.serializePins()) {}
+    }
+
+    override fun onClipClear() { clips.clear(); showClips() }
+
+    override fun onClip(id: Long) {
+        if (id == SHOTS_CARD) return askShots()
+        val clip = clips.find(id) ?: return
+        val ic = currentInputConnection ?: return
+        view?.closeClips()
+        lastFix = null
+        autoSpace = false
+        if (clip.text != null) { ic.commitText(clip.text, 1); return }
+        sendImage(ic, clip)
+    }
+
+    /** Obraz wprost do pola, w formacie, który ono przyjmuje. Inaczej próbujemy zwykłego wklejenia. */
+    private fun sendImage(ic: InputConnection, clip: Clip) {
+        val file = clip.image ?: return
+        val mime = clip.mime ?: return
+        val to = Clips.sendAs(mime, currentInputEditorInfo?.contentMimeTypes?.toList().orEmpty())
+        if (to == null) { pasteImage(ic, clip); return }
+        fun send(f: File) {
+            val info = InputContentInfo(ClipProvider.uri(f), ClipDescription("Obraz", arrayOf(to)), null)
+            if (!ic.commitContent(info, InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)) pasteImage(ic, clip)
+        }
+        if (to == mime) { send(file); return }
+        val other = File(file.parentFile, "${file.nameWithoutExtension}.${Clips.extension(to)}")
+        Thread {
+            val ok = try { other.isFile || convert(file, other, to) } catch (e: Exception) { false } catch (e: OutOfMemoryError) { false }
+            main.post {
+                if (currentInputConnection !== ic) return@post
+                if (ok) send(other) else view?.showNote("Nie udało się przygotować obrazu")
+            }
+        }.start()
+    }
+
+    /**
+     * Zwykłe „wklej”: działa np. na stronach w przeglądarce, które nie mówią, że przyjmują obrazy.
+     * [clip] z historii trafia najpierw z powrotem do schowka systemu.
+     */
+    private fun pasteImage(ic: InputConnection, clip: Clip? = null) {
+        val cm = clipManager ?: return
+        var uri = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+        if (clip != null && cm.primaryClipDescription?.timestamp != clip.time) {
+            val mine = ClipProvider.uri(clip.image ?: return)
+            uri = mine
+            cm.setPrimaryClip(ClipData(ClipDescription("Obraz", arrayOf(clip.mime ?: return)), ClipData.Item(mine)))
+        }
+        ic.performContextMenuAction(android.R.id.paste)
+        later(ic) {
+            // Niektóre pola wpisują sam adres obrazu: sprzątamy go.
+            val s = uri?.toString().orEmpty()
+            if (s.isNotEmpty() && ic.getTextBeforeCursor(s.length, 0)?.toString() == s) ic.deleteSurroundingText(s.length, 0)
+            // Pole nie zdradza, czy obraz wszedł, więc nie udajemy, że wiemy.
+            view?.showNote("Nie ma obrazu? Ta aplikacja go nie przyjmuje")
+        }
+    }
+
+    // ---------- Pisanie głosem ----------
+
+    // Rozpoznawaniem zajmuje się systemowa usługa (domyślnie na telefonie). Tekst idzie tylko do pola.
+    private var recognizer: SpeechRecognizer? = null
+    private var voicePrefix = ""
+    private var voiceCaps = false
+    private var voiceShown = ""
+
+    override fun onMic() {
+        if (recognizer != null) { recognizer?.stopListening(); return }
+        if (!isText() || isPassword()) return
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            startActivity(
+                // Własna akcja z tego samego powodu co w askShots.
+                Intent(this, SetupActivity::class.java).setAction(SetupActivity.EXTRA_MIC)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(SetupActivity.EXTRA_MIC, true),
+            )
+            return
+        }
+        startVoice(network = false)
+    }
+
+    /**
+     * Najpierw zawsze rozpoznawanie na telefonie. [network]: na telefonie nie ma polskiego modelu, a użytkownik
+     * wyłączył „Tylko offline”, więc słucha zwykła usługa systemu.
+     */
+    private fun startVoice(network: Boolean) {
+        val r = when {
+            network -> SpeechRecognizer.createSpeechRecognizer(this)
+            Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this) -> SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+            prefs.voiceOffline -> return voiceMessage("Brak rozpoznawania mowy na telefonie (wyłącz „Tylko offline”)")
+            SpeechRecognizer.isRecognitionAvailable(this) -> SpeechRecognizer.createSpeechRecognizer(this)
+            else -> return voiceMessage("Brak usługi rozpoznawania mowy")
+        }
+        val ic = currentInputConnection ?: return
+        lastFix = null
+        swiped = null
+        autoSpace = false
+        val prev = ic.getTextBeforeCursor(1, 0)?.lastOrNull()
+        voicePrefix = if (prev != null && (prev.isLetterOrDigit() || prev in PUNCTUATION)) " " else ""
+        voiceCaps = prefs.autoCaps && ic.getCursorCapsMode(inputType) != 0
+        voiceShown = ""
+        recognizer = r
+        val listener = VoiceListener(network)
+        voice = listener
+        r.setRecognitionListener(listener)
+        view?.setVoice("Słucham…")
+        r.startListening(voiceIntent(offline = !network))
+    }
+
+    private fun voiceIntent(offline: Boolean) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pl-PL")
+        .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+        .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, offline)
+        .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+
+    /** Rozpoznany tekst: wielka litera na początku zdania, spacja przed nim, jeśli trzeba. */
+    private fun voiceText(raw: String): String {
+        val t = raw.trim()
+        if (t.isEmpty()) return ""
+        return voicePrefix + if (voiceCaps) t.replaceFirstChar(Char::uppercaseChar) else t
+    }
+
+    private fun firstResult(b: Bundle?) =
+        b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+
+    private var voice: VoiceListener? = null
+    // Rozpoznawanie, które jeszcze tylko prosi system o pobranie polskiego modelu.
+    private var fading: SpeechRecognizer? = null
+
+    /** Osobny dla każdego dyktowania: spóźnione wyniki zakończonego niczego już nie wpiszą. */
+    private inner class VoiceListener(private val network: Boolean) : RecognitionListener {
+        override fun onReadyForSpeech(params: Bundle?) = Unit
+        override fun onBeginningOfSpeech() = Unit
+        override fun onRmsChanged(rmsdB: Float) = Unit
+        override fun onBufferReceived(buffer: ByteArray?) = Unit
+        override fun onEndOfSpeech() = Unit
+        override fun onEvent(eventType: Int, params: Bundle?) = Unit
+
+        override fun onPartialResults(partialResults: Bundle?) {
+            val t = voiceText(firstResult(partialResults))
+            if (t.isEmpty() || voice !== this) return
+            voiceShown = t
+            currentInputConnection?.setComposingText(t, 1)
+            view?.setVoice(t.trim())
+        }
+
+        override fun onResults(results: Bundle?) {
+            if (voice !== this) return
+            val t = voiceText(firstResult(results)).ifEmpty { voiceShown }
+            val ic = currentInputConnection
+            if (t.isNotEmpty()) ic?.commitText(t, 1) else ic?.finishComposingText()
+            closeVoice(null)
+        }
+
+        override fun onError(error: Int) {
+            if (voice !== this) return
+            currentInputConnection?.finishComposingText()
+            if ((error == 12 || error == 13) && !network && !prefs.voiceOffline &&
+                SpeechRecognizer.isRecognitionAvailable(this@KeyboardService)
+            ) {
+                recognizer?.destroy()
+                recognizer = null
+                voice = null
+                startVoice(network = true)
+                return
+            }
+            val msg = when (error) {
+                SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> null
+                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Brak zgody na mikrofon"
+                12, 13 -> {
+                    // Brak polskiego modelu na telefonie: Android 13+ może go pobrać.
+                    if (Build.VERSION.SDK_INT >= 33) downloadModel()
+                    "Brak polskiego modelu mowy na telefonie"
+                }
+                SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Brak sieci dla rozpoznawania mowy"
+                else -> "Nie udało się rozpoznać mowy"
+            }
+            closeVoice(msg)
+        }
+    }
+
+    /** Prośba idzie do systemu w tle, a destroy() od razu po niej by ją skasowało. */
+    @TargetApi(33)
+    private fun downloadModel() {
+        val r = recognizer ?: return
+        recognizer = null
+        fading?.destroy()
+        fading = r
+        r.triggerModelDownload(voiceIntent(offline = true))
+        main.postDelayed({ if (fading === r) { r.destroy(); fading = null } }, 10_000)
+    }
+
+    private fun closeVoice(message: String?) {
+        recognizer?.destroy()
+        recognizer = null
+        voice = null
+        voiceShown = ""
+        if (message != null) voiceMessage(message) else view?.setVoice(null)
+        refreshShift()
+        refreshSuggestions()
+    }
+
+    /** Krótki komunikat w pasku, znika sam. */
+    private fun voiceMessage(text: String) {
+        val v = view ?: return
+        v.setVoice(text)
+        v.postDelayed({ if (recognizer == null) v.setVoice(null) }, 2500)
+    }
+
+    /** Pisanie czegokolwiek innego kończy dyktowanie; to, co już rozpoznane, zostaje. */
+    private fun endVoice() {
+        val r = recognizer ?: return
+        recognizer = null
+        voice = null
+        r.cancel()
+        r.destroy()
+        currentInputConnection?.finishComposingText()
+        voiceShown = ""
+        view?.setVoice(null)
+    }
+
+    override fun onGlobe(longPress: Boolean) {
+        if (longPress || !switchToNextInputMethod(false)) {
+            getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
+        }
+    }
+
+    override fun onSuggestion(word: String) {
+        endVoice()
+        choose(word)
+        lastSpace = 0
+        swiped = null
+        val ic = currentInputConnection ?: return
+        if (target != null) {
+            // Poprawka wcześniejszego słowa: bez dodatkowej spacji i przecinka.
+            lastFix = null
+            autoSpace = false
+            typing()
+            if (!replaceTarget(ic, word)) refreshSuggestions()
+            return
+        }
+        typing()
+        val typed = Words.currentWord(ic.getTextBeforeCursor(48, 0))
+        // Spacja tylko wtedy, gdy za kursorem już jej nie ma.
+        val after = ic.getTextAfterCursor(1, 0)
+        val space = if (after?.firstOrNull()?.isWhitespace() == true) "" else " "
+        ic.beginBatchEdit()
+        if (typed.isNotEmpty()) ic.deleteSurroundingText(typed.length, 0)
+        ic.commitText(word, 1)
+        val near = if (space.isEmpty()) null else contextFix(null, space)
+        if (space.isNotEmpty()) ic.commitText(space, 1)
+        ic.endBatchEdit()
+        lastFix = near
+        // Stuknięte „wpisane słowo” zamiast poprawki: zostaje i już go nie poprawiamy.
+        if (word == typed && word.isNotEmpty() &&
+            (dict?.correct(word, sentenceStart = true, pair = follows) != null || shortcuts.expand(word) != null)
+        ) keep(word)
+        autoSpace = space.isNotEmpty()
+        if (space.isNotEmpty()) autoComma()?.let { lastFix = it }
+        if (space.isNotEmpty()) learnPair()
+        // Wybrane nauczone słowo awansuje.
+        if (canLearn() && user.count(word) > 0) user.learn(word)
+        refreshShift()
+    }
+
+    // ---------- Pomocnicze ----------
+
+    private var field: FieldText? = null
+
+    /** To samo pole, ale z pamięcią na czas jednego klawisza (patrz [FieldText]). */
+    override fun getCurrentInputConnection(): InputConnection? {
+        val ic = super.getCurrentInputConnection() ?: return null.also { field = null }
+        return field?.takeIf { it.target === ic } ?: FieldText(ic).also { field = it }
+    }
+
+    /** Zaraz ruszy się kursor, ale od pisania. */
+    private fun typing() {
+        field?.forget()
+        typedAt = SystemClock.uptimeMillis()
+        returned = false
+    }
+
+    private fun canLearn() = learnOn && prefs.learning
+
+    // Koniec tekstu po cofnięciu przecinka albo „że”: w tym miejscu nie wstawiamy ich drugi raz.
+    private var undone: String? = null
+
+    private fun ending(text: CharSequence) = text.trimEnd().takeLast(40).toString()
+
+    private fun justUndone(before: CharSequence) = undone == ending(before)
+
+    private fun commaOn() = prefs.commas && isPlainText() && !hasSelection
+
+    /** Przecinek przed spójnikiem: "wiem że" -> "wiem, że". Zwraca wpis do cofnięcia backspace'em. */
+    private fun autoComma(): Fix? {
+        if (!commaOn()) return null
+        val ic = currentInputConnection ?: return null
+        val before = ic.getTextBeforeCursor(64, 0)?.toString() ?: return null
+        if (justUndone(before)) return null
+        val at = TextLogic.commaAt(before) ?: return null
+        val tail = before.substring(at)
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(tail.length, 0)
+        ic.commitText(",$tail", 1)
+        ic.endBatchEdit()
+        // Spacja, która przyjdzie zaraz po tym, jest częścią cofanego kawałka.
+        return if (tail.endsWith(" ")) Fix(tail, ",$tail", "") else Fix(tail, ",$tail", " ")
+    }
+
+    /** "wiem ze jest" -> "wiem, że jest" (po słowie za "ze" widać, że to nie przyimek). */
+    private fun autoZe(): Fix? {
+        if (!correctOn()) return null
+        val ic = currentInputConnection ?: return null
+        val before = ic.getTextBeforeCursor(64, 0)?.toString() ?: return null
+        if (justUndone(before)) return null
+        val (at, text) = TextLogic.zeFix(before, prefs.commas) ?: return null
+        val tail = before.substring(at)
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(tail.length, 0)
+        ic.commitText(text, 1)
+        ic.endBatchEdit()
+        return Fix(tail, text, " ")
+    }
+
+    /** "onet.pl": przy kropce autokorekta mogła zmienić „onet”, a dopiero końcówka mówi, że to adres. */
+    private fun restoreAddress() {
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(64, 0) ?: return
+        val end = Words.currentWord(before)
+        if (end !in Words.DOMAINS || !before.endsWith(".$end")) return
+        val name = Words.currentWord(before.dropLast(end.length + 1))
+        val typed = originals.lastOrNull { it.first == name.lowercase() }?.second ?: return
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(name.length + 1 + end.length, 0)
+        ic.commitText("$typed.$end", 1)
+        ic.endBatchEdit()
+    }
+
+    /**
+     * Kropka trafiona zamiast spacji: "czy.sie" -> "czy się". Gdy słowa nie stoją zwykle obok siebie, to raczej
+     * koniec zdania bez spacji: "dom.potem" -> "dom. Potem". [last]: co właśnie zmieniła autokorekta.
+     */
+    private fun autoDot(last: Pair<String, String>?, sep: String): Fix? {
+        if (!correctOn() || !isPlainText()) return null
+        val d = dict ?: return null
+        val f = fixer ?: return null
+        val ic = currentInputConnection ?: return null
+        if (ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true) return null
+        val before = ic.getTextBeforeCursor(96, 0) ?: return null
+        val b = Words.currentWord(before)
+        val a = Words.missedSpace(before, b) ?: return null
+        if (".${b.lowercase()}" in kept || !d.contains(b)) return null
+        val text = when {
+            f.together(a, b) || !d.contains(a) && d.rankOf(b) in 0 until COMMON -> " $b"
+            d.contains(a) -> ". " + b.replaceFirstChar(Char::uppercaseChar)
+            else -> return null
+        }
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(b.length + 1, 0)
+        ic.commitText(text, 1)
+        ic.endBatchEdit()
+        return Fix("." + if (last?.second == b) last.first else b, text, sep)
+    }
+
+    /** Czy słowa często stoją obok siebie (dla sklejonych: „takjest”). */
+    private val follows: (String, String) -> Boolean = { a, b ->
+        next?.follows(a, b) == true || prefs.context && fixer?.joins(a, b) == true
+    }
+
+    private fun correctOn() = suggestOn && prefs.autoCorrect && !hasSelection
+
+    /** Jak słowa pasują do poprzedniego: [before] kończy się słowem [word]. */
+    private fun fits(before: CharSequence?, word: String) =
+        if (prefs.context) fixer?.fits(Words.previousWord(before?.dropLast(word.length))) else null
+
+    /** Poprawka dla słowa przed kursorem, jeśli trzeba. Zwraca (wpisane, poprawione). */
+    private fun correction(): Pair<String, String>? {
+        if (!suggestOn || hasSelection) return null
+        val ic = currentInputConnection ?: return null
+        // Kursor w środku słowa: nie ruszamy.
+        if (ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true) return null
+        val before = ic.getTextBeforeCursor(48, 0)
+        val typed = Words.currentWord(before)
+        if (Words.inAddress(before, typed)) return null
+        // Skrót ma pierwszeństwo i działa także przy wyłączonej autokorekcie.
+        shortcut(typed)?.let { return typed to it }
+        if (!correctOn() || typed == swipedWord) return null
+        val d = dict ?: return null
+        val fixed = d.correct(typed, if (prefs.learning) user else null, kept, sentenceStart(before, typed), pair = follows, fits = fits(before, typed))
+            ?: return null
+        return typed to fixed
+    }
+
+    /**
+     * Poprawka z sąsiednich słów: "u rób" -> "i rób". Patrzy na dwa ostatnie słowa i jedno przed nimi.
+     * [last]: ostatnie słowo właśnie zmieniła autokorekta (wpisane, poprawione). [sep]: znak, który zaraz wejdzie.
+     */
+    private fun contextFix(last: Pair<String, String>?, sep: String): Fix? {
+        if (!prefs.context || !correctOn()) return null
+        val f = fixer ?: return null
+        val d = dict ?: return null
+        val ic = currentInputConnection ?: return null
+        if (ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true) return null
+        val text = ic.getTextBeforeCursor(128, 0) ?: return null
+        val (before, a, b) = Words.lastThree(text) ?: return null
+        val tail = "$a $b"
+        // Tekst czytany od środka słowa: nie wiadomo, co było przed nim.
+        if (text.length == 128 && tail.length + before.length + 1 >= 128) return null
+        val firstA = originals.lastOrNull { it.first == a.lowercase() }?.second
+        val firstB = last?.takeIf { it.second == b }?.first
+        fun keep(w: String, first: String?, start: Boolean): Boolean {
+            val low = w.lowercase()
+            // Słowo z rozdzielonych albo z zamiany tekstu: nie ma jednego „wpisanego”.
+            return low in kept || first != null && first.lowercase() in kept || low in chosen || low in Dictionary.SHORT_FORMS || user.count(first ?: low) >= UserWords.MIN_USES ||
+                first == null && (w.drop(1).any { it.isUpperCase() } || w[0].isUpperCase() && !start)
+        }
+        val (x, y) = f.fix(
+            before.lowercase(), a.lowercase(), b.lowercase(),
+            keepA = keep(a, firstA, sentenceStart(text.dropLast(b.length + 1), a)) || Words.inAddress(text.dropLast(b.length + 1), a),
+            keepB = last != null && firstB == null || keep(b, firstB, false),
+            typedA = (firstA ?: a).lowercase(), typedB = (firstB ?: b).lowercase(),
+        ) ?: return null
+        val na = if (x == a.lowercase()) a else Words.matchCase(d.display(x), firstA ?: a)
+        val nb = if (y == b.lowercase()) b else Words.matchCase(d.display(y), firstB ?: b)
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(tail.length, 0)
+        ic.commitText("$na $nb", 1)
+        ic.endBatchEdit()
+        val typedLast = if (last != null && last.second == b) last.first else b
+        val changed = listOfNotNull(a.takeIf { na != a }, typedLast.takeIf { nb != typedLast })
+        remember(typedLast, nb)
+        // Literówka, którą chwilę temu uznaliśmy za nowe słowo.
+        if (na != a && firstA == null && !d.contains(a) && canLearn()) user.unlearn(a)
+        if (nb != b && firstB == null && !d.contains(b) && canLearn()) user.unlearn(b)
+        return Fix("$a $typedLast", "$na $nb", sep, changed)
+    }
+
+    private fun remember(typed: String, now: String) {
+        if (typed != now) originals += now.lowercase() to typed
+        while (originals.size > 2) originals.removeAt(0)
+    }
+
+    private fun choose(text: String) {
+        chosen += text.lowercase().split(' ').map { w -> w.trim { !it.isLetter() } }
+        while (chosen.size > 8) chosen.removeAt(0)
+    }
+
+    /** Fraza dla skrótu, chyba że w tym polu ktoś go już cofnął. */
+    private fun shortcut(typed: String): String? =
+        if (typed.isEmpty() || typed.lowercase() in kept) null else shortcuts.expand(typed)
+
+    private fun loadShortcuts() {
+        Thread {
+            val f = shortcutsFile
+            shortcuts = if (f.exists()) Shortcuts.parse(f.readText()) else Shortcuts()
+        }.start()
+    }
+
+    private fun autoCorrect(): Pair<String, String>? {
+        val fix = correction() ?: return null
+        val ic = currentInputConnection ?: return null
+        // Fraza ze skrótu ma wejść dokładnie taka, jaką zapisał użytkownik: kontekst jej nie zmienia.
+        if (shortcut(fix.first) == fix.second) choose(fix.second)
+        else if (' ' !in fix.second) remember(fix.first, fix.second)
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(fix.first.length, 0)
+        ic.commitText(fix.second, 1)
+        ic.endBatchEdit()
+        return fix
+    }
+
+    /** Backspace zaraz po autokorekcie: "się " -> "sie", słowo zostaje zapamiętane jako chciane. */
+    private fun undoFix(): Boolean {
+        val f = lastFix ?: return false
+        lastFix = null
+        val ic = currentInputConnection ?: return false
+        if (!ic.getSelectedText(0).isNullOrEmpty()) return false
+        val tail = f.fixed + f.sep
+        if (ic.getTextBeforeCursor(tail.length, 0)?.toString() != tail) return false
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(tail.length, 0)
+        ic.commitText(f.typed, 1)
+        ic.endBatchEdit()
+        if (f.typed.startsWith(" ")) {
+            // Przecinek albo „że”, nie słowo.
+            undone = ic.getTextBeforeCursor(64, 0)?.let(::ending)
+            return true
+        }
+        if (f.typed.startsWith(".")) {
+            // Kropka zostaje kropką, a słowo za nią takie, jak wpisano.
+            kept += f.typed.lowercase()
+            kept += f.typed.drop(1).lowercase()
+            return true
+        }
+        if (f.words.isNotEmpty()) {
+            for (w in f.words) if (dict?.contains(w) == true) kept += w.lowercase() else if (dict?.isFoldTwin(w) != true) keep(w)
+            return true
+        }
+        // Słowa bez ogonków („uzywa”) nie chronimy: backspace po poprawce to zwykle chęć dopisania
+        // końcówki. Zostawi je stuknięcie „wpisanego słowa” w pasku.
+        if (dict?.isFoldTwin(f.typed) != true) keep(f.typed)
+        return true
+    }
+
+    /** Słowo, które użytkownik chce zostawić: w pamięci pola, a za zgodą też na liście słów. */
+    private fun keep(word: String) {
+        kept += word.lowercase()
+        // Od razu dwa użycia: autokorekta i podpowiedzi traktują je jak znane słowo.
+        if (canLearn()) repeat(maxOf(0, UserWords.MIN_USES - user.count(word))) { user.learn(word) }
+    }
+
+    /** Czy słowo zaczyna zdanie (wtedy wielka litera nie znaczy, że to imię). */
+    /** Gest: słowo wchodzi od razu, ze spacją przed nim, jeśli trzeba. */
+    override fun onSwipe(path: List<Pt>, keys: Map<Char, Pt>, keyW: Float, capital: Boolean) {
+        endVoice()
+        typing()
+        val d = dict ?: return
+        val ic = currentInputConnection ?: return
+        // Poprzednie słowo pomaga wybrać między podobnymi ruchami. Czytane na chwilę, nigdzie nie zapisywane.
+        val before = Words.wordBeforeSwipe(ic.getTextBeforeCursor(48, 0))
+        val expected = if (before.isEmpty()) emptyList()
+        else next?.suggest(before, if (prefs.learnPairs) pairs else null, Swipe.EXPECTED).orEmpty()
+        val fits = if (prefs.context) fixer?.fits(before) else null
+        val found = Swipe.decode(path, keys, keyW, d, limit = 3, expected = expected, fits = fits).map(d::display)
+        if (found.isEmpty()) return
+        lastSpace = 0
+        lastFix = null
+        autoSpace = false
+        val cased = found.map { if (capital) it.replaceFirstChar(Char::uppercaseChar) else it }
+        val prev = ic.getTextBeforeCursor(1, 0)?.lastOrNull()
+        val space = if (prev != null && (prev.isLetterOrDigit() || prev in PUNCTUATION)) " " else ""
+        ic.commitText(space + cased[0], 1)
+        swiped = Swiped(cased[0], cased.drop(1))
+        swipedWord = cased[0]
+        choose(cased[0])
+        // Wcześniejsze stuknięte słowo może nie pasować do słowa z gestu.
+        lastFix = contextFix(null, "")
+        refreshShift()
+        refreshSuggestions()
+    }
+
+    private fun sentenceStart(before: CharSequence?, word: String): Boolean {
+        val rest = before?.dropLast(word.length)?.trimEnd() ?: return true
+        return rest.isEmpty() || rest.last() in ".!?…"
+    }
+
+    /** Słowo przed kursorem trafia na listę, jeśli nie ma go w słowniku. */
+    private fun learnWord() {
+        if (!canLearn()) return
+        val d = dict ?: return
+        val ic = currentInputConnection ?: return
+        if (ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true) return
+        val before = ic.getTextBeforeCursor(48, 0)
+        val w = Words.currentWord(before)
+        if (w.length >= 2 && !Words.inAddress(before, w) && !d.contains(w) && !d.isFoldTwin(w)) user.learn(w)
+    }
+
+    /** Para „poprzednie słowo -> to słowo” po spacji. Tylko znane słowa, żeby nie uczyć się literówek. */
+    private fun learnPair() {
+        if (!learnOn || !prefs.learnPairs) return
+        val d = dict ?: return
+        val (a, b) = Words.pairBefore(currentInputConnection?.getTextBeforeCursor(96, 0)) ?: return
+        fun known(w: String) = d.contains(w.lowercase()) || user.count(w) >= UserWords.MIN_USES
+        if (known(a) && known(b)) pairs.learn(a, b)
+    }
+
+    private fun recentOn() = learnOn && prefs.recentEmoji
+
+    override fun onEmoji(emoji: String) {
+        onText(emoji)
+        if (!recentOn()) return
+        recent.use(emoji)
+        view?.setRecentEmoji(recent.items)
+    }
+
+    // Zapisy po kolei: dwa naraz mogłyby pisać do tego samego pliku tymczasowego.
+    private val disk = Executors.newSingleThreadExecutor()
+
+    /** Najpierw do pliku tymczasowego, żeby przerwany zapis nie zepsuł listy. */
+    private fun save(f: File, text: String, failed: () -> Unit) {
+        if (disk.isShutdown) return
+        disk.execute {
+            try {
+                val tmp = File(f.path + ".tmp")
+                tmp.writeText(text)
+                if (!tmp.renameTo(f)) main.post(failed)
+            } catch (e: java.io.IOException) {
+                main.post(failed)   // np. brak miejsca: spróbujemy przy następnym polu
+            }
+        }
+    }
+
+    /** Kasowanie też w kolejce: wcześniej zlecony zapis nie może przywrócić wyczyszczonej listy. */
+    private fun erase(f: File) {
+        f.delete()
+        if (!disk.isShutdown) disk.execute { f.delete() }
+    }
+
+    private fun saveWords() {
+        val r = recent
+        if (r.dirty) save(recentFile, r.serialize(), r::notSaved)
+        val p = pairs
+        if (p.dirty) save(pairsFile, p.serialize(), p::notSaved)
+        val u = user
+        if (u.dirty) save(userFile, u.serialize(), u::notSaved)
+    }
+
+    /** Tekst jest czytany tylko na chwilę, żeby znaleźć bieżące słowo. Nic nie jest zapisywane. */
+    private fun refreshSuggestions() {
+        val v = view ?: return
+        target = null
+        main.removeCallbacks(showTarget)
+        val d = dict
+        val ic = currentInputConnection
+        v.setSwipeEnabled(suggestOn && prefs.swipe && d != null)
+        // Ikony: w hasłach ich nie ma. Przy pustym pasku tylko między słowami, żeby nie migały.
+        val tools = if (!prefs.tools || isPassword()) emptyList() else if (hasSelection) Tool.selection else Tool.idle
+        v.setTools(
+            tools.filter {
+                when (it) {
+                    Tool.CLIPBOARD -> prefs.clipboard
+                    Tool.ONE_HAND -> resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
+                    else -> true
+                }
+            },
+            idle = hasSelection || ic?.getTextBeforeCursor(1, 0)?.lastOrNull()?.isLetterOrDigit() != true,
+            off = buildSet {
+                if (tools.isEmpty()) return@buildSet
+                if (!hasClip) add(Tool.PASTE)
+                if (ic != null && isEmptyField(ic)) add(Tool.SELECT_ALL)   // „cofnij” zostaje: może przywrócić skasowany tekst
+            },
+        )
+        if (!suggestOn || !prefs.suggestions || hasSelection || d == null || ic == null) {
+            v.setSuggestions(emptyList())
+            return
+        }
+        // Kursor w środku słowa: nie podpowiadamy, żeby nie rozciąć słowa na pół.
+        val after = ic.getTextAfterCursor(1, 0)
+        val before = ic.getTextBeforeCursor(48, 0)
+        val word = Words.currentWord(before)
+        // W środku słowa albo po powrocie na słowo w środku tekstu: poprawki dla całego słowa,
+        // po chwili, żeby nic nie migało przy przesuwaniu kursora.
+        val inside = after?.firstOrNull()?.isLetter() == true
+        if (inside && word.isNotEmpty() || returned && (inside || word.isNotEmpty() && !after.isNullOrEmpty())) {
+            main.postDelayed(showTarget, 150)
+        }
+        if (word.isEmpty() || after?.firstOrNull()?.isLetter() == true) {
+            // Po spacji: następne słowo (nie w środku tekstu przed literą).
+            val n = next
+            val prev = Words.previousWord(before)
+            val list = if (word.isEmpty() && prefs.nextWords && n != null && prev.isNotEmpty() &&
+                after?.firstOrNull()?.isLetterOrDigit() != true
+            ) n.suggest(prev, if (prefs.learnPairs) pairs else null).map(d::display) else emptyList()
+            v.setSuggestions(list)
+            return
+        }
+        // Po geście: w pasku inne słowa pasujące do tego samego ruchu.
+        swiped?.let { s ->
+            if (s.word == word) { v.setSuggestions(s.alternatives); return }
+        }
+        val learned = if (prefs.learning) user else null
+        val list = d.suggest(word, learned = learned)
+        // Autokorekta czeka na spację: poprawka na środku, wpisane słowo po lewej.
+        val fix = if (Words.inAddress(before, word)) null else shortcut(word)
+            ?: if (correctOn()) d.correct(word, learned, kept, sentenceStart(before, word), deep = false, pair = follows, fits = fits(before, word)) else null
+        if (fix != null) v.setSuggestions((listOf(fix) + list.filter { it != fix }).take(2), word)
+        else v.setSuggestions(list)
+    }
+
+    /** Propozycje dla słowa, na którym stoi kursor. Samo nic się nie zmienia, dopiero po stuknięciu. */
+    private fun suggestForTarget() {
+        val v = view ?: return
+        val d = dict ?: return
+        val ic = currentInputConnection ?: return
+        if (!suggestOn || !prefs.suggestions || hasSelection) return
+        val before = ic.getTextBeforeCursor(96, 0)
+        val left = Words.currentWord(before)
+        val after = ic.getTextAfterCursor(96, 0)
+        val right = Words.wordAfter(after)
+        val word = left + right
+        if (word.length !in 2..40) return
+        val prev = Words.previousWord(before?.dropLast(left.length))
+        val expected = if (prev.isEmpty()) emptyList()
+        else next?.suggest(prev, if (prefs.learnPairs) pairs else null, Swipe.EXPECTED).orEmpty()
+        // Ktoś sam wrócił do słowa, więc pokazujemy poprawkę także dla nauczonych i raz cofniętych.
+        val fix = shortcut(word) ?: d.correct(word, sentenceStart = sentenceStart(before, left), pair = follows, fits = fits(before, left))
+            ?: contextHint(prev, word, Words.wordAfter(after?.drop(right.length)?.takeIf { it.startsWith(" ") }?.drop(1)))
+        val list = (listOfNotNull(fix) + d.similar(word, expected)).distinct().filter { it != word }
+        if (list.isEmpty()) return
+        target = left to right
+        if (fix != null) v.setSuggestions(list.take(2), word) else v.setSuggestions(list.take(3))
+    }
+
+    /** Słowo lepiej pasujące do sąsiadów: tu wystarczy mniejsza pewność, bo decyduje stuknięcie. */
+    private fun contextHint(prev: String, word: String, next: String): String? {
+        val f = fixer ?: return null
+        val d = dict ?: return null
+        val low = word.lowercase()
+        if (!d.contains(low)) return null
+        val better = when {
+            next.isNotEmpty() -> f.fix(prev.lowercase(), low, next.lowercase(), keepB = true, margin = ContextFixer.HINT)?.first
+            prev.isNotEmpty() -> f.fix("", prev.lowercase(), low, keepA = true, margin = ContextFixer.HINT)?.second
+            else -> null
+        } ?: return null
+        return Words.matchCase(d.display(better), word)
+    }
+
+    /** Podmienia całe słowo pod kursorem. False: tekst zdążył się zmienić. */
+    private fun replaceTarget(ic: InputConnection, word: String): Boolean {
+        val (left, right) = target ?: return false
+        target = null
+        if (Words.currentWord(ic.getTextBeforeCursor(96, 0)) != left || Words.wordAfter(ic.getTextAfterCursor(48, 0)) != right) return false
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(left.length, right.length)
+        ic.commitText(word, 1)
+        ic.endBatchEdit()
+        return true
+    }
+
+    private fun refreshShift() {
+        val caps = if (inputType == InputType.TYPE_NULL || !prefs.autoCaps) 0
+        else currentInputConnection?.getCursorCapsMode(inputType) ?: 0
+        view?.setAutoShift(caps != 0)
+    }
+
+    private fun variation() = inputType and InputType.TYPE_MASK_VARIATION
+    private fun isText() =
+        inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT
+
+    private fun isPassword(): Boolean {
+        val v = variation()
+        if (isText()) return v == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+            v == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+            v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+        return inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_NUMBER &&
+            v == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+    }
+
+    private fun isPlainText(): Boolean {
+        val v = variation()
+        return isText() && !isPassword() &&
+            v != InputType.TYPE_TEXT_VARIATION_URI &&
+            v != InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS &&
+            v != InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
+    }
+
+    /**
+     * Czy pole wygląda na zwykły tekst, choć prosi o brak podpowiedzi: kilka linii albo wielka litera na początku
+     * zdania (notatki). Loginy i kody mają jedną linię, a w przeglądarce prośba dotyczy zwykle kodu, więc tam zostaje.
+     */
+    private fun isProse(): Boolean {
+        val prose = InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_IME_MULTI_LINE or
+            InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+        return variation() != InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT && inputType and prose != 0
+    }
+
+    /** null = zwykły enter (nowa linia). */
+    private fun enterAction(info: EditorInfo?): Int? {
+        val o = info?.imeOptions ?: return null
+        if (o and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return null
+        val a = o and EditorInfo.IME_MASK_ACTION
+        return if (a == EditorInfo.IME_ACTION_NONE || a == EditorInfo.IME_ACTION_UNSPECIFIED) null else a
+    }
+
+    private fun enterLabel(info: EditorInfo): String? = when (enterAction(info)) {
+        null -> null
+        EditorInfo.IME_ACTION_GO -> "Idź"
+        EditorInfo.IME_ACTION_SEARCH -> "Szukaj"
+        EditorInfo.IME_ACTION_SEND -> "Wyślij"
+        EditorInfo.IME_ACTION_NEXT -> "Dalej"
+        EditorInfo.IME_ACTION_PREVIOUS -> "Wstecz"
+        else -> "Gotowe"
+    }
+
+    companion object {
+        private const val PUNCTUATION = ".,?!:;"
+        /** Słowo tak częste, że zaraz po kropce i nieznanym słowie to raczej ciąg dalszy zdania. */
+        private const val COMMON = 3000
+        /** Numer karty „włącz zrzuty” (rzeczy w schowku mają numery od 1). */
+        private const val SHOTS_CARD = -1L
+    }
+}

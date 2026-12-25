@@ -1,0 +1,593 @@
+😀	szeroko uśmiechnięta twarz|haha|hehe|roześmiana buźka|śmiech|uśmiech
+😃	uśmiechnięta twarz z otwartymi ustami|buźka|haha|hehe|radosny|śmiech|szczęśliwy|uśmiech|wesoły
+😄	uśmiechnięta twarz z otwartymi ustami i roześmianymi oczami|buźka|haha|hehe|śmiech|uśmiech|wesoły|zadowolenia
+😁	szeroko uśmiechnięta twarz o roześmianych oczach|buźka|haha|hehe|śmiech|uśmiech|wyszczerzone|zęby
+😆	uśmiechnięta twarz z przymrużonymi oczami|buźka|haha|hahaha|hehe|lol|rozbawienie|satysfakcja|śmiech|uśmiech|wesoły
+😅	uśmiechnięta twarz z otwartymi ustami, oblana zimnym potem|buźka|gafa|haha|hehe|kropla potu|oblana zimnym potem|pot|śmiech|uśmiech|uśmiechnięta twarz z otwartymi ustami|wesoły|zawstydzony
+🤣	tarza się ze śmiechu|buźka|haha|hehe|kulać się|lol|łza|łzy|płakać|płakać ze śmiechu|śmiech|śmieszne|wesoły
+😂	twarz ze łzami radości|absurd|buźka|haha|hehe|lol|łza|łzy|łzy radości|płacz|śmiech|śmieszne|wesoły
+🙂	lekko uśmiechnięta twarz|buźka|haha|hehe|miły|śmiech|uśmiech|wesoły
+🙃	odwrócona twarz|buźka|do góry nogami|haha|hehe|śmiech|uśmiech|wesoły
+😉	twarz puszczająca oko|buźka|mrugnięcie|oczko|puszczać oko|puszczenie oka|zaczepka
+😊	uśmiechnięta twarz o roześmianych oczach|buźka|haha|hehe|przyjazny|serdeczny|śmiech|uśmiech
+😇	uśmiechnięta twarz z aureolą|buźka|haha|hehe|nic nie zrobiłem|niewinny|niewinny uśmiech|śmiech|świętoszek|wesoły
+🥰	uśmiechnięta buźka z sercami|buźka|kochać|kocham cię|miłość|romans|serca|serce|twarz|uśmiech|uśmiechnięta twarz|uśmiechnięta twarz z sercami|uwielbiać|uwielbienie|zadurzenie|zakochać się|zakochana|zakochane|zakochany
+😍	uśmiechnięta twarz z oczami w kształcie serca|buźka|kocham|miłość|serca|uśmiech|zachwyt|zakochany
+🤩	zafascynowany|buźka|fascynacja|głowa|gwiazdy|haha|hehe|śmiech|szczęście|twarz|uśmiech|zabawa
+😘	twarz przesyłająca całusa|buzi|buźka|całuję|całus|kocham|miłość|serce|ślę całusa
+😗	całująca twarz|buzi|buźka|całus|pocałunek|ślę całusa
+😚	całująca twarz z zamkniętymi oczami|buzi|buźka|całus|rumieniec|ślę całusa
+😙	całująca twarz o roześmianych oczach|buzi|buźka|całus|pocałunek|ślę całusa
+😋	twarz delektująca się pysznym jedzeniem|buźka|jedzenie|mniam|oblizywać się|smaczne|uśmiech
+😛	twarz wystawiająca język|buźka|buźka pokazująca język|język|pokazany język|pokazywać język|uśmiech
+😜	twarz wystawiająca język i puszczająca oko|buźka|haha|hehe|język|mrugnięcie|pokazuję język|śmiech|żart
+🤪	szalona twarz|buźka|crazy|duże|głowa|haha|hehe|małe|oko|oszaleć|śmiech|szał|szalony|twarz
+😝	twarz ze zmrużonymi oczami wystawiająca język|ble|buźka|haha|hehe|język|niesmaczne|okropne|pokazywać język|smak|zamknięte oczy
+🤑	twarz z pieniędzmi na ustach|bogaty|buźka|hajs|kasa|pieniądze|twarz
+🤗	twarz z gestem przytulania|buźka|przytulać|przytulanie|ręka|ściskam|uśmiech
+🤭	twarz z ręką na ustach|buźka|chichotać|głowa|haha|hehe|hihi|śmiech|twarz|ups
+🤫	uciszająca twarz|buźka|cicho|cii|cisza|głowa|sza|twarz|uciszać
+🤔	myśląca twarz|buźka|hm|hmm|myślę|zamyślony|zastanawiam się|zastanowienie
+🤐	twarz z zamkiem błyskawicznym na ustach|buzia na kłódkę|buźka|nic nie powiem|tajemnica
+🤨	twarz z podniesioną brwią|brew|buźka|dziwne|głowa|hę|hmm|nie wierzę|sceptyczny|twarz|zdziwiony|że co
+😐	neutralna twarz|buźka|buźka bez wyrazu|hm|nic|nie mam zdania|nie obchodzi mnie|wtf
+😑	twarz bez wyrazu|brak emocji|buźka|nic|nie|nie mam zdania|nie obchodzi mnie|wtf
+😶	twarz bez ust|buźka|buźka bez ust|cisza|nic nie mówię|oczy
+😏	twarz z uśmieszkiem|buźka|cyniczny|haha|hehe|półuśmieszek|uśmieszek
+😒	niezadowolona twarz|nah|nie|niezadowolenie|niezadowolona buźka|obrzydzenie|smutek|wtf
+🙄	twarz przewracająca oczami|buźka|irytacja|obojętność|oczy|pff|przewracam oczami|wszystko jedno|zniecierpliwienie|znudzenie
+😬	twarz z grymasem|buźka|grymas|grymaśna buźka|wyszczerz|zęby
+🤥	twarz kłamcy|buźka|długi nos|kłamać|kłamca|pinokio
+😌	twarz z wyrazem ulgi|błogość|buźka|odprężenie|odprężona buźka|uf|ulga|uśmiech
+😔	zamyślona twarz|buźka|smutek|zamyślenie|zamyślona buźka
+😪	senna twarz|buźka|sen|senność|spać|śpiąca buźka
+🤤	śliniąca się twarz|buźka|cieknie mi ślinka|głodny|mniam|ślina|ślinka
+😴	śpiąca twarz|buźka|chrapanie|dobranoc|drzemka|noc|nuda|sen|spać|spanie|śpiący|twarz|ziew|zmęczenie|zzz
+😷	twarz w masce medycznej|buźka|choroba|lekarz|maska|operacja|pielęgniarka|twarz
+🤒	twarz z termometrem|buźka|choroba|gorączka|smutek|temperatura|termometr
+🤕	twarz z bandażem|bandaż|buźka|czoło|głowa|rana|skaleczenie|smutny
+🤢	twarz z mdłościami|buźka|choroba|chory|mdłości|obrzydliwe|wymiotować|zielony
+🤮	wymiotująca twarz|ble|buźka|choroba|chory|fuj|głowa|obrzydliwe|rzygać|twarz|wymiotować|wymioty
+🤧	kichająca twarz|buźka|choroba|chory|katar|kichać|kicham|na zdrowie|smarkanie
+🥵	rozgrzana twarz|choroba|czerwona buźka|czerwona twarz|duszno|dyszeć|gorąco|gorączka|pocenie|pot|rozgrzana buźka|rozpalony|spocony|udar cieplny|udar słoneczny|upał
+🥶	zmarznięta twarz|blada twarz|buźka|mróz|mroźno|niebieska|odmrożenia|odmrożenie|poniżej zera|sina|siny|sopel lodu|sople|szczękać zębami|trzęsę się|twarz|zimna twarz|zimno|zmarznięta|zmarznięty
+🥴	zamroczona twarz|alkohol|buźka|faliste usta|krzywe usta|na gazie|nierówne oczy|niewyraźna twarz|odurzony|pijana|pijane|pijani|pijany|pod wpływem|podchmielenie|podchmielony|rozbiegane oczy|twarz|wstawiony|zawroty głowy
+😵	oszołomiona twarz|buźka|chory|knock out|nokaut|oszołomiony|zawrót głowy
+🤯	eksplodująca głowa|buźka|eksplozja|głowa|nie wiedzieć|niemożliwe|szok|wybuch
+🤠	głowa w kapeluszu kowbojskim|buźka|haha|hehe|kapelusz|kowboj|kowbojka|wesoły
+🥳	świętująca twarz|buźka|czapeczka|ekscytacja|hura|impreza|piszczałka|przyjęcie|święto|świętować|świętowanie|świętująca buźka|trąbka|urodziny|życzenia
+😎	uśmiechnięta twarz w okularach przeciwsłonecznych|buźka|cool|haha|hehe|lato|luzak|na luzie|okulary|szpaner|uśmiech|zadowolony
+🤓	kujon|buźka|buźka w okularach|bystry|inteligent|mózgowiec|nerd|okulary|uśmiech|utalentowany
+🧐	twarz z monoklem|buźka|głowa|haha|hehe|mądry|staromodny|twarz|wesoły|wyniosły
+😕	zdezorientowana twarz|buźka|smutek|zakłopotana buźka|zakłopotanie|zastanowienie
+😟	zmartwiona twarz|buźka|martwić się|ojej|smutek|zmartwienie|zmartwiona buźka
+🙁	lekko zachmurzona twarz|buźka|ech|grymas|meh|niezadowolenie|niezadowolony|smutek|smutny
+😮	twarz z otwartymi ustami|buźka|o|och|szok|zaskoczenie|zaskoczona buźka
+😯	zdumiona twarz|buźka|o|zaskoczenie|zaskoczona buźka|zdumienie|zdziwienie
+😲	zadziwiona twarz|buźka|och!|zaskoczenie|zaskoczona buźka|zdziwienie
+😳	twarz z rumieńcami|buźka|rumieńce|twarz z wypiekami|wow|wstyd|wypieki|zaskoczenie|zdziwienie
+🥺	błagająca twarz|błagać|błaganie|buźka|duże oczy|ładnie prosić|litość|oczy|poprosić|prosić|proszę|słodkie oczy|smutek|smutna|smutne|smutny|twarz|żebrać|żebranie
+😦	zachmurzona twarz z otwartymi ustami|buźka|co?|nie wierzę|opadła mi szczęka|opadła szczena|rozzłoszczona buźka|zawód|zdziwienie
+😧	udręczona twarz|ból|buźka|niedowierzanie|zawód|zdziwienie|złość
+😨	przestraszona twarz|buźka|strach|wystraszona buźka
+😰	zaniepokojona twarz oblana potem|buźka|nerwy|oj|pot|strach|zmęczenie|zziajana buźka|zziajanie
+😥	smutna twarz z wyrazem ulgi|buźka|łza|płacz|smutek|smutna ulga
+😢	płacząca twarz|buźka|buźka ze łzą w oku|łezka|płacz|przykro mi|smutek
+😭	głośno płacząca twarz|buźka|głośny płacz|łzy|płacz|smutny|zapłakana buźka|zapłakany
+😱	twarz krzycząca ze strachu|buźka|głowa|krzycząca buźka|krzyk|och|przestrach|strach
+😖	zakłopotana twarz|buźka|irytacja|zirytowana buźka|złość|zły
+😣	uparta twarz|ból|buźka|napięcie|skupienie|upór|zacięta twarz
+😞	rozczarowana twarz|buźka|przykro mi|rozczarowana buźka|rozczarowanie|smutek
+😓	twarz ze spuszczonymi oczami oblana potem|beznadziejny|buźka|kropla potu|nerwy|pot|spocony|zimny pot
+😩	znużona twarz|buźka|cierpienie|rezygnacja|zmęczenie|zmęczona buźka
+😫	zmęczona twarz|buźka|kichać|nie|płacz|rozpacz|smutek|smutny|ziewanie|zmęczenie|zmęczona buźka
+🥱	ziewająca twarz|buźka|dobranoc|drzemka|nuda|obojętność|sen|senność|spanie|ziew|ziewać|zmęczenie|znudzony|znużenie|zzz
+😤	prychająca twarz|buźka|furia|smutek|smutny|sukces|triumf|twarz|twarz z parą wylatującą z nosa|wygrana|złość|zły
+😡	nadąsana twarz|buźka|czerwony|dąsy|twarz|wściekłość|złość
+😠	zagniewana twarz|buźka|gniew|rozgniewana buźka|złość
+🤬	twarz z symbolami na ustach|bluzgać|buźka|głowa|kląć|przekleństwo|przeklinać|twarz|zły
+😈	uśmiechnięta twarz z rogami|buźka|diabełek|fantasy|rogi|różki|wesoły|złośliwy
+👿	zagniewana twarz z rogami|buźka|diabełek|fantasy|rogi|różki|smutny|zły
+💀	czaszka|duch|kościotrup|potwór|śmierć|szkielet|trupia czaszka
+💩	kupa|buźka|gnój|obornik|odchody|poo|poop|potwór|smród|twarz
+🤡	twarz klauna|buźka|cyrk|klown
+👻	duch|biały|buźka|duszek|halloween|język|potwór|wesoły duch
+👽	ufoludek|bajka|buźka|fantasy|kosmita|kosmos|obcy|pozaziemski|sci-fi|szarak|twarz|ufo
+🤖	głowa robota|monstrum|potwór|robot|twarz
+😺	uśmiechnięty kot|głowa|haha|hehe|kot|uśmiech|uśmiechnięty kot z otwartym pyszczkiem|wesoły|zęby|zwierzę
+😸	uśmiechnięty kot o wesołych oczach|głowa|haha|hehe|kot|oczy|roześmiany|uśmiech|wesoły|zadowolony|zwierzę
+😹	kot ze łzami radości|głowa|haha|hehe|kot|płaczę ze śmiechu|płakać|śmiech|uśmiech|zęby|zwierzę
+😻	uśmiechnięty kot z oczami w kształcie serca|buźka|głowa|kocham|kot|miłość|oczy|serca|zakochany|zwierzę
+😼	kot z drwiącym uśmiechem|głowa|ironia|ironiczny|kot|kpiarski|kpina|zwierzę
+😽	kot przesyłający całusa|buzi|buziak|całuję|całus|całuski|głowa|kot|rumieniec|zwierzę
+🙀	przestraszony kot|głowa|kot|przestrach|przestraszony|w szoku|zaskoczony|zdumiony|zszokowany|zwierzę
+😿	płaczący kot|buźka|głowa|kot|łza|płaczę|smutek|smutny|zwierzę
+😾	nadąsany kot|głowa|grymas|kot|obrażony|zły|zwierzę
+👍	kciuk w górę|brawo|kciuk|lubię|lubię to|OK|okej|podoba mi się|ręka|tak|w porządku|zgoda
+👋	machająca dłoń|cześć|dłoń|halo|hej|machać|pa|papa|powitanie|pożegnanie|ręka|witaj
+🤚	wzniesiony grzbiet dłoni|cześć|powitanie|pozdrowienie|pożegnanie|stop|uniesiona dłoń
+✋	wzniesiona dłoń|dłoń|ręka|stop|uwaga
+🖖	salut wolkański|dłoń|palce|pozdrowienie|ręka|salut|V|wolkan|wolkański|wolkańskie|żyj długo i pomyślnie
+👌	dłoń z gestem OK|dłoń|dobre|idealnie|ok|okej|potwierdzenie|racja|ręka|super|tak|w porządku|zgoda|znak OK
+🤏	dłoń z gestem „trochę”|ciut|mała ilość|mało|palce|szczypta|trochę
+✌️	gest V|gest|pokój|pokoju|ręka|V|victoria|victorii|znak|zwycięstwa|zwycięstwo
+🤞	skrzyżowane palce|kciuki|powodzenia|ręka|trzymać|trzymam kciuki
+🤟	gest Kocham cię|dłoń|gest|kocham|miłość|miłości|palce|ręka|rogi|znak
+🤘	gest rogów|dłoń|gest|heavy metal|mano cornuta|metal|ręka|rock|rock and roll|rocker|rogi|rogów|znak
+🤙	dłoń w geście „Zadzwoń do mnie”|dłoń w geście Zadzwoń do mnie|dzwonić|essa|luz|ręka|telefonować|zadzwoń do mnie
+👈	dłoń z palcem wskazującym w lewo|lewa strona|palec|palec w lewo|ręka|tam|w lewo|wskazujący
+👉	dłoń z palcem wskazującym w prawo|palec|palec w prawo|prawa strona|ręka|tam|w prawo|wskazujący
+👆	dłoń z palcem wskazującym w górę|do góry|góra|palec|palec w górę|ręka|w górę|wskazujący
+👇	dłoń z palcem wskazującym w dół|dół|na dół|palec|palec w dół|ręka|w dół|wskazujący
+☝️	palec wskazujący w górę|do góry|góra|palec|ręka|w górę|wskazujący
+👎	kciuk w dół|brzydkie|nie|nie lubię|nie podoba mi się|ręka
+✊	wzniesiona pięść|pięść|ręka|uniesiona|zaciśnięta
+👊	pięść od przodu|cios|cios pięścią|dłoń|pięść|prawy prosty|ręka|sierpowy|zaciśnięta pięść
+🤛	pięść skierowana w lewo|cios|pięść|uderzenie z prawej|żółwik
+🤜	pięść skierowana w prawo|cios|pięść|uderzenie z lewej|żółwik
+👏	klaskanie|brawa|brawo|klaskać|oklaski|ręce|ręka
+🙌	wzniesione ręce|dłonie|hura|hurra|ręce|super|wzniesione
+👐	otwarte dłonie|puste ręce|ręce|ręka|złapać
+🤲	dłonie do góry razem|dawać|dłonie|modlić się|modlitwa|ręce|ręka
+🤝	uścisk dłoni|cześć|dłonie|powitanie|ręce|ręka|spotkanie|tak|uścisk|zgoda
+🙏	złożone ręce|dziękuję|modlitwa|prosić|ręka
+✍️	pisząca dłoń|dłoń|długopis|pisać|pisać odręcznie|piszę|ręka
+💅	lakier do paznokci|ciało|kosmetyki|lakierować paznokcie|manicure|paznokcie|pielęgnacja
+💪	napięty biceps|biceps|ćwiczyć|mięśnie|muskularny|muskuły|ręka|siła|siłka|silny|siłownia
+👀	oczy|obserwacja|obserwowanie|oko|twarz|wow
+👅	język|ciało|mniam
+👄	usta|ciało|wargi
+👶	niemowlę|bobas|dziecko|głowa
+🧒	dziecko|głowa|młoda|młody|osoba
+👦	chłopiec|dziecko|głowa|młody
+👧	dziewczynka|dziecko|głowa|młoda|panna|znak zodiaku|zodiak
+🧑	dorosły|człowiek|głowa|osoba|płeć neutralna|twarz
+👨	mężczyzna|głowa
+👩	kobieta|głowa
+🧓	starsza osoba|babcia|dziadek|osoba|siwa|siwy|stara|starsza|staruszek|staruszka|stary|starzec
+👴	starszy mężczyzna|dziadek|mężczyzna|siwy|starszy|staruszek|stary|starzec
+👵	starsza kobieta|babcia|kobieta|siwa|stara|starsza|staruszka
+🙋	osoba podnosząca rękę|gest|halo|hej|osoba|powitanie|pozdrowienie|ręka do góry|witaj|zgłaszać się|zgłaszająca się
+🙆	osoba pokazująca gest OK|entuzjazm|kobieta|ojej|ojej!|ok|OK|osoba|podskok do góry|ręce|ręce w górze|zachwyt
+🙅	osoba pokazująca gest NIE|kobieta|nic z tego|nie|nie ma mowy|nie wolno|osoba|skrzyżowane ręce|sprzeciw|zakaz
+🤷	osoba wzruszająca ramionami|bezradność|nie wiem|obojętność|osoba|osoba rozkładająca ręce|wątpliwość|wszystko jedno|wzruszenie ramion
+🤦	osoba trzymająca się za czoło|facepalm|fejspalm|niedowierzanie|osoba zakrywająca twarz dłonią|tylko nie to|załamanie|załamka
+🙇	osoba w ukłonie|gest|osoba|przepraszam|skrucha|ukłon|wybacz|żal
+💁	osoba z wystawioną dłonią|no cóż|osoba|otwarta dłoń|pomocna dłoń|ręka|sarkazm
+🙎	nadąsana osoba|buźka|foch|głowa|gniewać się|kapryśna|kobieta|mina|naburmuszać się|niezadowolona|obrażona|osoba
+👫	mężczyzna i kobieta trzymający się za ręce|kobieta|kobieta i mężczyzna|ludzie|mężczyzna|mężczyzna i kobieta|miłość|para|rodzeństwo|trzymający się|za ręce|zakochani
+👭	kobiety trzymające się za ręce|kobieca para|kobieta|kobiety|miłość|para|przyjaciółka|przyjaźń|za ręce|zakochane|zakochani
+👬	dwóch mężczyzn trzymających się za ręce|gej|lgbt|mężczyźni|miłość|para|za ręce|zakochani
+💏	pocałunek|buziaki|całusy|kocham|miłość|osoba|osoby|para|zakochani|związek
+💑	para z sercem|kocham|miłość|osoba|osoby|para|pocałunek|randka|razem|serce|zakochani|związek
+👪	rodzina|dziecko|mama|matka|ojciec|rodzice|tata
+❤️	czerwone serce|czerwone|kocham|miłość|serce
+🧡	pomarańczowe serce|kocham|pomarańczowe|serce
+💛	żółte serce|kocham|miłość|serce|żółte
+💚	zielone serce|kocham|miłość|serce|zielone
+💙	niebieskie serce|kocham|miłość|niebieskie|serce
+💜	purpurowe serce|fioletowe|kocham|miłość|serce
+🖤	czarne serce|czarny|kocham|miłość|serce|zło
+🤍	białe serce|białe|serce
+🤎	brązowe serce|brązowe|serce
+💔	złamane serce|kocham|pęknięte|serce
+❣️	wykrzyknik w kształcie serca|czerwony wykrzyknik|kocham|serce|wykrzyknik|znak interpunkcyjny
+💕	dwa serca|kocham|miłość|serca
+💞	wirujące serca|kocham|miłość|para|serca dwa|tańczące serca
+💓	bijące serce|kocham|kocham cię|miłość|serce
+💗	rosnące serce|bicie serca|kocham|puls|serce|serce rośnie|tętno|zdenerwowany
+💖	migoczące serce|błyszczące serce|kocham|lśniące serce|miłość|serce
+💘	serce przebite strzałą|kocham|przebite serce|przebite strzałą|serce|serce ze strzałą
+💝	serce ze wstążką|kocham|różowe|serce|walentynki|wstążka
+💯	sto punktów|100|setka|sto|stówa|stówka
+💢	symbol gniewu|gniew|komiks|złość
+💥	kolizja|komiks|wybuch|zderzenie
+💫	zawroty głowy|gwiazda|gwiazdka|kosmos|noc|orbita|spadająca gwiazda
+💦	krople potu|deszcz|krople|pot|wilgoć|woda
+💨	szybkie poruszanie się|pęd|pędzić|podmuch wiatru|pogoda|szybkość|wiatr|wieje|wietrznie
+💬	dymek|dialog|rozmowa
+💭	dymek myśli|chmurka|dymek|myśl|myśleć
+💤	chrapanie|dobranoc|komiks|nuda|sen|senny|spanie|śpiący|zabawny|żartobliwy|zmęczenie|znudzenie|zzz
+✨	gwiazdki|*|błysk|gwiazda|gwiazdy|iskry|noc|świecący|świeci
+⭐	gwiazda|gwiazdka|noc
+🌟	błyszcząca gwiazda|błyszcząca|gwiazda|gwiazdka|lśniąca|świecąca gwiazdka
+🔥	ogień|płomień|pożar
+✅	przycisk ze znacznikiem wyboru|parafka|ptaszek|tak|zaznaczenie|znacznik wyboru
+❌	znak krzyżyka|×|anuluj|czerwony|krzyżyk|mnożenie|x|znak|znak mnożenia
+❓	czerwony znak zapytania|?|co?|o co chodzi|o co chodzi?|pytajnik|pytanie|znak zapytania
+❗	czerwony wykrzyknik|!|krzyk|okrzyk|wykrzyknik
+⚠️	ostrzeżenie|uwaga|wykrzyknik|znak ostrzegawczy
+🚫	zakaz|brak przejścia|wejście|zabronione|znak
+♻️	recykling|odpady|surowce wtórne
+🆗	przycisk OK|dobrze|OK|przycisk|tak|w porządku|zgoda
+🆒	przycisk COOL|aprobata|cool|świetnie|zachwyt|znak
+🆕	przycisk NEW|NEW|nowość|nowy
+➕	znak plus|+|dodać|dodawać|dodawanie|matematyka|plus|znak
+➖	znak minus|-|−|matematyka|minus|odejmowanie|odjąć|znak
+➗	znak dzielenia|÷|dzielenie|matematyka|znak
+✔️	znacznik wyboru|gruby znacznik wyboru|haczyk|parafka|ptaszek|tak|zaznaczenie
+🔴	czerwone koło|czerwone|figura geometryczna|kółko|koło
+🟠	pomarańczowe koło|kółko|koło|pomarańczowe
+🟡	żółte koło|kółko|koło|żółte
+🟢	zielone koło|kółko|koło|zielone
+🔵	niebieskie koło|figura geometryczna|kółko|koło|niebieskie
+🟣	fioletowe koło|fioletowe|kółko|koło
+⚫	czarne koło|czarne|figura geometryczna|kółko|koło
+⚪	białe koło|białe|figura geometryczna|kółko|koło
+🐶	głowa psa|buźka|głowa|pies|piesek|psiaczek|pysk|pyszczek|szczeniaczek|zwierzę
+🐱	głowa kota|buźka|głowa|kicia|kot|kota|kotek|pyszczek|zwierzę
+🐭	głowa myszy|buźka|głowa|mysz|myszka|zwierzę
+🐹	głowa chomika|buźka|chomik|chomika|głowa|gryzoń|mysz|zwierzę
+🐰	głowa królika|buźka|futrzak|głowa|króliczek|królik|królika|zając|zająca|zwierzę
+🦊	głowa lisa|buźka|chytrość|chytry|głowa|lis|lisa|przebiegły|rudy|zwierzę
+🐻	głowa niedźwiedzia|buźka|głowa|miś|niedźwiedź|niedźwiedzia|zwierzę
+🐼	głowa pandy|buźka|głowa|miś|panda|pandy|zwierzę
+🐨	koala|australia|buźka|eukaliptus|głowa|miś|zwierzę
+🐯	głowa tygrysa|buźka|głowa|kot|paski|pyszczek|tygrys|tygrysa|tygrysek|zwierzę
+🦁	głowa lwa|buźka|dziki|głowa|grzywa|kot|lew|lwa|pysk|zodiak|zwierzę
+🐮	głowa krowy|buźka|głowa|krowa|krówka|krowy|łaty|mleko|zwierzę
+🐷	głowa świni|buźka|głowa|ryjek|świni|świnia|świnka|zwierzę
+🐸	głowa żaby|buźka|głowa|płaz|ropucha|traszka|żaba|żabka|zwierzę
+🐵	głowa małpy|buźka|głowa|małpka|zwierzę
+🙈	małpa zasłaniająca oczy|gest|małpa|małpka|nie|nie widzę|nie widzieć|niedobre|zabronione|zakrywam oczy|zwierzę
+🙉	małpa zasłaniająca uszy|buźka|gest|głowa|głuchy|małpa|małpka|nie|nie słyszę|nie słyszeć|niedobre|zabronione|zakrywam uszy|zwierzę
+🙊	małpa zasłaniająca pyszczek|buźka|co ja mówię|gest|głowa|małpa|małpka|nie|nie mówić|nie mówię|niedobre|zabronione|zakrywam usta|zwierzę
+🐔	kura|głowa|kogut|kurczak|ptak|zwierzę
+🐧	pingwin|antarktyda|ptak|zwierzę
+🐦	ptak|ornitologia|zwierzę
+🐤	kurczątko|kura|kurczaczek|kurczak|pisklak|ptak|zwierzę
+🦆	kaczka|kaczor|ptak|woda|zwierzę
+🦅	orzeł|Bielik|ptak|zwierzę
+🦉	sowa|mądrość|mądry|noc|oczy|ptak|sówka|zwierzę
+🦇	nietoperz|wampir|zwierzę
+🐺	głowa wilka|buźka|dziki|głowa|las|pysk|wilk|wilka|zwierzę
+🐗	dzik|dzika|głowa|knur|las|świnia|zwierzę
+🐴	głowa konia|głowa|koń|konia|konik|końska|koński|łeb|zwierzę
+🦄	głowa jednorożca|głowa|jednorożca|jednorożec|kucyk|magia|różowy|zwierzę
+🐝	pszczoła|owad|pszczółka|wiosna|zwierzę
+🐛	gąsienica|owad|robak|zwierzę
+🦋	motyl|kolorowy|owad|zwierzę
+🐌	ślimak|mięczak|muszla|powolny|wolny|zwierzę
+🐞	biedronka|chrabąszcz|chrząszcz|kropki|owad|w kropki|żuk|zwierzę
+🐜	mrówka|owad|zwierzę
+🐢	żółw|powolny|skorupa|zwierzę
+🐍	wąż|dusiciel|jadowity|żmija|zwierzę
+🦎	jaszczurka|gad|zwierzę
+🐙	ośmiornica|macki|morze|ocean|osiem|zwierzę
+🦑	kałamarnica|atrament|jedzenie|mątwa|mięczak|morze|ocean|ośmiornica|owoce morza|sepia|tusz|zwierzę
+🦐	krewetka|jedzenie|morze|ocean|owoce morza|zwierzę
+🦀	krab|morze|ocean|plaża|rak|zodiak|zwierzę
+🐠	ryba tropikalna|morze|ryba|rybka|tropikalna|tropiki|woda|zwierzę
+🐟	ryba|morze|ocean|rybka|ryby|woda|zodiak|zwierzę
+🐬	delfin|morze|ocean|zwierzę
+🐳	wieloryb tryskający wodą|fontanna|morze|ocean|strumień|tryskający wodą|wieloryb|woda|wody|zwierzę
+🦈	rekin|morze|ocean|ryba|zwierzę
+🐊	krokodyl|aligator|gad|jaszczur|zwierzę
+🐘	słoń|trąba|zwierzę
+🦒	żyrafa|głowa|sawanna|zwierzę
+🐄	krowa|krówka|łaty|mleko|zwierzę
+🐑	owca|baran|baranek|biały|owieczka|rogaty|rogi|Wielkanoc|zwierzę
+🐐	koza|koziorożec|kózka|rogi|zodiak|zwierzę
+🐈	kot|kotek|zwierzę
+🐕	pies|piesek|psiaczek|psinka|zwierzę
+🦔	jeż|jeżyk|kolce|zwierzę
+🌵	kaktus|kłuje|kolce|pustynia|roślina
+🎄	choinka bożonarodzeniowa|bombki|boże narodzenie|choinka|drzewko|święta
+🌲	wiecznie zielone drzewo|choinka|drzewo|iglaste|igły|las|roślina|wiecznie zielone
+🌳	drzewo liściaste|drzewo|liściaste|roślina
+🌴	palma|drzewo|roślina|tropiki|wyspa
+🌱	sadzonka|kiełek|młoda|pęd|roślina|roślinka
+🌿	zioło|liście|roślina|zioła
+🍀	czterolistna koniczyna|czterolistna|koniczyna|koniczynka|roślina|szczęście
+🍁	liść klonowy|jesień|jesienny|klon|klonowy|klonu|liść
+🍂	spadające liście|jesień|jesienne|liście|roślina|spadające
+🍃	liście na wietrze|liście|na wietrze|podmuch|roślina|wiatr|wicher
+🌷	tulipan|kwiat|pąk|roślina
+🌹	róża|czerwony|kwiat|miłość|roślina
+🥀	zwiędły kwiat|kwiat|płatki|roślina|róża|smutek|smutny|więdnąć|zwiędły
+🌺	kwiat hibiskusa|hibiskus|hibiskusa|kwiat|roślina
+🌸	kwiat wiśni|kwiat|kwiatek|kwitnąca wiśnia|sakura|wiśnia
+🌼	kwiat|kwiatek|kwitnie|roślina
+🌻	słonecznik|kwiat|roślina|słońce
+🌞	słońce z twarzą|bajka|baśń|ciepło|głowa|magia|promienny|słońce|twarz|uśmiech
+🌝	pełnia z twarzą|bajka|baśń|księżyc|księżyc w pełni|księżyc w pełni z twarzą|księżyc z twarzą|pełnia
+🌚	nów z twarzą|bajka|baśń|księżyc|księżyc w nowiu|księżyc z twarzą|noc|nów
+🌙	półksiężyc|księżyc|noc|sierp|sierp księżyca
+☀️	słońce|jasne|kosmos|pogoda|promienie|słonecznie
+⛅	słońce zza chmury|chmura|pogoda|słońce
+☁️	chmura|pogoda|zachmurzenie
+❄️	płatek śniegu|pogoda|śnieg|śnieżynka|zima|zimno
+☃️	bałwanek i płatki śniegu|bałwan|bałwan i płatki śniegu|bałwanek|pogoda|śnieg|zabawa na śniegu|zima|zimno
+⛄	bałwanek bez śniegu|bałwan|bałwan bez śniegu|bałwanek|pogoda|śnieg|zabawa na śniegu|zimno
+🌈	tęcza|deszcz|gej|geje|kolory|les|lesbijki|lgbt|lgbtq|lgbtqia|nadzieja|pogoda|pride|słońce|transpłciowość
+💧	kropla|kropelka|łza|pot|woda
+🌊	fala|fale|hokusai|kanagawa|morze|obraz|ocean|tsunami|wielka fala
+🍕	pizza|fast food|jedzenie|kawałek|pizzy
+🍏	zielone jabłko|jabłko|jedzenie|owoc|zielone jabłuszko
+🍎	czerwone jabłko|czerwone|jabłko|jedzenie|owoc|słodkie
+🍐	gruszka|jedzenie|owoc
+🍊	mandarynka|cytrus|jedzenie|owoc|pomarańcza
+🍋	cytryna|cytrus|jedzenie|kwaśny|owoc|żółty
+🍌	banan|egzotyczny|jedzenie|owoc
+🍉	arbuz|arbuza|jedzenie|kawałek|lato|owoc
+🍇	winogrona|jedzenie|owoce
+🍓	truskawka|jedzenie|owoc
+🍈	melon|jedzenie|owoc
+🍒	wiśnie|czereśnie|jedzenie|owoce
+🍑	brzoskwinia|jedzenie|owoc
+🥭	mango|jedzenie|owoc|shaker|tropikalna|tropikalne|tropikalny
+🍍	ananas|egzotyczny|jedzenie|owoc
+🥥	kokos|orzech|tropiki
+🥝	owoc kiwi|jedzenie|kiwi|owoc
+🍅	pomidor|jedzenie|szklarniowe|warzywo
+🍆	bakłażan|jedzenie|oberżyna|warzywo
+🥑	awokado|jedzenie|owoc|roślina
+🥦	brokuł|jedzenie|warzywo|zielone
+🥬	warzywo liściaste|bok choy|burger|jarmuż|jedzenie|kapusta|kapusta chińska|kapusta pekińska|liść|pak choy|sałata|sałatka|warzywo|zielenina|zielony
+🥒	ogórek|jedzenie|korniszon|pikle|warzywo
+🌽	kolba kukurydzy|jedzenie|kolba|kukurydza|kukurydzy|warzywo
+🥕	marchew|jedzenie|marchewka|warzywo
+🧄	czosnek|aromatyczny|jedzenie|warzywo
+🧅	cebula|aromatyczna|jedzenie|warzywo
+🥔	ziemniak|jedzenie|kartofel|pyra|warzywo
+🍞	chleb|bochenek|chleba|jedzenie|kawałek|pieczywo
+🥐	rogalik|croissant|francuski|jedzenie|pieczywo|rogal
+🥖	bagietka|bułka|chleb|jedzenie|pieczywo
+🥨	precel|ciastko|jedzenie
+🧀	kawałek sera|jedzenie|ser|szwajcarski|z dziurami|żółty
+🥚	jajko|jajo|jedzenie|kura|kurczak|nabiał
+🍳	gotowanie|jajko|jedzenie|patelnia|smażyć
+🥞	naleśniki|jedzenie|placki
+🥓	boczek|bekon|jedzenie|mięso
+🥩	kawałek mięsa|jedzenie|kawałek|mięsa|mięso|schabowy|stek|wieprzowina|wołowina
+🍗	udko kurczaka|jedzenie|kurczak|mięso|nóżka|udko
+🍖	mięso z kością|jedzenie|kość|mięso
+🌭	hot dog|frankfurterka|hotdog|parówka
+🍔	hamburger|bułka|burger|fast food|jedzenie
+🍟	frytki|fast food|jedzenie
+🥪	kanapka|jedzenie|śniadanie
+🌮	taco|jedzenie|meksykańskie
+🌯	burrito|burito|jedzenie|meksykańskie|wrap
+🥗	sałatka|jedzenie|sałata|surówka
+🍝	spaghetti|jedzenie|kluski|makaron|pasta|spagetti
+🍜	miska parującego jedzenia|jedzenie|kluski|miska|parująca|parujące|pho|ramen|zupa
+🍲	garnek z jedzeniem|danie|garnek|jednogarnkowe|jedzenie|potrawka|z jedzeniem|zupa
+🍣	sushi|jedzenie|suszi
+🍱	pudełko bento|bento|jedzenie|pudełko|ryż
+🥟	pieróg|gyoza|jedzenie|pierogi
+🍤	smażona krewetka|jedzenie|krewetka|smażona|tempura
+🍚	gotowany ryż|gotowany|jedzenie|miseczka|ryż|z ryżem
+🍰	tort|ciasto|deser|jedzenie|przyjęcie|słodycze
+🎂	tort urodzinowy|ciasto|jedzenie|przyjęcie|słodki|słodkie|świeczki|święto|świętowanie|tort|urodzinowy|urodziny|zdmuchnąć
+🧁	babeczka|ciastko|cukier|cukiernia|deser|jedzenie|piekarnia|podjadać|posypka|słodycze
+🍮	deser typu krem angielski|ciastko kremowe|creme brulee|custard|deser|jedzenie|krem|krem angielski|słodkie
+🍭	lizak|deser|jedzenie|słodki|słodycze
+🍬	cukierek|deser|jedzenie|słodki|słodycze
+🍫	tabliczka czekolady|czekolada|deser|jedzenie|słodycze
+🍿	popcorn|jedzenie|kino|kukurydza
+🍩	pączek z dziurką|ciasto|deser|jedzenie|pączek|słodki|z dziurką
+🍪	ciastko|deser|jedzenie|słodki|słodkie
+🥛	szklanka mleka|biały|jedzenie|mleka|mleko|napój|szklanka
+☕	gorący napój|filiżanka|gorąca|gorący|herbata|kawa|napój|parująca|picie
+🍵	filiżanka bez uszka|bez uszka|filiżanka|herbata|miseczka|spodek
+🧃	napój w kartoniku|kartonik|napój|słodki|słomka|sok|w kartoniku
+🥤	szklanka ze słomką|drink|napój|oranżada|picie|słomka|soda
+🍺	kufel piwa|alkohol|bar|impreza|kufel|piwa|piwo|pub|z piwem
+🍻	stukające się kufle piwa|alkohol|bar|kufel|kufle|na zdrowie|piwiarnia|piwo|pub|z piwem
+🥂	stukające się kieliszki|alkohol|impreza|kieliszki|na zdrowie|nowy rok|przyjęcie|świętowanie|sylwester|toast
+🍷	kieliszek wina|alkohol|kieliszek|restauracja|wina|wino
+🥃	szklanka z grubym dnem|alkohol|drink|grube dno|impreza|szklanka|whiskey|whisky|z grubym dnem
+🍸	kieliszek z koktajlem|alkohol|bar|drink|impreza|kieliszek|koktajl|z koktajlem
+🍹	drink tropikalny|alkohol|bar|drink|impreza|palemka|tropikalny|wakacje|z palemką
+🍾	butelka z wystrzelającym korkiem|alkohol|bar|butelka|impreza|korek|nowy rok|przyjecie|strzelający korek|sylwester|szampan|toast
+🧊	kostka lodu|kostka|lód|lodu|zimno|zimny
+⚽	piłka nożna|futbolówka|mecz|nożna|piłka|sport
+🏀	koszykówka|do kosza|do koszykówki|kosz|koszykowa|piłka|sport
+🏈	futbol amerykański|amerykański|do futbolu amerykańskiego|futbol|piłka|sport
+⚾	baseball|mecz|piłka|sport
+🎾	tenis|do tenisa|piłka|rakieta|sport|tenisowa
+🏐	siatkówka|do siatki|do siatkówki|piłka|siatka|siatkowa|sport
+🏉	piłka do rugby|do rugby|piłka|rugby|sport
+🎱	bila 8|8|bila|bilard|gra|kula|kula bilardowa
+🏓	tenis stołowy|paletka|piłeczka|ping|pingpong|pong|rakietka|sport|stołowy|tenis
+🏸	badminton|gra|lotka|paletki|rakieta|sport|zabawa
+🏒	hokej na lodzie|hokej|kijek|krążek|lód|na lodzie|sport|zima
+🥊	rękawica bokserska|boks|rękawica|sport|zawody
+🥋	strój do sztuk walki|judo|karate|martial arts|sport|sztuki walki|taekwondo|zawody
+⛳	flaga w dołku|golf|otwór|pole golfowe|sport
+🎣	wędka|łowienie ryb|wędka z rybą|złowić
+🎽	koszulka do biegania|bieganie|do biegania|koszulka|sport|szarfa|t-shirt
+🎿	narty|śnieg|sport|stok|zima
+🏂	snowboardzista|snowboard|sport|zima
+🚴	osoba na rowerze|kolarka|kolarz|na rowerze|osoba|rower|rowerzysta|rowerzystka|sport|wyścig
+🏊	pływająca osoba|basen|kraulem|na basenie|osoba|pływak|pływanie|sport|triathlon|woda|zawody
+🏄	surfująca osoba|deska|fala|morze|ocean|osoba|sport|surfer|surferka|surfing|surfująca
+🧘	osoba w pozycji lotosu|joga|medytacja|osoba|relaks|siedząca|siedzący|siedzieć|spokój|w pozycji lotosu|zen
+🏆	puchar|nagroda|sport|trofeum|zwycięstwo
+🥇	medal za 1. miejsce|medal|pierwsze miejsce|sport|zawody|złoto|złoty medal|zwycięstwo
+🥈	medal za 2. miejsce|drugie miejsce|medal|sport|srebrny medal|srebro|zawody
+🥉	medal za 3. miejsce|brąz|brązowy medal|medal|sport|trzecie miejsce|zawody
+🏅	medal sportowy|medal|nagroda|sport|zawody
+🎫	bilet|wstęp
+🎪	namiot cyrkowy|cyrk|namiot
+🎭	maski teatralne|maski|teatr|teatralne|występ|występować
+🎨	paleta malarska|farby|kolory|malarska|malarz|muzeum|paleta|sztuka
+🎬	klaps|film|kino
+🎤	mikrofon|karaoke|muzyka|śpiewać
+🎧	słuchawki|muzyka|słuchawka
+🎼	partytura|klucz|muzyka|nuty|pięciolinia|wiolinowy
+🎹	klawisze|fortepian|instrument|keyboard|klawiatura|muzyka|pianino
+🥁	bęben|bębenek|grać|muzyka
+🎷	saksofon|instrument|muzyka|orkiestra
+🎺	trąbka|grać|instrument|muzyka|orkiestra
+🎸	gitara|instrument|muzyka
+🎻	skrzypce|altówka|grać|instrument|muzyczny|muzyk|muzyka|orkiestra|smyczek|strunowy
+🎲	kostka do gry|gra|hazard|kości|kostka|w kości
+🎯	strzał w 10|cel|dziesiątka|gra|lotki|strzał|trafienie|w 10|w dziesiątkę|zabawa
+🎳	kręgle|bowling|kula|sport
+🎮	gra wideo|do gier|gamepad|gra|konsola|kontroler|pad
+🧩	element układanki|element|łączenie|łamigłówka|puzzle|rebus|układanka
+🎉	tuba z konfetti|bal|impreza|konfetti|uroczystość
+🎊	kula z konfetti|bal|impreza|konfetti|uroczystość
+🎈	balon|balonik|impreza|uroczystość|urodziny
+🎁	zapakowany prezent|kokarda|kokardka|paczka|podarunek|prezent
+🎀	wstążka|kokarda|kokardka|ozdoba|podarunek|prezent
+🚗	samochód|auto|pojazd
+🚕	taksówka|auto|pojazd|samochód|taryfa|taxi|żółta|żółty
+🚙	samochód SUV|auto|pojazd|samochód|sport|SUV|wypoczynkowy
+🚌	autobus|autokar|pojazd
+🚎	trolejbus|autobus|elektryczny|pojazd
+🚓	samochód policyjny|auto|patrol|pojazd|policja|radiowóz
+🚑	karetka pogotowia|ambulans|auto|erka|karetka|pogotowie|pojazd|samochód
+🚒	samochód strażacki|auto|pojazd|pożar|samochód|straż pożarna|wóz strażacki
+🚐	minibus|auto|bus|busik|pojazd|samochód
+🚚	samochód dostawczy|auto|ciężarówka|dostawa|dostawczy|pojazd|samochód
+🚛	samochód ciężarowy|auto|ciężarówka|dostawczy|pojazd|samochód|tir
+🚜	ciągnik|pojazd|rolniczy|rolnik|traktor
+🛴	hulajnoga|pojazd
+🚲	rower|pojazd|rowerek
+🛵	skuter|motor|pojazd
+🚨	kogut policyjny|kogut|lampa obrotowa|policja|policyjny|sygnalizator świetlny
+🚔	nadjeżdżający radiowóz|auto|patrol|pojazd|policja|radiowóz|samochód|samochód policyjny
+🚍	nadjeżdżający autobus|autobus|nadjeżdżać|nadjeżdżający|pojazd|przód|samochód
+🚘	nadjeżdżający samochód|auto|nadjeżdżające auto|nadjeżdżający pojazd|pojazd|samochód
+🚖	nadjeżdżająca taksówka|auto|nadjeżdżać|nadjeżdżająca|pojazd|samochód|taksówka|taryfa|taxi|żółta|żółty
+🚃	wagon kolejowy|elektryczny|kolejowy|pociąg|pojazd|szynowy|tramwaj|wagon
+🚋	wagon tramwajowy|pojazd|szynowy|tramwaj|tramwajowy|trolejbus|wagon
+🚄	szybki pociąg|kolej|pendolino|pociąg|pojazd|shinkansen|szybki|szynowy
+🚅	szybki pociąg z zaokrąglonym przodem|kolej|pendolino|pociąg|pojazd|shinkansen|szybki|szynowy
+🚂	lokomotywa|ciuchcia|kolej|pociąg|podróż|pojazd|stara lokomotywa
+🚆	pociąg|kolej|podróż|pojazd
+🚇	metro|kolejka|pociąg|pojazd|tunel
+🚊	tramwaj|pociąg|pojazd|szynowy|trolejbus
+✈️	samolot|podróż|pojazd
+🛫	odlot samolotu|odlot|odprawa|podróż|pojazd|samolot|samolotu|start|wylot
+🛬	przylot samolotu|lądowanie|podróż|pojazd|przylot|samolot|samolotu
+🚀	rakieta|kosmiczny|kosmos|pojazd|statek
+🛸	latający talerz|fantastyka|kosmici|kosmita|latający|sci-fi|sf|spodek|talerz|ufo
+🚁	helikopter|pojazd|śmigłowiec
+⛵	żaglówka|jacht|łódka|łódź|morze|statek|wakacje
+🚤	ścigacz wodny|łódka|łódź|motorówka|ścigacz|wodny
+🚢	statek|łódka|łódź|pasażerski
+⚓	kotwica|morze|ocean|okręt|przyrząd|statek
+⛽	dystrybutor paliwa|benzyna|dystrybutor|stacja benzynowa|stacja paliw|tankować
+🚧	prace drogowe|bariera|znak drogowy
+🚦	pionowa sygnalizacja uliczna|drogowe|pionowa|światła|świetlna|sygnalizacja|uliczna
+🗽	Statua Wolności|Stany Zjednoczone|statua|USA|wolności
+🗼	Tokyo Tower|tokio|tokyo|wieża
+🏰	zamek|budynek|europejski|średniowiecze
+🏯	japoński zamek|budynek|japoński|zamek
+🎡	diabelski młyn|diabelski|karuzela|młyn|park rozrywki|wesołe miasteczko
+🎢	kolejka górska|park rozrywki|rollercoaster|wesołe miasteczko
+🎠	koń z karuzeli|karuzela|konik
+⛲	fontanna
+🌋	wulkan|erupcja|góra|lawa
+⛰️	góra|góry|wycieczka
+🏠	dom|budynek|mieszkalny
+🏡	dom z ogrodem|budynek|dom|drzewo|ogród
+🏢	biurowiec|blok|budynek
+🏥	szpital|budynek|lecznica|lekarz|medycyna
+🏦	bank|budynek
+🏨	hotel|budynek
+🏫	szkoła|budynek|zegar
+⛪	kościół|chrześcijański|krzyż|religia|świątynia
+🌅	wschód słońca|brzask|słońce
+🌄	wschód słońca zza gór|góry|ranek|słońce|świt|wschód
+🌃	noc z gwiazdami|gwiazdy|miasto|noc|rozgwieżdżone niebo
+🌉	most nocą|most|most w nocy
+🌌	Droga Mleczna|gwiazdy|niebo|noc
+💡	żarówka|idea|pomysł|prąd|światło
+⌚	zegarek|godzina
+📱	telefon komórkowy|komóra|komórka|smartfon|telefon
+💻	laptop|komputer|notebook|osobisty|wyświetlacz
+⌨️	klawiatura|komputer|pisać
+💾	dyskietka|dysk|komputer
+💿	dysk optyczny|Blu-ray|CD|DVD|dysk|komputer|płyta
+📷	aparat fotograficzny|aparat|fotografia|fotograficzny|robić zdjęcie|wideo|zdjęcie
+📸	aparat fotograficzny z lampą błyskową|aparat|błyskowa|błyskową|flesz|fotograficzny|lampa|z lampą|zdjęcie
+📹	kamera wideo|kamera|nagrywać|wideo
+🎥	kamera filmowa|film|kamera|kinematografia|kino
+📞	słuchawka telefoniczna|rozmawiać|słuchawka|telefon|telefoniczna
+☎️	telefon|aparat telefoniczny
+📺	telewizja|kineskop|kineskopowy|odbiornik|stary telewizor|telewizor|z anteną
+📻	radio|odbiornik|radioodbiornik|radiowy
+⏰	budzik|zegar
+⌛	klepsydra|czas|odmierzać|piasek
+⏳	klepsydra z przesypującym się piaskiem|czas|klepsydra|odmierzać|piasek
+🔋	bateria|akumulator|akumulatorek|energia
+🔌	wtyczka elektryczna|elektryczna|podłączyć|prąd|wtyczka
+🔦	latarka|elektryczna|lampka|światło
+💸	uskrzydlone pieniądze|bank|banknot|dolary|gotówka|pieniądze|rachunek|skrzydła|uskrzydlone|waluta|ze skrzydłami
+💵	banknot dolara|bank|banknot|dolary|pieniądze|płacić|rachunek|waluta
+💶	banknot euro|bank|banknot|euro|pieniądze|płacić|rachunek|waluta
+💰	worek z pieniędzmi|bogaty|dolary|kasa|pieniądze|pieniędzy|worek|z pieniędzmi
+💳	karta kredytowa|bank|karta|kredyt|pieniądze
+💎	kamień szlachetny|diament|kamień|klejnot|miłość|szlachetny
+🔧	klucz warsztatowy|klucz|mechanik|narzędzia|narzędzie|warsztat
+🔨	młotek|młot|naprawa|narzędzia|narzędzie
+⚙️	koło zębate|kółko|skrzynia biegów|zębate|zębatka
+🔑	klucz|hasło|zamek|zamknąć
+🚪	drzwi
+🚽	muszla klozetowa|dolnopłuk|sedes|toaleta|ubikacja
+🚿	prysznic|łazienka|woda
+🛁	wanna|kąpiel
+🧹	miotła|czarownica|sprzątać|sprzątanie|wiedźma|zamiatać|zamiatanie
+🧺	kosz|grzybobranie|grzyby|koszyk|ogród|piknik|pranie|rolnictwo|wiklina
+🧻	rolka papieru|papier toaletowy|ręczniki papierowe|toaleta|ubikacja
+🧼	mydło|kąpać się|kąpiel|kostka|kostka mydła|myć|myć się|mycie|mydelniczka|piana|pienić
+🛒	wózek sklepowy|koszyk|sklep|wózek|zakupy
+🎒	tornister|edukacja|plecak|szkoła
+👓	okulary|oczy|szkła
+👔	krawat|koszula|męski|ozdoba|praca
+👕	koszulka|krótkie rękawy|męska|t-shirt|z krótkimi rękawami
+👖	dżinsy|jeansy|spodnie|ubiór|ubranie
+🧣	szalik|szyja|ubranie|zima|zimno
+🧤	rękawiczki|ręka|rękawiczka
+🧥	płaszcz|kurtka|zima|zimno
+🧦	skarpetki|skarpety|stopy|ubranie
+👗	sukienka|lato|suknia|ubiór|ubranie
+👙	bikini|do pływania|strój kąpielowy|ubiór|ubranie
+👠	but na wysokim obcasie|but|buty|na obcasie|na szpilkach|na wysokim obcasie|obcas|obcasy|obuwie|odzież|szpilka|wysoki|wysokie
+👟	but do biegania|bieganie|but|sport|trampek
+👑	korona|król|królowa
+🎩	cylinder|kapelusz|męskie nakrycie głowy
+💍	pierścionek|diament|miłość|zaręczyny
+💄	szminka|kosmetyki|makijaż|malować usta|pomadka
+✏️	ołówek|pisak|rysować
+📝	notatka|kartka|notatki|ołówek|papier|pisać|zapiski
+📚	książki|biblioteka|czytać|książka|nauka
+📖	otwarta książka|czytać|książka|nauka|otwarta|uczyć się
+📎	spinacz|biuro|do papieru|druciany|spinać
+✂️	nożyczki|ciąć|narzędzie|ostre|przeciąć
+📌	pinezka|przypiąć
+📅	kalendarz|data
+📈	wykres wzrostu|akcje|hossa|rosnący|rynek byka|tendencja|trend|wykres|wzrost|wzrostowa|wzrostu|zwyżkowa|zwyżkowy
+📉	wykres spadku|akcje|bessa|malejący|rynek niedźwiedzia|spadek|spadkowa|spadku|strata|tendencja|trend|wykres|zniżkowa|zniżkowy
+📊	wykres słupkowy|diagram|słupek|słupkowy|wykres
+📦	paczka|pakunek|przesyłka|pudełko
+✉️	koperta|e-mail|email|list|mail|wiadomość
+📧	e-mail|email|list|mail|poczta elektroniczna
+🔒	zamknięta kłódka|kłódka|zablokowane|zamknięta|zamknięte
+🔓	otwarta kłódka|kłódka|odblokować|otwarta
+🔔	dzwonek|dzwon
+🎵	nuta|muzyka
+🏁	flaga w szachownicę|flaga|flaga w kratkę|sport|wyścigi
+🚩	flaga trójkątna|chorągiewka|czerwona flaga|flaga|słupek|trójkątna chorągiewka
+🏳️	biała flaga|biały|flaga|kapitulacja|na wietrze|poddaję się|powiewająca biała flaga
+🏴	czarna flaga|flaga|na wietrze|żałoba
+🇵🇱	flaga: Polska|flaga|Polska
+🇪🇺	flaga: Unia Europejska|flaga|Unia Europejska
+🇩🇪	flaga: Niemcy|flaga|Niemcy
+🇬🇧	flaga: Wielka Brytania|flaga|Wielka Brytania|Anglia
+🇺🇸	flaga: Stany Zjednoczone|flaga|Stany Zjednoczone|USA|Ameryka
+🇺🇦	flaga: Ukraina|flaga|Ukraina
+🇫🇷	flaga: Francja|flaga|Francja
+🇪🇸	flaga: Hiszpania|flaga|Hiszpania
+🇮🇹	flaga: Włochy|flaga|Włochy
+🇳🇱	flaga: Holandia|flaga|Holandia
+🇨🇿	flaga: Czechy|flaga|Czechy
+🇸🇰	flaga: Słowacja|flaga|Słowacja
+🇱🇹	flaga: Litwa|flaga|Litwa
+🇳🇴	flaga: Norwegia|flaga|Norwegia
+🇸🇪	flaga: Szwecja|flaga|Szwecja
+🇮🇪	flaga: Irlandia|flaga|Irlandia

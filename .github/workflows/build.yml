@@ -1,0 +1,149 @@
+name: Build APK
+# Propozycje zmian z zewnątrz (pull request) uruchamiają tylko testy. Klucz wydań widzi wyłącznie gałąź main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  # Odcisk certyfikatu klucza wydań (publiczny). APK podpisany czymkolwiek innym nie przejdzie.
+  ODCISK: 244fe0e4ce260c6df829d54aa820de55d889c665d25cb025d8366a5ae2b6ffa7
+jobs:
+  # Testy osobno, bez klucza wydań: biblioteki testowe nigdy nie są na tej samej maszynie co klucz.
+  # Bez wspólnej pamięci podręcznej, żeby nic z tego zadania nie trafiło do builda.
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: "8.9"
+          cache-disabled: true
+      - run: gradle :app:testDebugUnitTest --stacktrace
+
+  build:
+    needs: tests
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.files.outputs.tag }}
+    steps:
+      # Akcje przypięte do konkretnych commitów: w tym zadaniu jest klucz wydań, a tag ktoś mógłby podmienić.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: "8.9"
+      - name: Kod sieciowy tylko w pakiecie ota
+        run: |
+          BAD=$(grep -rlE 'java\.net|javax\.net|URLConnection|Socket|WebView|DownloadManager' app/src/main/java | grep -v '/ota/' || true)
+          if [ -n "$BAD" ]; then echo "Kod sieciowy poza pakietem ota:"; echo "$BAD"; exit 1; fi
+      - name: Zakaz logowania
+        run: |
+          if grep -rnE '\bLog\.[vdiwe]\(|println\(|printStackTrace' app/src/main/java; then
+            echo "Klawiatura nie może niczego logować!"; exit 1
+          fi
+      - name: Klucz podpisu z sekretów
+        env:
+          KLUCZ: ${{ secrets.NIVERTYPE_KLUCZ }}
+          HASLO: ${{ secrets.NIVERTYPE_HASLO }}
+        run: |
+          if [ -z "$KLUCZ" ]; then echo "::error::Brak sekretu NIVERTYPE_KLUCZ w ustawieniach repo"; exit 1; fi
+          if [ -z "$HASLO" ]; then echo "::error::Brak sekretu NIVERTYPE_HASLO w ustawieniach repo"; exit 1; fi
+          # Spacje i złamania linii z kopiowania na telefonie nie przeszkadzają.
+          if ! printf '%s' "$KLUCZ" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/klucz.p12" 2>/dev/null; then
+            echo "::error::NIVERTYPE_KLUCZ jest uszkodzony (wklej całą długą linię jeszcze raz)"; exit 1
+          fi
+          HASLO=$(printf '%s' "$HASLO" | tr -d ' \r\n\t')
+          if ! keytool -list -keystore "$RUNNER_TEMP/klucz.p12" -storetype pkcs12 -storepass "$HASLO" -alias klawiatura > /dev/null 2>&1; then
+            echo "::error::Hasło NIVERTYPE_HASLO nie pasuje do klucza albo klucz jest niepełny"; exit 1
+          fi
+          echo "NIVERTYPE_KLUCZ_PLIK=$RUNNER_TEMP/klucz.p12" >> "$GITHUB_ENV"
+          echo "::add-mask::$HASLO"
+          echo "NIVERTYPE_HASLO=$HASLO" >> "$GITHUB_ENV"
+      - run: gradle :app:assembleRelease --stacktrace
+      - name: Usuń klucz z dysku
+        if: always()
+        run: rm -f "$RUNNER_TEMP/klucz.p12"
+      - name: Sprawdź, że APK ma dokładnie te uprawnienia, co trzeba
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          APK=app/build/outputs/apk/release/app-release.apk
+          "$AAPT" dump permissions "$APK"
+          GOT=$("$AAPT" dump permissions "$APK" | grep -o "uses-permission: name='[^']*'" | sed "s/.*name='//; s/'//" | sort)
+          WANT=$(printf '%s\n' \
+            android.permission.ACCESS_NETWORK_STATE \
+            android.permission.INTERNET \
+            android.permission.POST_NOTIFICATIONS \
+            android.permission.RECEIVE_BOOT_COMPLETED \
+            android.permission.RECORD_AUDIO \
+            android.permission.REQUEST_INSTALL_PACKAGES \
+            android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION | sort)
+          if [ "$GOT" != "$WANT" ]; then
+            echo "APK ma inne uprawnienia niż oczekiwane:"; diff <(echo "$WANT") <(echo "$GOT"); exit 1
+          fi
+      - name: Sprawdź podpis i brak trybu debugowania
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          APK=app/build/outputs/apk/release/app-release.apk
+          "$BT/apksigner" verify --print-certs "$APK" | tee certs.txt
+          if [ "$(grep -c 'certificate SHA-256 digest' certs.txt)" != "1" ] || \
+             ! grep -qi "certificate SHA-256 digest: $ODCISK" certs.txt; then
+            echo "APK nie jest podpisany kluczem wydań!"; exit 1
+          fi
+          if "$BT/aapt2" dump badging "$APK" | grep -q "application-debuggable"; then
+            echo "APK ma włączony tryb debugowania!"; exit 1
+          fi
+      - name: Pliki do wydania
+        id: files
+        run: |
+          KB=$(grep -oP 'versionCode = \K\d+' app/build.gradle.kts)
+          VN=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          mkdir out
+          cp app/build/outputs/apk/release/app-release.apk "out/nivertype-$KB.apk"
+          sha256sum out/*.apk
+          # Lista zmian jest opisem wydania: klawiatura pokazuje ją przed instalacją.
+          grep -m1 '^# ' app/src/main/assets/zmiany.txt | grep -qF "($KB)" || { echo "::error::Brak opisu wersji $KB w zmiany.txt"; exit 1; }
+          cp app/src/main/assets/zmiany.txt out/
+          echo "tag=v$VN-b$KB" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Nivertype
+          path: out/
+
+  # Nowe wydanie tylko wtedy, gdy podbito versionCode (nowy tag). Z niego bierze OTA w klawiaturze.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: Nivertype
+          path: out
+      - name: Utwórz wydanie
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Wydanie $TAG już jest, pomijam."; exit 0
+          fi
+          gh release create "$TAG" out/*.apk --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Nivertype ${TAG%-b*}" --latest \
+            --notes-file out/zmiany.txt

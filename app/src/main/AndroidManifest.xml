@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Uprawnienia są tylko dla aktualizacji OTA. CI sprawdza, że lista jest dokładnie taka.
+  Kod sieciowy jest wyłącznie w pakiecie ota i działa w osobnym procesie ":ota";
+  proces klawiatury (usługa i ustawienia) z siecią się nie łączy.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Wymagane przez JobScheduler do warunku „jest sieć”. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Android 12+: kolejne aktualizacje bez pytania. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- Sprawdzanie w tle ma przetrwać restart telefonu. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Pisanie głosem. Dźwięk przetwarza systemowa usługa
+         rozpoznawania mowy, domyślnie tylko na telefonie; klawiatura go nie zapisuje. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Android 11+: bez tego usługa rozpoznawania mowy jest niewidoczna dla klawiatury. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight">
+
+        <activity
+            android:name=".SetupActivity"
+            android:exported="true"
+            android:theme="@style/Ustawienia">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".KeyboardService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+
+        <!-- Obrazy ze schowka: zamknięte, aplikacja dostaje dostęp tylko do wklejanego obrazu. -->
+        <provider
+            android:name=".ClipProvider"
+            android:authorities="app.nivert.keyboard.schowek"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- Aktualizacje: osobny proces, niedostępny z zewnątrz. -->
+        <activity
+            android:name=".ota.OtaActivity"
+            android:exported="false"
+            android:label="Aktualizacje"
+            android:process=":ota"
+            android:theme="@style/Ustawienia" />
+
+        <service
+            android:name=".ota.OtaJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:process=":ota" />
+
+        <receiver
+            android:name=".ota.InstallReceiver"
+            android:exported="false"
+            android:process=":ota" />
+    </application>
+</manifest>
