@@ -93,6 +93,32 @@ class LanguageTest : ServiceCase() {
         assertEquals("don't ", t())
     }
 
+    @Test fun gramatykaPoAngielsku() {
+        angielski()
+        for ((typed, good) in listOf(
+            "she dont know " to "She doesn't know ",
+            "did you went there " to "Did you go there ",
+            "but i going home " to "But I'm going home ",
+            "i have went there " to "I have gone there ",
+            "He go to work " to "He goes to work ",
+            "i didnt saw him " to "I didn't see him ",
+            "it takes a hour " to "It takes an hour ",
+        )) {
+            field(zwykle)
+            type(typed)
+            assertEquals(good.lowercase(), t().lowercase())
+        }
+        // Cofnięta poprawka zostaje cofnięta.
+        field(zwykle)
+        type("she go ")
+        assertEquals("she goes ", t().lowercase())
+        s.onBackspace(false)
+        assertEquals("she go", t().lowercase().trim())
+        if (!t().endsWith(" ")) type(" ")
+        type("home ")
+        assertEquals("she go home ", t().lowercase())
+    }
+
     @Test fun slownikiSieNieMieszaja() {
         val polski = pack
         type("ze ")

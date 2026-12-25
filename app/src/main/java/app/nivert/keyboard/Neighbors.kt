@@ -85,7 +85,7 @@ class Neighbors(private val data: ByteArray) {
  * i jedno przed nimi. Porównuje, jak często tekst wygląda tak jak wpisany, a jak często tak jak po poprawce,
  * i odejmuje karę za założenie, że ktoś się pomylił.
  */
-class ContextFixer(private val dict: Dictionary, private val near: Neighbors, private val agreement: Agreement? = null) {
+class ContextFixer(private val dict: Dictionary, private val near: Neighbors, private val agreement: Grammar? = null) {
 
     /** Dwa słowa, które powinny być jednym: „w między czasie”. */
     fun join(before: String, a: String, b: String): String? = agreement?.join(before, a, b)
@@ -179,8 +179,8 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
         typedA: String = a, typedB: String = b,
     ): Pair<String, String>? {
         agreement?.fix(before, a, b, keepA, keepB)?.let { return it }
-        // Końcówka poprawiona z odmiany zostaje: następne słowo nie ma z „kroplą” zrobić z powrotem „kropla”.
-        val inflected = agreement != null && typedA != a && typedA.endsWith("a") && a.dropLast(1) == typedA.dropLast(1) && (a.endsWith("ą") || a.endsWith("ę"))
+        // Końcówka poprawiona z odmiany zostaje.
+        val inflected = agreement?.settled(typedA, a) == true
         val first = before.isEmpty()
         val hb = if (first) 0 else Neighbors.hash(before)
         val cb = if (first) 0f else near.word(hb)
@@ -224,6 +224,8 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
             val accusative = b.length > 4 && b.endsWith("ę") && !(b.endsWith("ję") && b[b.length - 3] in "aeuyi")
             return if (a == "tą" && !keepA && accusative && before !in WITH && dict.contains(b)) "tę" to b else null
         }
+        // „she dont” -> „she doesn't”: wybór między literówkami nie może wrócić do „don't”, skoro reguła znów by je zmieniła.
+        if (ba !== left[0] && agreement?.fix("", before, ba.word)?.second == a) return if (bb === right[0]) null else a to bb.word
         return ba.word to bb.word
     }
 

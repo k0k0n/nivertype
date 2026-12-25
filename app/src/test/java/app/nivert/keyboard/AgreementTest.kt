@@ -35,6 +35,8 @@ class AgreementTest {
             "jakąś delikatną animacja" to "jakąś delikatną animację",
             "dodajmy druga ikonkę" to "dodajmy drugą ikonkę",
             "zmień ta animację" to "zmień tę animację",
+            "dodajmy bramkę zabezpieczająca" to "dodajmy bramkę zabezpieczającą",
+            "dodałem ta informacje" to "dodałem tę informację",
             "trzeba zmniejszyć ta mleczność" to "trzeba zmniejszyć tę mleczność",
             "muszę wykorzystać ta możliwość" to "muszę wykorzystać tę możliwość",
             "wszystko jest że sobą spójne" to "wszystko jest ze sobą spójne",

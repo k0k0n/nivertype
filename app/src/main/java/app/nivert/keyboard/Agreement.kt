@@ -7,7 +7,7 @@ package app.nivert.keyboard
  * jakie inne końcówki słowa są w słowniku: „nowa” ma „nowej” i „nowych”, a „mapa” ma „mapę” i „mapą”.
  * [wrong]: słowa, przy których ten domysł zawodzi (`zgoda.txt`, buduje `tools/zgoda.py`).
  */
-class Agreement(private val dict: Dictionary, private val near: Neighbors, private val wrong: Set<String>) {
+class Agreement(private val dict: Dictionary, private val near: Neighbors, private val wrong: Set<String>) : Grammar {
 
     /** „nowa”, „moja”, „druga”: przymiotnik w mianowniku. */
     private fun adjective(w: String): Boolean {
@@ -42,7 +42,7 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
     private fun leansTo(prev: String, stem: String) = pair(prev, stem + "ą") - pair(prev, stem + "ę")
 
     /** [before]: słowo przed nimi albo "", wszystko małymi literami. Zwraca poprawioną parę albo null. */
-    fun fix(before: String, a: String, b: String, keepA: Boolean = false, keepB: Boolean = false): Pair<String, String>? {
+    override fun fix(before: String, a: String, b: String, keepA: Boolean, keepB: Boolean): Pair<String, String>? {
         if (!keepB) {
             val s = b.dropLast(1)
             // „z moja” -> „z moją”, „pod kropla” -> „pod kroplą”: po tych przyimkach nigdy nie ma mianownika.
@@ -57,7 +57,11 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
                 return a to s + if (before == "z" || before == "ze" || before in WITH && lean > -EVEN || before in BEING || lean > SURE) "ą" else "ę"
             }
         }
+        // „bramkę zabezpieczająca” -> „bramkę zabezpieczającą”.
+        if (!keepB && b.length > 5 && b.endsWith("ąca") && a.length > 3 && (a.endsWith("ę") || a.endsWith("ą")) && noun(a.dropLast(1) + "a") && adjective(b)) return a to b.dropLast(1) + "ą"
         if (keepA) return null
+        // „ta informacje” -> „tę informację”.
+        if (!keepB && a == "ta" && b.length > 4 && b.endsWith("e") && noun(b.dropLast(1) + "a")) return "tę" to b.dropLast(1) + "ę"
         // „popupu o góry” -> „u góry”, ale „chodzi o góry” zostaje.
         if (a == "o" && b == "góry" && !together(before, a)) return "u" to b
         // „druga ikonkę” -> „drugą ikonkę”, „ta animację” -> „tę animację”.
@@ -73,7 +77,11 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
     }
 
     /** „w między czasie” -> „w międzyczasie”. Zwraca słowo, w które sklejają się oba. */
-    fun join(before: String, a: String, b: String): String? =
+    /** Następne słowo nie ma z „kroplą” zrobić z powrotem „kropla”. */
+    override fun settled(typed: String, now: String) =
+        typed != now && (typed.endsWith("a") || typed.endsWith("e")) && now.dropLast(1) == typed.dropLast(1) && (now.endsWith("ą") || now.endsWith("ę"))
+
+    override fun join(before: String, a: String, b: String): String? =
         if (before == "w" && a == "między" && b in TIME) "międzyczasie" else null
 
     companion object {
