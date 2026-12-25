@@ -71,9 +71,9 @@ abstract class ServiceCase {
     }
 
     /** Następne słowa i poprawki z kontekstu. Bez tego działa sam słownik. */
-    fun kontekst() {
-        pack.ustaw("next", next)
-        pack.ustaw("fixer", fixer)
+    fun kontekst(p: Any = pack) {
+        p.ustaw("next", next)
+        p.ustaw("fixer", fixer)
     }
 
     /** Nowe pole tekstowe z kursorem na końcu [text]. */

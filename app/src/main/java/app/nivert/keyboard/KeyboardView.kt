@@ -588,7 +588,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         } else {
             Layouts.build(page, width.toFloat(), strip, rowH, gapX, gapY,
                 // Dyktowanie wpisuje do aplikacji, nie do szukania.
-                if (searchMode) prefs.bottom.without(Extra.MIC) else prefs.bottom, digitsH, prefs.lang)
+                if (searchMode) prefs.bottom.without(Extra.MIC) else prefs.bottom, digitsH, keysLang)
         }
         checkStrip()
         if (height > 0 && height != wantedHeight()) requestLayout()
@@ -818,6 +818,13 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         }
     }
 
+    /** Przy obu językach naraz polskie litery pod przytrzymaniem zostają także wtedy, gdy główny jest angielski. */
+    private val keysLang get() = if (prefs.bilingual) Lang.PL else prefs.lang
+
+    /** Obok nazwy głównego języka skrót drugiego: „Polski + EN”. */
+    private fun spaceName(l: Lang) =
+        if (!prefs.bilingual) l.title else l.title + prefs.langs.filter { it != l }.joinToString("") { " + " + it.code.uppercase() }
+
     private fun canChangeLang() = prefs.langs.size > 1 && !searchMode && !clipMode
 
     /** W lewo: następny język (1), w prawo: poprzedni (-1), za krótki ruch: zwykła spacja (0). */
@@ -1026,7 +1033,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
 
     private fun armVariants(p: Press) {
         stopTimer(p)
-        val list = TextLogic.variantsOf(p.key.label, digits = digitsH == 0f, prefs.lang)
+        val list = TextLogic.variantsOf(p.key.label, digits = digitsH == 0f, keysLang)
         if (list.isEmpty()) return
         after(p, 320) { openVariants(p, list) }
     }
@@ -1916,7 +1923,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         if (p == null && left <= 0f) langOld = null
         fun name(l: Lang, where: Float) {
             val seen = (1 - Math.abs(where)).coerceIn(0f, 1f)
-            if (seen > 0f) text(c, l.title, x + where * half, k.cy, 14f, mix(theme.text and 0x00FFFFFF, theme.text, labels * 0.55f * seen))
+            if (seen > 0f) text(c, spaceName(l), x + where * half, k.cy, 14f, mix(theme.text and 0x00FFFFFF, theme.text, labels * 0.55f * seen))
         }
         c.save()
         c.clipRect(k.l, k.t, k.r, k.b)

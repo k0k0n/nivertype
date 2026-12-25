@@ -119,6 +119,58 @@ class LanguageTest : ServiceCase() {
         assertEquals("she go home ", t().lowercase())
     }
 
+    private fun oba(glowny: String = "pl,en") {
+        ustawienie(Settings.BILINGUAL, true)
+        jezyki(glowny)
+        czekajAz("oba języki") {
+            val drugi = s.pole("second")
+            // Baza testów czyści polski kontekst, więc wkładamy go z powrotem.
+            if (drugi != null) for (p in listOf(pack, drugi)) if (p.pole("lang") == Lang.PL && p.pole("fixer") == null) kontekst(p)
+            drugi != null && listOf(pack, drugi).all { it.pole("dict") != null && it.pole("fixer") != null && it.pole("next") != null }
+        }
+    }
+
+    @Test fun obaJezykiNaraz() {
+        oba()
+        for ((typed, good) in listOf(
+            "ide na meeting " to "idę na meeting ",
+            "ide na meetnig " to "idę na meeting ",
+            "musze wyslac feedback do klienta " to "muszę wysłać feedback do klienta ",
+            "napisalem mu see you tomorow " to "napisałem mu see you tomorrow ",
+            "i think its broken " to "I think it's broken ",
+            "zolty kot i pies " to "żółty kot i pies ",
+            "i dont know why ale zrob to dzis " to "I don't know why ale zrób to dziś ",
+            "wiec " to "więc ", "woec " to "więc ", "czrmu " to "czemu ",
+        )) {
+            field(zwykle)
+            type(typed)
+            assertEquals(good.lowercase(), t().lowercase().replace(",", ""))
+        }
+        assertEquals("spacja dalej pokazuje główny język", Lang.PL, s.pole("base"))
+    }
+
+    @Test fun obaZGlownymAngielskim() {
+        oba("en,pl")
+        for ((typed, good) in listOf(
+            "she dont like pierogi " to "she doesn't like pierogi ",
+            "do you know co to znaczy " to "do you know co to znaczy ",
+            "dziekuje i do zobaczenia " to "dziękuję i do zobaczenia ",
+        )) {
+            field(zwykle)
+            type(typed)
+            assertEquals(good, t().lowercase())
+        }
+    }
+
+    @Test fun wylaczoneObaNicNieZmieniaja() {
+        jezyki("pl,en")
+        assertEquals(null, s.pole("second"))
+        oba()
+        ustawienie(Settings.BILINGUAL, false)
+        assertEquals(null, s.pole("second"))
+        assertEquals(Lang.PL, lang())
+    }
+
     @Test fun slownikiSieNieMieszaja() {
         val polski = pack
         type("ze ")

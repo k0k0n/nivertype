@@ -60,6 +60,8 @@ data class Prefs(
     /** Języki pisania, zawsze co najmniej jeden, i ten, w którym się teraz pisze. */
     val langs: List<Lang> = listOf(Lang.PL),
     val lang: Lang = langs.first(),
+    /** Oba języki naraz: język rozpoznajemy przy każdym słowie, a [lang] to ten główny. */
+    val bilingual: Boolean = false,
 )
 
 object Settings {
@@ -132,6 +134,7 @@ object Settings {
     /** Włączone języki pisania (kody po przecinku) i bieżący. */
     const val LANGS = "jezyki"
     const val LANG = "jezyk"
+    const val BILINGUAL = "dwa_jezyki_naraz"
 
     fun langs(sp: SharedPreferences): List<Lang> =
         sp.getString(LANGS, null)?.split(',')?.mapNotNull(Lang::of)?.distinct()?.sorted()?.ifEmpty { null } ?: listOf(Lang.PL)
@@ -166,6 +169,7 @@ object Settings {
         return Prefs(
             langs = langs,
             lang = Lang.of(sp.getString(LANG, null))?.takeIf { it in langs } ?: langs.first(),
+            bilingual = langs.size > 1 && sp.getBoolean(BILINGUAL, d.bilingual),
             suggestions = sp.getBoolean(SUGGESTIONS, d.suggestions),
             heightPct = sp.getInt(HEIGHT, d.heightPct).coerceIn(MIN_HEIGHT, MAX_HEIGHT),
             vibrate = sp.getBoolean(VIBRATE, d.vibrate),

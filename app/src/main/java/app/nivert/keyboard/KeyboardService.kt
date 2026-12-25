@@ -91,6 +91,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private val packs = EnumMap<Lang, Pack>(Lang::class.java)
     private var pack = Pack(Lang.PL)
     private val lang get() = pack.lang
+    /** Język wybrany na spacji. Przy dwóch językach naraz [pack] zmienia się ze słowa na słowo, a ten zostaje. */
+    private var base = Lang.PL
+    /** Drugi język, gdy piszemy w obu naraz. */
+    private var second: Pack? = null
     private val dict get() = pack.dict
     private val fixer get() = pack.fixer
     private val next get() = pack.next
@@ -164,7 +168,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             view?.setRecentEmoji(emptyList())
         }
         prefs = Settings.load(sp)
-        if (prefs.lang != lang) switchTo(prefs.lang)
+        if (prefs.lang != base || prefs.bilingual != (second != null)) switchTo(prefs.lang)
         if (prefs.langs != emojiLangs) loadEmoji()
         if (!prefs.clipboard) clips.clear()
         if (!prefs.clipboard || key == Settings.SHOTS || key == Settings.SHOTS_HINT) showClips()
@@ -180,7 +184,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         prefs = Settings.load(sp)
         sp.registerOnSharedPreferenceChangeListener(onPrefs)
         Thread { userFile.let { if (it.exists()) user = UserWords.parse(it.readText()) } }.start()
-        pack = load(prefs.lang)
+        switchTo(prefs.lang)
         loadShortcuts()
         // Obrazy z poprzedniego uruchomienia nie mają już wpisu w historii.
         ClipProvider.dir(this).deleteRecursively()
@@ -215,7 +219,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     /** Zmiana języka pisania: to, co pamiętamy o bieżącym słowie, dotyczyło poprzedniego. */
     private fun switchTo(l: Lang) {
         endVoice()
+        base = l
         pack = load(l)
+        second = if (prefs.bilingual) prefs.langs.firstOrNull { it != l }?.let(::load) else null
         lastFix = null
         swiped = null
         swipedWord = null
@@ -412,7 +418,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             return   // spacja za znakiem dalej jest nasza
         }
         val smart = if (prefs.smartPunctuation && isPlainText())
-            TextLogic.smartPunctuation(text, ic.getTextBeforeCursor(1, 0), lang) else null
+            TextLogic.smartPunctuation(text, ic.getTextBeforeCursor(1, 0), if (second != null && text == "'") Lang.EN else lang) else null
         if (smart != null) {
             ic.beginBatchEdit()
             if (smart.delete > 0) ic.deleteSurroundingText(smart.delete, 0)
@@ -950,9 +956,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     /** Mówimy w tym języku, w którym się pisze. Odmiana angielskiego z listy języków telefonu, a bez niej amerykańska. */
     private fun voiceLanguage(): String {
-        if (lang == Lang.PL) return "pl-PL"
+        if (base == Lang.PL) return "pl-PL"
         val mine = resources.configuration.locales
-        return (0 until mine.size()).map { mine[it] }.firstOrNull { it.language == lang.code && it.country.isNotEmpty() }?.toLanguageTag() ?: "en-US"
+        return (0 until mine.size()).map { mine[it] }.firstOrNull { it.language == base.code && it.country.isNotEmpty() }?.toLanguageTag() ?: "en-US"
     }
 
     private fun voiceIntent(offline: Boolean) = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -1019,7 +1025,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
                 12, 13 -> {
                     // Brak modelu języka na telefonie: Android 13+ może go pobrać.
                     if (Build.VERSION.SDK_INT >= 33) downloadModel()
-                    t(R.string.no_speech_model_on_this_phone, lang.title)
+                    t(R.string.no_speech_model_on_this_phone, base.title)
                 }
                 SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> t(R.string.no_network_for_speech_recognition)
                 else -> t(R.string.couldnt_recognize_the_speech)
@@ -1217,6 +1223,39 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         next?.follows(a, b) == true || prefs.context && fixer?.joins(a, b) == true
     }
 
+    /** Oba słowniki, gdy piszemy w dwóch językach naraz i oba już są wczytane. */
+    private fun both(): TwoLanguages? {
+        val m = packs[base]?.dict ?: return null
+        val o = second?.dict ?: return null
+        return two?.takeIf { it.first === m && it.second === o }?.third ?: TwoLanguages(m, o).also { two = Triple(m, o, it) }
+    }
+    private var two: Triple<Dictionary, Dictionary, TwoLanguages>? = null
+
+    /** Wybiera język dla słowa [word], którym kończy się [before]. Przy jednym języku nic nie robi. */
+    private fun follow(before: CharSequence?, word: String) {
+        val t = both() ?: return
+        val m = packs[base] ?: return
+        pack = if (t.isMain(TwoLanguages.lastWords(before?.dropLast(word.length) ?: ""), word)) m else second ?: m
+    }
+
+    private fun otherPack(): Pack? = if (second == null) null else if (pack === second) packs[base] else second
+
+    /** Autokorekta w języku słowa. Gdy tam nic nie pasuje, próbujemy drugiego: „idę na meetnig”. */
+    private fun correctWord(typed: String, before: CharSequence?, deep: Boolean): String? {
+        val d = dict ?: return null
+        val learned = if (prefs.learning) user else null
+        val start = sentenceStart(before, typed)
+        d.correct(typed, learned, kept, start, deep, follows, fits(before, typed))?.let { return it }
+        val o = otherPack() ?: return null
+        val e = o.dict ?: return null
+        if (typed.length < 4 || d.contains(typed) || d.isFoldTwin(typed) || e.contains(typed)) return null
+        val was = pack
+        pack = o
+        val fixed = e.correct(typed, learned, kept, start, deep, follows, fits(before, typed))
+        if (fixed == null) pack = was
+        return fixed
+    }
+
     private fun correctOn() = suggestOn && prefs.autoCorrect && !hasSelection
 
     /** Jak słowa pasują do poprzedniego: [before] kończy się słowem [word]. */
@@ -1231,13 +1270,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         if (ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true) return null
         val before = ic.getTextBeforeCursor(48, 0)
         val typed = Words.currentWord(before)
+        follow(ic.getTextBeforeCursor(96, 0), typed)
         if (Words.inAddress(before, typed)) return null
         // Skrót ma pierwszeństwo i działa także przy wyłączonej autokorekcie.
         shortcut(typed)?.let { return typed to it }
         if (!correctOn() || typed == swipedWord) return null
-        val d = dict ?: return null
-        val fixed = d.correct(typed, if (prefs.learning) user else null, kept, sentenceStart(before, typed), pair = follows, fits = fits(before, typed))
-            ?: return null
+        val fixed = correctWord(typed, before, deep = true) ?: return null
         return typed to fixed
     }
 
@@ -1256,6 +1294,19 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val tail = "$a $b"
         // Tekst czytany od środka słowa: nie wiadomo, co było przed nim.
         if (text.length == 128 && tail.length + before.length + 1 >= 128) return null
+        both()?.let { two ->
+            val inMain = pack !== second
+            if (two.foreign(before, inMain)) return null
+            if (a == "i" && lang == Lang.EN && !two.foreign(b, inMain) && two.foreign(b, !inMain) && a !in kept) {
+                // „i” wpisane, zanim było wiadomo, że to angielski.
+                ic.beginBatchEdit()
+                ic.deleteSurroundingText(tail.length, 0)
+                ic.commitText("I $b", 1)
+                ic.endBatchEdit()
+                return Fix(tail, "I $b", sep, listOf(a))
+            }
+            if (two.foreign(a, inMain) || two.foreign(b, inMain)) return null
+        }
         val firstA = originals.lastOrNull { it.first == a.lowercase() }?.second
         val firstB = last?.takeIf { it.second == b }?.first
         fun keep(w: String, first: String?, start: Boolean): Boolean {
@@ -1378,14 +1429,18 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     override fun onSwipe(path: List<Pt>, keys: Map<Char, Pt>, keyW: Float, capital: Boolean) {
         endVoice()
         typing()
-        val d = dict ?: return
         val ic = currentInputConnection ?: return
+        follow(ic.getTextBeforeCursor(96, 0), "")
+        val d = dict ?: return
         // Poprzednie słowo pomaga wybrać między podobnymi ruchami. Czytane na chwilę, nigdzie nie zapisywane.
         val before = Words.wordBeforeSwipe(ic.getTextBeforeCursor(48, 0))
         val expected = if (before.isEmpty()) emptyList()
         else next?.suggest(before, if (prefs.learnPairs) pairs else null, Swipe.EXPECTED).orEmpty()
         val fits = if (prefs.context) fixer?.fits(before) else null
-        val found = Swipe.decode(path, keys, keyW, d, limit = 3, expected = expected, fits = fits).map(d::display)
+        val own = Swipe.decode(path, keys, keyW, d, limit = 3, expected = expected, fits = fits).map(d::display)
+        // Najlepsze słowo z drugiego języka czeka w pasku.
+        val alien = otherPack()?.dict?.let { o -> Swipe.decode(path, keys, keyW, o, limit = 1).map(o::display) }.orEmpty()
+        val found = (own.take(if (alien.isEmpty()) 3 else 2) + alien).distinctBy { it.lowercase() }
         if (found.isEmpty()) return
         lastSpace = 0
         lastFix = null
@@ -1416,7 +1471,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         if (ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true) return
         val before = ic.getTextBeforeCursor(48, 0)
         val w = Words.currentWord(before)
-        if (w.length >= 2 && !Words.inAddress(before, w) && !d.contains(w) && !d.isFoldTwin(w) && !d.isClearSlip(w)) user.learn(w)
+        if (w.length >= 2 && !Words.inAddress(before, w) && !d.contains(w) && !d.isFoldTwin(w) && !d.isClearSlip(w) &&
+            otherPack()?.dict?.let { it.contains(w) || it.isFoldTwin(w) || it.isClearSlip(w) } != true) user.learn(w)
     }
 
     /** Para „poprzednie słowo -> to słowo” po spacji. Tylko znane słowa, żeby nie uczyć się literówek. */
@@ -1473,8 +1529,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val v = view ?: return
         target = null
         main.removeCallbacks(showTarget)
-        val d = dict
         val ic = currentInputConnection
+        if (second != null) ic?.getTextBeforeCursor(96, 0)?.let { follow(it, Words.currentWord(it)) }
+        val d = dict
         v.setSwipeEnabled(suggestOn && prefs.swipe && d != null)
         // Ikony: w hasłach ich nie ma. Przy pustym pasku tylko między słowami, żeby nie migały.
         val tools = if (!prefs.tools || isPassword()) emptyList() else if (hasSelection) Tool.selection else Tool.idle
@@ -1522,10 +1579,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             if (s.word == word) { v.setSuggestions(s.alternatives); return }
         }
         val learned = if (prefs.learning) user else null
-        val list = d.suggest(word, learned = learned)
+        val list = d.suggest(word, learned = learned).let { l ->
+            val o = otherPack()?.dict ?: return@let l
+            // Trzecie miejsce dla drugiego języka, a gdy w tym nic nie pasuje, to całe.
+            (l.take(2) + o.suggest(word, learned = learned).map(o::display).filter { x -> l.none { it.equals(x, true) } } + l.drop(2)).distinct().take(3)
+        }
         // Autokorekta czeka na spację: poprawka na środku, wpisane słowo po lewej.
         val fix = if (Words.inAddress(before, word)) null else shortcut(word)
-            ?: if (correctOn()) d.correct(word, learned, kept, sentenceStart(before, word), deep = false, pair = follows, fits = fits(before, word)) else null
+            ?: if (correctOn()) correctWord(word, before, deep = false) else null
         if (fix != null) v.setSuggestions((listOf(fix) + list.filter { it != fix }).take(2), word)
         else v.setSuggestions(list)
     }

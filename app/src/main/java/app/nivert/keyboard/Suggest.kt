@@ -716,7 +716,6 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
     @PublishedApi internal fun lengthAt(i: Int) = lengths[i].toInt()
     @PublishedApi internal fun fits(i: Int, tails: BooleanArray) = lengths[i] >= 2 && ends[i].code < 128 && tails[ends[i].code]
 
-    /** Ranga słowa w słowniku (0 = najczęstsze) albo -1. */
     /** Jeden chybiony klawisz od bardzo częstego słowa: „woec”, „czrmu”. Takich słów nie uczymy się same z siebie. */
     fun isClearSlip(word: String): Boolean {
         val low = Words.lower(word)
@@ -729,6 +728,16 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         return false
     }
 
+    /** Miejsce najczęstszego słowa o tych samych literach bez ogonków i apostrofu („zolty”, „dont”) albo -1. */
+    fun foldRank(word: String): Int {
+        val key = Words.fold(Words.lower(word))
+        var i = lowerBound(key)
+        var best = -1
+        while (i < keys.size && keys[i] == key) { val r = ranks[i++]; if (best < 0 || r < best) best = r }
+        return best
+    }
+
+    /** Ranga słowa w słowniku (0 = najczęstsze) albo -1. */
     fun rankOf(word: String): Int {
         val low = Words.lower(word)
         val key = Words.fold(low)

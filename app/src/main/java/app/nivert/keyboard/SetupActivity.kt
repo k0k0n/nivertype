@@ -311,6 +311,9 @@ class SetupActivity : Activity() {
                 fill()
             }
         }
+        if (on.size > 1) screen.group(footer = t(R.string.both_languages_footer)) {
+            toggle(t(R.string.both_languages_at_once), Settings.load(sp).bilingual) { put(Settings.BILINGUAL, it) }
+        }
         tryIt()
     }
 

@@ -373,4 +373,6 @@
     <string name="with_two_languages_swipe_the">Turn on a second language, then swipe the space bar to switch between them.</string>
     <string name="at_least_one_stays_on">one language always stays on</string>
     <string name="english_words_and_spelling_scowl">English words and spelling: SCOWL (Kevin Atkinson), with its own permissive license; frequencies from FrequencyWords and wordfreq.</string>
+    <string name="both_languages_at_once">Both languages at once</string>
+    <string name="both_languages_footer">Mix them in one message: the keyboard works out the language of every word and corrects it with the right dictionary. When a word exists in both, the words before it decide, and at the start, the language shown on the space bar.</string>
 </resources>

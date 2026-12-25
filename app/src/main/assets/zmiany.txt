@@ -1,3 +1,17 @@
+# 1.2.0 (65)
+- Oba języki naraz: mieszaj polski z angielskim w jednej wiadomości, bez przełączania. Klawiatura rozpoznaje język każdego słowa. Włączysz to w Ustawienia → Języki pisania.
+- Angielska gramatyka: „she don't” zmieni się w „she doesn't”, „did you went” w „did you go”, „I have went” w „I have gone”, a „a hour” w „an hour”.
+- Literówka wpisana kilka razy nie jest już uznawana za nowe słowo: „woec” to zawsze „więc”.
+- Przecinek przed „ale” także po „więc”.
+- Lepsza odmiana: „bramkę zabezpieczająca” i „ta informacje” poprawiają się same.
+
+English:
+* Both languages at once: mix Polish and English in one message without switching. The keyboard works out the language of every word. Turn it on in Settings → Typing languages.
+* English grammar: “she don't” becomes “she doesn't”, “did you went” becomes “did you go”, “I have went” becomes “I have gone” and “a hour” becomes “an hour”.
+* A typo you make a few times is no longer taken for a new word.
+* In Polish, a comma before “ale” also goes in after “więc”.
+* Better word endings in Polish.
+
 # 1.1.0 (64)
 - Pisanie po angielsku: osobny słownik, autokorekta, następne słowa, pisanie gestem i dyktowanie. Włączysz je w Ustawienia → Języki pisania.
 - Przy dwóch językach nazwa bieżącego jest na spacji. Przesuń po niej palcem w lewo albo w prawo, żeby zmienić język. Przytrzymanie dalej przesuwa kursor.
