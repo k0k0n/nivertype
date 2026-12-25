@@ -10,7 +10,7 @@ class NeighborsTest {
     companion object {
         private val d = Dictionary.parse(File("src/main/assets/slowa.txt").readText())
         private val near = Neighbors(File("src/main/assets/kontekst.bin").readBytes())
-        private val f = ContextFixer(d, near, Agreement(d, near, File("src/main/assets/zgoda.txt").readLines().toSet()))
+        private val f = ContextFixer(d, near, Agreement(d, near, File("src/main/assets/zgoda.txt").readLines().toSet()), SentenceShape(File("src/main/assets/zdanie.bin").readBytes()))
         private val pairs = NextWords.parse(File("src/main/assets/pary.txt").readBytes())
     }
 
@@ -130,7 +130,7 @@ class NeighborsTest {
         assertEquals("gdy", fix("", "gdt"))
         // Dopóki nic nie wiemy o poprzednim słowie, wybór jest taki sam jak bez niego.
         assertEquals(d.correct("jrdnej"), fix("qqq", "jrdnej"))
-        assertNull(f.fits(""))
+        assertNull("bez wzorców zdań początek nic nie mówi", ContextFixer(d, near).fits(""))
         for (w in listOf("nwm", "pzdr", "btw", "tzn", "pdf", "jbc", "mgr")) assertNull(w, fix("to", w))
         assertNull(fix("to", "wyglądowo"))
     }

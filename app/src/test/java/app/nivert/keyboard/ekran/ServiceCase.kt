@@ -21,6 +21,7 @@ import app.nivert.keyboard.KeyboardService
 import app.nivert.keyboard.KeyboardView
 import app.nivert.keyboard.Neighbors
 import app.nivert.keyboard.NextWords
+import app.nivert.keyboard.SentenceShape
 import app.nivert.keyboard.Settings
 
 /** Cała usługa klawiatury połączona z prawdziwym polem tekstowym. */
@@ -52,7 +53,7 @@ abstract class ServiceCase {
         val dict by lazy { Dictionary.parse(File("$ASSETS/slowa.txt").readText()) }
         private val next by lazy { NextWords.parse(File("$ASSETS/pary.txt").readBytes()) }
         private val fixer by lazy {
-            Neighbors(File("$ASSETS/kontekst.bin").readBytes()).let { ContextFixer(dict, it, Agreement(dict, it, File("$ASSETS/zgoda.txt").readLines().toSet())) }
+            Neighbors(File("$ASSETS/kontekst.bin").readBytes()).let { ContextFixer(dict, it, Agreement(dict, it, File("$ASSETS/zgoda.txt").readLines().toSet()), SentenceShape(File("$ASSETS/zdanie.bin").readBytes())) }
         }
     }
 

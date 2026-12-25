@@ -8,8 +8,10 @@ enum class Lang(
     val words: String, val next: String, val context: String,
     /** Nauczone pary osobno: „to” i „i” są w obu językach, ale idą po nich inne słowa. */
     val learnedPairs: String,
+    /** Wzorce zdań ([SentenceShape]), jeśli są. */
+    val shape: String? = null,
 ) {
-    PL("pl", "Polski", "slowa.txt", "pary.txt", "kontekst.bin", "pary_uzytkownika.txt"),
+    PL("pl", "Polski", "slowa.txt", "pary.txt", "kontekst.bin", "pary_uzytkownika.txt", "zdanie.bin"),
     EN("en", "English", "slowa_en.txt", "pary_en.txt", "kontekst_en.bin", "pary_uzytkownika_en.txt");
 
     /** Jednoliterowe słowa, które mogą być kawałkiem przy zgubionej spacji. */

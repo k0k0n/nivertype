@@ -58,7 +58,7 @@ class Neighbors(private val data: ByteArray) {
         private set
 
     companion object {
-        private const val PAIR_MIN = 3.585f     // log2(12)
+        const val PAIR_MIN = 3.585f     // log2(12)
         private const val WORD_MIN = 7.644f     // log2(200)
         private const val RARE_WORD = 6f
         private const val TOTAL = 28.87f        // log2 liczby wszystkich słów
@@ -85,7 +85,7 @@ class Neighbors(private val data: ByteArray) {
  * i jedno przed nimi. Porównuje, jak często tekst wygląda tak jak wpisany, a jak często tak jak po poprawce,
  * i odejmuje karę za założenie, że ktoś się pomylił.
  */
-class ContextFixer(private val dict: Dictionary, private val near: Neighbors, private val agreement: Grammar? = null) {
+class ContextFixer(private val dict: Dictionary, private val near: Neighbors, private val agreement: Grammar? = null, private val shape: SentenceShape? = null) {
 
     /** Dwa słowa, które powinny być jednym: „w między czasie”. */
     fun join(before: String, a: String, b: String): String? = agreement?.join(before, a, b)
@@ -137,17 +137,24 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
      * O ile bitów (log2) słowo jest częstsze po [prev] niż w ogóle; 0, gdy takiej pary nie znamy.
      * Do wyboru między kilkoma poprawkami literówki. Null: nie ma poprzedniego słowa.
      */
-    fun fits(prev: String): ((String) -> Float)? {
-        if (prev.isEmpty()) return null
+    fun fits(prev: String, prev2: String = ""): ((String) -> Float)? {
+        val like = shape?.fits(prev2.lowercase(), prev.lowercase())
+        if (prev.isEmpty()) return like?.let { l -> { w -> SHAPE * l(w) } }
         val h = Neighbors.hash(prev.lowercase())
         val c = near.word(h)
         return { w ->
             val x = Neighbors.hash(w)
             val n = near.word(x)
             val p = near.pair(h, x, c, n)
-            if (near.seen) p - near.chance(c, n) else 0f
+            val l = like?.invoke(w) ?: 0f
+            // Dwa częste słowa, które nigdy nie stały obok siebie („pisałem jestem”), raczej do siebie nie pasują.
+            if (near.seen) p - near.chance(c, n) + SHAPE_SEEN * l
+            else SHAPE * l - if (like == null || w in SentenceShape.CLAUSE) 0f else ABSENT * (near.chance(c, n) - Neighbors.PAIR_MIN).coerceIn(0f, ABSENT_MAX)
         }
     }
+
+    /** Sam wzorzec zdania, bez par słów. */
+    fun like(prev: String, prev2: String): ((String) -> Float)? = shape?.fits(prev2.lowercase(), prev.lowercase())
 
     /** Czy [b] bywa zaraz po [a]. */
     fun together(a: String, b: String): Boolean {
@@ -265,5 +272,10 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
         const val MARGIN = 3f
         /** Do paska, gdy ktoś sam wrócił na słowo. */
         const val HINT = 0f
+        /** Waga wzorca zdania, gdy pary słów nie znamy i gdy znamy. */
+        private const val SHAPE = 1.15f
+        private const val SHAPE_SEEN = 0.4f
+        private const val ABSENT = 0.6f
+        private const val ABSENT_MAX = 8f
     }
 }

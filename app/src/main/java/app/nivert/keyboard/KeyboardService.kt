@@ -214,7 +214,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             // Klawiatura mogła już być otwarta: gesty i podpowiedzi włączają się bez czekania na klawisz.
             main.post { if (isInputViewShown) refreshSuggestions() }
             val agreement = if (l == Lang.PL) Agreement(d, near.get(), open("zgoda.txt").bufferedReader().use { it.readLines() }.toSet()) else EnglishGrammar
-            p.fixer = ContextFixer(d, near.get(), agreement)
+            p.fixer = ContextFixer(d, near.get(), agreement, l.shape?.let { s -> SentenceShape(open(s).use { it.readBytes() }) })
         }.start()
         p
     }
@@ -1246,7 +1246,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private fun secondChoice(d: Dictionary, typed: String, before: CharSequence?, not: Set<String>): String? {
         val prev = Words.previousWord(before?.dropLast(typed.length))
         val expected = if (prev.isEmpty()) emptyList() else next?.suggest(prev, null, Swipe.EXPECTED).orEmpty()
-        return d.similar(typed, expected, limit = 6).firstOrNull { it.lowercase() !in not }
+        return d.similar(typed, expected, limit = 6, fits = fits(before, typed)).firstOrNull { it.lowercase() !in not }
     }
 
     private fun otherPack(): Pack? = if (second == null) null else if (pack === second) packs[base] else second
@@ -1271,9 +1271,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     private fun correctOn() = suggestOn && prefs.autoCorrect && !hasSelection
 
-    /** Jak słowa pasują do poprzedniego: [before] kończy się słowem [word]. */
-    private fun fits(before: CharSequence?, word: String) =
-        if (prefs.context) fixer?.fits(Words.previousWord(before?.dropLast(word.length))) else null
+    /** Jak słowa pasują do dwóch poprzednich: [before] kończy się słowem [word]. */
+    private fun fits(before: CharSequence?, word: String, f: ContextFixer? = fixer): ((String) -> Float)? {
+        if (!prefs.context) return null
+        val left = before?.dropLast(word.length)
+        return f?.fits(Words.previousWord(left), Words.pairBefore(left)?.first.orEmpty())
+    }
 
     /** Poprawka dla słowa przed kursorem, jeśli trzeba. Zwraca (wpisane, poprawione). */
     private fun correction(): Pair<String, String>? {
@@ -1450,12 +1453,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         typing()
         val ic = currentInputConnection ?: return
         // Poprzednie słowo pomaga wybrać między podobnymi ruchami. Czytane na chwilę, nigdzie nie zapisywane.
-        val before = Words.wordBeforeSwipe(ic.getTextBeforeCursor(48, 0))
+        val text = ic.getTextBeforeCursor(48, 0)
+        val before = Words.wordBeforeSwipe(text)
+        val before2 = Words.pairBefore(if (text?.lastOrNull() == ' ') text else "$text ")?.first.orEmpty()
         fun hits(p: Pack): List<Swipe.Hit> {
             val d = p.dict ?: return emptyList()
             val expected = if (before.isEmpty()) emptyList()
             else p.next?.suggest(before, if (prefs.learnPairs) p.pairs else null, Swipe.EXPECTED).orEmpty()
-            val fits = if (prefs.context) p.fixer?.fits(before) else null
+            val fits = if (prefs.context) p.fixer?.fits(before, before2) else null
             return Swipe.hits(path, keys, keyW, d, limit = 3, expected = expected, fits = fits).map { Swipe.Hit(d.display(it.word), it.cost) }
         }
         val two = both()
@@ -1597,7 +1602,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             val prev = Words.previousWord(before)
             val list = if (word.isEmpty() && prefs.nextWords && n != null && prev.isNotEmpty() &&
                 after?.firstOrNull()?.isLetterOrDigit() != true
-            ) n.suggest(prev, if (prefs.learnPairs) pairs else null).map(d::display) else emptyList()
+            ) n.suggest(prev, if (prefs.learnPairs) pairs else null, like = if (prefs.context) fixer?.like(prev, Words.pairBefore(before)?.first.orEmpty()) else null).map(d::display) else emptyList()
             v.setSuggestions(list)
             return
         }
@@ -1606,10 +1611,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             if (s.word == word) { v.setSuggestions(s.alternatives); return }
         }
         val learned = if (prefs.learning) user else null
-        val list = d.suggest(word, learned = learned).let { l ->
+        val list = d.suggest(word, learned = learned, fits = fits(before, word)).let { l ->
             val o = otherPack()?.dict ?: return@let l
+            val f = fits(before, word, otherPack()?.fixer)
             // Trzecie miejsce dla drugiego języka, a gdy w tym nic nie pasuje, to całe.
-            (l.take(2) + o.suggest(word, learned = learned).map(o::display).filter { x -> l.none { it.equals(x, true) } } + l.drop(2)).distinct().take(3)
+            (l.take(2) + o.suggest(word, learned = learned, fits = f).map(o::display).filter { x -> l.none { it.equals(x, true) } } + l.drop(2)).distinct().take(3)
         }
         // Autokorekta czeka na spację: poprawka na środku, wpisane słowo po lewej.
         val fix = if (Words.inAddress(before, word)) null else shortcut(word)

@@ -504,24 +504,25 @@ class TypingTest : ServiceCase() {
         assertEquals("czasami teraz", wynik())
     }
 
-    /** Zgłoszone z telefonu: miało być „gestem”, a po cofnięciu „jestem” zostawało „hestem”. */
+    /** Zgłoszone z telefonu: miało być „gestem”, a zostawało „hestem”. O słowie decyduje zdanie. */
     @Test
     fun poCofnieciuNastepneSlowo() {
         kontekst()
         field(zwykle)
         type("nie pisałem hestem ")
-        assertEquals("nie pisałem jestem ", t())
+        assertEquals("nie pisałem gestem ", t())
         s.onBackspace(false)
         assertEquals("nie pisałem hestem", t())
         s.onSpace()
-        assertEquals("nie pisałem gestem ", t())
+        assertEquals("nie pisałem jestem ", t())
         // Drugie cofnięcie: to słowo naprawdę ma tak zostać.
         s.onBackspace(false)
         s.onSpace()
         assertEquals("nie pisałem hestem ", t())
         // W pasku obie możliwości od razu.
         field(zwykle, text = "nie pisałem hestem")
-        assertEquals(listOf("jestem", "gestem") to "hestem", pasek())
+        assertEquals(listOf("gestem", "jestem") to "hestem", pasek())
+        for ((a, b) in listOf("już nie hestem" to "już nie jestem", "jednym hestem" to "jednym gestem")) { field(zwykle); type("$a "); assertEquals("$b ", t()) }
         // Cudze nazwy po jednym cofnięciu zostają, jak dotąd.
         assertEquals(false, dict.isClearSlip("nivertype"))
     }

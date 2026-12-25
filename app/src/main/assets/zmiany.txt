@@ -1,9 +1,11 @@
 # 1.2.2 (67)
 - Autokorekta dużo lepiej zna słowa o telefonie: „klikam”, „ustawienia”, „folder”, „ikona”, „zainstalowałem” i ponad 400 innych. „klilam” nie zmienia się już w „kupiłam”.
-- Gdy cofniesz złą poprawkę, następna spacja spróbuje innego słowa. „hestem” to najpierw „jestem”, a po cofnięciu „gestem”. Obie możliwości widać też od razu na pasku.
+- Klawiatura dobiera słowo do zdania: patrzy na dwa poprzednie słowa i ich formę. Po „w nowym te” podpowiada „telefonie”, a „pisałem hestem” poprawia na „gestem”, nie na „jestem”. Działa w podpowiedziach, poprawkach i pisaniu gestami po polsku.
+- Gdy cofniesz złą poprawkę, następna spacja spróbuje innego słowa. Obie możliwości widać też od razu na pasku.
 
 English:
 * Polish autocorrect knows words about phones much better: “klikam”, “ustawienia”, “folder”, “ikona”, “zainstalowałem” and over 400 more.
+* The keyboard now looks at the two previous words and their form, so suggestions, corrections and swipe typing in Polish pick the word that fits.
 * When you undo a wrong correction, the next space tries another word. Both options also show in the bar right away.
 
 # 1.2.1 (66)

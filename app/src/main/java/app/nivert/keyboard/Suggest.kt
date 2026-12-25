@@ -181,8 +181,16 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
     fun display(word: String): String = cased[word] ?: word
 
     /** [learned]: słowa użytkownika, wchodzą między słownikowe według tego, jak często były użyte. */
-    fun suggest(typed: String, limit: Int = 3, learned: UserWords? = null): List<String> {
+    fun suggest(typed: String, limit: Int = 3, learned: UserWords? = null, fits: ((String) -> Float)? = null): List<String> {
         if (typed.isEmpty() || limit <= 0) return emptyList()
+        if (fits != null) return starting(typed, POOL, learned)
+            .map { closer(it.first, fits(it.second)) to it.second }.sortedBy { it.first }.take(limit)
+            .map { Words.matchCase(display(it.second), typed) }
+        return starting(typed, limit, learned).map { Words.matchCase(display(it.second), typed) }
+    }
+
+    /** Najczęstsze słowa zaczynające się od [typed], z rangami. */
+    private fun starting(typed: String, limit: Int, learned: UserWords?): List<Pair<Int, String>> {
         val low = Words.lower(typed)
         val prefix = Words.fold(low)
         // Pary (ranga, słowo): mniejsza ranga = lepsza podpowiedź.
@@ -202,14 +210,14 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         learned?.forEachReady { w, rank ->
             if (Words.fold(w).startsWith(prefix) && sameMarks(low, w) && !isFoldTwin(w)) offer(rank, w)
         }
-        return best.map { Words.matchCase(display(it.second), typed) }
+        return best
     }
 
     /**
      * Słowa podobne do [typed] (jedna literówka albo inne ogonki), od najlepszego: do wyboru, gdy ktoś
      * wraca kursorem na gotowe słowo. [expected]: słowa, które często stoją po poprzednim, idą wyżej.
      */
-    fun similar(typed: String, expected: List<String> = emptyList(), limit: Int = 3): List<String> {
+    fun similar(typed: String, expected: List<String> = emptyList(), limit: Int = 3, fits: ((String) -> Float)? = null): List<String> {
         val low = Words.lower(typed)
         if (low.length < 2 || !low.all { it.isLetter() }) return emptyList()
         val key = Words.fold(low)
@@ -219,7 +227,8 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
             while (i < keys.size && keys[i] == e) {
                 val r = ranks[i++]
                 if (r >= RARE_RANK || words[r] == low) continue
-                found[r] = (r + 20) / (if (words[r] in expected) 50 else 1) / (if (e == key) 10 else 1)
+                val c = (r + 20) / (if (words[r] in expected) 50 else 1) / (if (e == key) 10 else 1)
+                found[r] = if (fits == null) c else closer(c, fits(words[r]))
             }
         }
         return found.entries.sortedWith(compareBy({ it.value }, { it.key })).take(limit)
@@ -354,8 +363,10 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
             var j = lowerBound(e)
             while (j < keys.size && keys[j] == e) {
                 val r = ranks[j++]
-                val c = near(cost(r, e), words[r])
-                if (c >= bestCost) continue
+                val raw = cost(r, e)
+                val c = near(raw, words[r])
+                // Zdanie wybiera między poprawkami, ale nie zabrania jedynej: „pisałem hestem” to dalej literówka.
+                if (if (best == null) minOf(raw, c) >= bestCost else c >= bestCost) continue
                 // Inna końcówka na rzadkie słowo to raczej brakująca w słowniku odmiana niż
                 // literówka: "wyglądowo" nie może stać się "wyglądowi".
                 if ((inflected || known >= 0 || r > RARE_ENDING_RANK) && !oddEnd && endingOnly(key, e)) continue
@@ -623,7 +634,7 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
     }
 
     /** [bits]: ile razy (log2) słowo jest częstsze po poprzednim słowie niż w ogóle. */
-    private fun closer(cost: Int, bits: Float): Int = if (bits <= 0f) cost else ((cost + 10) / Math.pow(2.0, bits.toDouble())).toInt()
+    private fun closer(cost: Int, bits: Float): Int = if (bits == 0f) cost else ((cost + 10) / Math.pow(2.0, bits.toDouble())).toInt()
 
     /** Bez samogłosek: palec trafił obok samogłoski ("jwst" -> "jest"). */
     private fun noVowel(key: String, fits: ((String) -> Float)?): String? {
@@ -798,6 +809,8 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         const val PAIR_RANK = 60000
         /** Ile razy rzadsze od literówki może być rozdzielenie, żeby i tak wygrało. */
         const val JOINED = 1L
+        /** Z tylu najczęstszych słów o danym początku wybiera zdanie. */
+        private const val POOL = 60
         /** Rzadszych słów nie proponujemy na podstawie samego kontekstu. */
         const val CONTEXT_RANK = 30000
         const val CONTEXT_SHORT = 1500
@@ -1142,11 +1155,14 @@ class Shortcuts {
 class NextWords private constructor(private val data: ByteArray, private val slots: IntArray, val size: Int) {
 
     /** [prev]: słowo przed kursorem (wielkość liter bez znaczenia). */
-    fun suggest(prev: String, learned: UserPairs? = null, limit: Int = 3): List<String> {
+    fun suggest(prev: String, learned: UserPairs? = null, limit: Int = 3, like: ((String) -> Float)? = null): List<String> {
         val p = Words.lower(prev)
         val out = ArrayList<String>(limit)
         learned?.next(p)?.forEach { if (it !in out && out.size < limit) out += it }
-        fromFile(p)?.split(' ')?.forEach { if (it !in out && out.size < limit) out += it }
+        val file = fromFile(p)?.split(' ').orEmpty()
+        // Zdanie wybiera wśród częstych następnych: po „czy ty” co innego niż po „a ty”.
+        val best = if (like == null) file else file.withIndex().sortedBy { Math.log(it.index + 2.0) / Math.log(2.0) - LIKE * like(it.value) }.map { it.value }
+        best.forEach { if (it !in out && out.size < limit) out += it }
         return out
     }
 
@@ -1175,6 +1191,7 @@ class NextWords private constructor(private val data: ByteArray, private val slo
      * Osobne napisy dla ponad 100 tysięcy słów zajęłyby kilka razy więcej.
      */
     companion object {
+        private const val LIKE = 0.8f
         private const val TAB = '\t'.code.toByte()
         private const val NEW_LINE = '\n'.code.toByte()
 
