@@ -35,6 +35,8 @@ class AgreementTest {
             "jakąś delikatną animacja" to "jakąś delikatną animację",
             "dodajmy druga ikonkę" to "dodajmy drugą ikonkę",
             "zmień ta animację" to "zmień tę animację",
+            "trzeba zmniejszyć ta mleczność" to "trzeba zmniejszyć tę mleczność",
+            "muszę wykorzystać ta możliwość" to "muszę wykorzystać tę możliwość",
             "wszystko jest że sobą spójne" to "wszystko jest ze sobą spójne",
             "daj znać że wszystkimi zmianami" to "daj znać ze wszystkimi zmianami",
             "małego okna o góry" to "małego okna u góry",
@@ -51,7 +53,7 @@ class AgreementTest {
     fun dobreZostaje() {
         for (s in listOf(
             "z daleka widać dom", "za mała kawa", "co za różnica", "podniosła rękę", "książka którą mama kupiła",
-            "mama która książkę czyta", "była trochę zmęczona", "od nowa tablicę", "że mama wróciła", "chodzi o góry",
+            "mama która książkę czyta", "była trochę zmęczona", "od nowa tablicę", "może zniknąć ta możliwość", "musi być ta wartość", "powinna zostać ta ilość", "może istnieć ta zależność", "że mama wróciła", "chodzi o góry",
             "z brata nic nie będzie", "przed chwilą", "za każdą cenę", "moja mama kawę pije", "druga część",
         )) assertEquals(s, type(s))
     }

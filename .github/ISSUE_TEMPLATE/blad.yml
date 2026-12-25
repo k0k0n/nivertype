@@ -24,7 +24,7 @@ body:
     attributes:
       label: Wersja Nivertype
       description: Pod nazwą, na górze ustawień
-      placeholder: np. 0.61
+      placeholder: np. 1.0.0
     validations:
       required: true
   - type: input

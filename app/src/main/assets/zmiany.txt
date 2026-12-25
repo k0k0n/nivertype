@@ -1,3 +1,7 @@
+# 1.0.0 (63)
+- Pierwsza pełna wersja, koniec wersji testowych. Nauczone słowa, skróty i ustawienia zostają.
+- Autokorekta poprawia „zmniejszyć ta mleczność” na „zmniejszyć tę mleczność”.
+
 # 0.62 (62)
 - Aktualizacja to teraz mały popup u góry. Stuknij go, żeby zobaczyć listę zmian, a przesuń w górę, żeby zniknął.
 - Klawiatura sama sprawdza nowe wersje co 15 minut, na Wi-Fi od razu je pobiera i wysyła powiadomienie. Wyłączysz to w „Aktualizacje”.

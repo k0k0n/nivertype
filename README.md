@@ -1,7 +1,7 @@
 # Nivertype
 
 Polska klawiatura na Androida: autokorekta, podpowiedzi i pisanie gestem działają **na telefonie**, bez wysyłania tego, co piszesz.
-Wersja testowa, od autora launchera [Nivert](https://github.com/k0k0n/nivert).
+Od autora launchera [Nivert](https://github.com/k0k0n/nivert).
 
 *Nivertype is a Polish keyboard for Android with on-device autocorrect, suggestions and swipe typing. The interface is in Polish.*
 

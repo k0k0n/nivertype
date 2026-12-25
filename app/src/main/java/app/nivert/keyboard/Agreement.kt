@@ -66,6 +66,8 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
             if (a == "ta") return "tę" to b
             if (adjective(a)) return a.dropLast(1) + "ą" to b
         }
+        // „zmniejszyć ta mleczność” -> „tę mleczność”, ale „może zniknąć ta możliwość” zostaje.
+        if (a == "ta" && b.endsWith("ość") && before.endsWith("ć") && before !in BEING && pair(before, "tę") - pair(before, "ta") > SURE) return "tę" to b
         if (a == "że" && b in SELF) return "ze" to b
         return null
     }
