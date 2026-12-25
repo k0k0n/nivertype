@@ -4,7 +4,10 @@ import app.nivert.keyboard.EnglishTest
 import app.nivert.keyboard.KeyType
 import app.nivert.keyboard.Lang
 import app.nivert.keyboard.Prefs
+import app.nivert.keyboard.Pt
 import app.nivert.keyboard.Settings
+import app.nivert.keyboard.Swipe
+import app.nivert.keyboard.Words
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -159,6 +162,24 @@ class LanguageTest : ServiceCase() {
             field(zwykle)
             type(typed)
             assertEquals(good, t().lowercase())
+        }
+    }
+
+    /** Zgłoszone z telefonu: po angielskich słowach „znalazło” gestem wchodziło jako „Zhangjiakou”. */
+    @Test fun gestyWObuJezykach() {
+        val keys = HashMap<Char, Pt>()
+        listOf("qwertyuiop" to 0f, "asdfghjkl" to 0.5f, "zxcvbnm" to 1.5f).forEachIndexed { r, (l, o) ->
+            l.forEachIndexed { i, c -> keys[c] = Pt(108f * (i + o + 0.5f), 163f * (r + 0.5f)) }
+        }
+        for (glowny in listOf("pl,en", "en,pl")) {
+            oba(glowny)
+            for (zdanie in listOf(
+                "how are you czyli nie znalazło", "testujemy nowy adres grupy how are you", "what are you doing dzisiaj wieczorem", "napisz do mnie when you are ready",
+            )) {
+                field(zwykle)
+                for (w in zdanie.split(' ')) s.onSwipe(Swipe.resample(Swipe.idealPath(Words.fold(w), keys)!!, 60), keys, 108f, false)
+                assertEquals(glowny, zdanie, t().lowercase())
+            }
         }
     }
 

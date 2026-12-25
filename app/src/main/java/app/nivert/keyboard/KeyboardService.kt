@@ -1430,17 +1430,25 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         endVoice()
         typing()
         val ic = currentInputConnection ?: return
-        follow(ic.getTextBeforeCursor(96, 0), "")
-        val d = dict ?: return
         // Poprzednie słowo pomaga wybrać między podobnymi ruchami. Czytane na chwilę, nigdzie nie zapisywane.
         val before = Words.wordBeforeSwipe(ic.getTextBeforeCursor(48, 0))
-        val expected = if (before.isEmpty()) emptyList()
-        else next?.suggest(before, if (prefs.learnPairs) pairs else null, Swipe.EXPECTED).orEmpty()
-        val fits = if (prefs.context) fixer?.fits(before) else null
-        val own = Swipe.decode(path, keys, keyW, d, limit = 3, expected = expected, fits = fits).map(d::display)
-        // Najlepsze słowo z drugiego języka czeka w pasku.
-        val alien = otherPack()?.dict?.let { o -> Swipe.decode(path, keys, keyW, o, limit = 1).map(o::display) }.orEmpty()
-        val found = (own.take(if (alien.isEmpty()) 3 else 2) + alien).distinctBy { it.lowercase() }
+        fun hits(p: Pack): List<Swipe.Hit> {
+            val d = p.dict ?: return emptyList()
+            val expected = if (before.isEmpty()) emptyList()
+            else p.next?.suggest(before, if (prefs.learnPairs) p.pairs else null, Swipe.EXPECTED).orEmpty()
+            val fits = if (prefs.context) p.fixer?.fits(before) else null
+            return Swipe.hits(path, keys, keyW, d, limit = 3, expected = expected, fits = fits).map { Swipe.Hit(d.display(it.word), it.cost) }
+        }
+        val two = both()
+        val main = packs[base]
+        val other = second
+        val found = if (two == null || main == null || other == null) hits(pack).map { it.word } else {
+            // O słowie decyduje ruch, w obu słownikach naraz. Język zdania tylko rozstrzyga między podobnymi.
+            val lean = GESTURE_LEAN * two.context(TwoLanguages.lastWords(ic.getTextBeforeCursor(96, 0) ?: ""))
+            val all = (hits(main).map { Triple(it.word, it.cost - lean, main) } + hits(other).map { Triple(it.word, it.cost + lean, other) }).sortedBy { it.second }
+            all.firstOrNull()?.let { pack = it.third }
+            all.map { it.first }.distinctBy { it.lowercase() }.take(3)
+        }
         if (found.isEmpty()) return
         lastSpace = 0
         lastFix = null
@@ -1700,6 +1708,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         private const val PUNCTUATION = ".,?!:;"
         /** Słowo tak częste, że zaraz po kropce i nieznanym słowie to raczej ciąg dalszy zdania. */
         private const val COMMON = 3000
+        /** Ile (w kosztach gestu) znaczy jeden bit za językiem zdania. Dobrane na zdaniach polskich, angielskich i mieszanych. */
+        private const val GESTURE_LEAN = 0.4f
         /** Numer karty „włącz zrzuty” (rzeczy w schowku mają numery od 1). */
         private const val SHOTS_CARD = -1L
     }

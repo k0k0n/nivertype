@@ -94,7 +94,16 @@ object Swipe {
     fun decode(
         path: List<Pt>, keys: Map<Char, Pt>, keyW: Float, dict: Dictionary, limit: Int = 3,
         expected: List<String> = emptyList(), fits: ((String) -> Float)? = null,
-    ): List<String> {
+    ): List<String> = hits(path, keys, keyW, dict, limit, expected, fits).map { it.word }
+
+    /** Słowo i jego koszt: im niższy, tym lepiej pasuje. Koszty z dwóch słowników można porównywać. */
+    class Hit(val word: String, val cost: Float)
+
+    /** Jak [decode], ale z kosztami. */
+    fun hits(
+        path: List<Pt>, keys: Map<Char, Pt>, keyW: Float, dict: Dictionary, limit: Int = 3,
+        expected: List<String> = emptyList(), fits: ((String) -> Float)? = null,
+    ): List<Hit> {
         if (path.size < 2 || keyW <= 0f) return emptyList()
         val place = IntArray(expected.size) { dict.rankOf(expected[it]) }
         val u = resample(path.map { Pt(it.x / keyW, it.y / keyW) }, N)
@@ -134,7 +143,7 @@ object Swipe {
                     if (fits == null) 0f else CONTEXT * (CONTEXT_MAX - fits(it.word).coerceIn(0f, CONTEXT_MAX))
             }
         }
-        return best.map { it.word }
+        return best.map { Hit(it.word, it.total) }
     }
 
     /** Kara za rzadkość, policzona raz: logarytm dla stu tysięcy słów trwa dłużej niż reszta odsiewu. */

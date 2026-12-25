@@ -1,3 +1,9 @@
+# 1.2.1 (66)
+- Pisanie gestem przy obu językach naraz: słowo wybiera Twój ruch, z obu słowników. „znalazło” po angielskich słowach nie zmienia się już w „Zhangjiakou”.
+
+English:
+* Swipe typing with both languages at once: your movement picks the word, from both dictionaries. A Polish word after English ones no longer turns into a random English name.
+
 # 1.2.0 (65)
 - Oba języki naraz: mieszaj polski z angielskim w jednej wiadomości, bez przełączania. Klawiatura rozpoznaje język każdego słowa. Włączysz to w Ustawienia → Języki pisania.
 - Angielska gramatyka: „she don't” zmieni się w „she doesn't”, „did you went” w „did you go”, „I have went” w „I have gone”, a „a hour” w „an hour”.
