@@ -18,6 +18,9 @@ import android.widget.TextView
 import android.widget.Toast
 import app.nivert.keyboard.ota.Ota
 import app.nivert.keyboard.ota.OtaActivity
+import app.nivert.keyboard.ota.Stage
+import app.nivert.keyboard.ota.UpdatePopup
+import app.nivert.keyboard.ota.UpdateState
 import app.nivert.keyboard.ui.Glyph
 import app.nivert.keyboard.ui.Rows
 import app.nivert.keyboard.ui.Screen
@@ -41,6 +44,7 @@ class SetupActivity : Activity() {
     private var query = ""
     private var ready = false        // klawiatura włączona i wybrana
     private var updateShown = false
+    private var popup: UpdatePopup? = null
     private var direct = false       // otwarte od razu na podstronie (np. z ekranu aktualizacji)
     private var shownPage: String? = null
     private var busy = false
@@ -61,9 +65,23 @@ class SetupActivity : Activity() {
         // Tylko ustawia zadanie. Sprawdza już osobny proces.
         Ota.schedule(this)
         show()
+        if (savedInstanceState == null && page == null && Ota.waiting(this)) offerUpdate()
         // Klawiatura nie może sama zapytać o mikrofon: otwiera ten ekran z prośbą.
         if (intent.getBooleanExtra(EXTRA_MIC, false) && savedInstanceState == null) askMic()
         if (intent.getBooleanExtra(EXTRA_SHOTS, false) && savedInstanceState == null) askShots()
+    }
+
+    /** Raz na otwarcie ustawień. Resztą zajmuje się ekran aktualizacji, bo internet ma tylko jego proces. */
+    private fun offerUpdate() {
+        fun go(run: Boolean) {
+            startActivity(Intent(this, OtaActivity::class.java).putExtra(OtaActivity.EXTRA_CHECK, true).putExtra(OtaActivity.EXTRA_RUN, run))
+            popup?.close()
+        }
+        val w = UpdatePopup(this, versionName(), onTap = { go(run = false) }, onButton = { go(run = true) }, onClosed = { popup = null })
+        popup = w
+        screen.root.addView(w, android.widget.FrameLayout.LayoutParams(-1, -2))
+        w.show(UpdateState(Stage.AVAILABLE))
+        w.open(calm = false)
     }
 
     private fun micAllowed() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
@@ -92,6 +110,7 @@ class SetupActivity : Activity() {
         refreshSetup()
         // Ekran aktualizacji mógł w międzyczasie coś znaleźć albo zainstalować.
         if (page == null && query.isEmpty() && updateShown != Ota.waiting(this)) fill()
+        if (!Ota.waiting(this)) popup?.close()
     }
 
     @Deprecated("Deprecated in Java")

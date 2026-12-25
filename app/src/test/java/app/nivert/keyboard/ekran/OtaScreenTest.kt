@@ -5,6 +5,7 @@ import android.app.job.JobScheduler
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
+import android.view.View
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -43,71 +44,120 @@ class OtaScreenTest {
         ShadowLooper.idleMainLooper()
     }
 
-    /** Okno na podanym etapie, a zainstalowana jest wersja [mam]. */
-    private fun okno(etap: Stage, mam: Long = 30, postep: Float = 0f, dopisek: String = ""): OtaActivity {
+    /** Popup na podanym etapie, a zainstalowana jest wersja [mam]. */
+    private fun popup(etap: Stage, mam: Long = 30, postep: Float = 0f, dopisek: String = ""): OtaActivity {
         stan(UpdateState(Stage.AVAILABLE, wydanie(mam)))
         val a = otworz<OtaActivity>(Intent().putExtra(OtaActivity.EXTRA_CHECK, true))
         stan(Updates.state.to(etap, postep, dopisek))
-        ms(1000)
+        klatki(2200)
         a.uloz()
         return a
     }
+
+    /** To, co widać w popupie: od znaku po najdalszy link. */
+    private fun OtaActivity.widok() = pole("popup") as View
 
     @After
     fun posprzataj() = stan(UpdateState(Stage.IDLE))
 
     @Test
     fun nowaWersja() {
-        val a = okno(Stage.AVAILABLE)
+        val a = popup(Stage.AVAILABLE)
         val t = a.teksty()
-        assertTrue("$t", "Dostępna aktualizacja" in t && "Pobierz i zainstaluj" in t && "Także z wersji 0.31" in t)
-        assertTrue("$t", "Wersja 0.32 • 9,0 MB" in t)
+        assertTrue("$t", "Nivertype 0.32" in t && "Nowa wersja • 9,0 MB" in t && "Aktualizuj" in t && "Także z wersji 0.31" in t)
         a.zapisz("ota_ciemny")
-        // Zamknięte okno zostawia przycisk na ekranie.
+        a.kliknij("Nivertype 0.32")
+        klatki(600)
+        a.zapisz("ota_ciemny_lista")
         @Suppress("DEPRECATION") a.onBackPressed()
-        ms(400)
-        assertFalse("Pobierz i zainstaluj" in a.teksty())
+        klatki(500)
+        assertFalse("Aktualizuj" in a.teksty())
         a.zapisz("ota_ekran")
         a.kliknij("Zaktualizuj do 0.32")
-        assertTrue("Pobierz i zainstaluj" in a.teksty())
+        klatki(600)
+        assertTrue("Aktualizuj" in a.teksty())
+    }
+
+    @Test
+    fun spadaIRozsuwaSie() {
+        animacje(true)
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true)
+        org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(16))
+        stan(UpdateState(Stage.AVAILABLE, wydanie(31)))
+        val a = otworz<OtaActivity>(Intent().putExtra(OtaActivity.EXTRA_CHECK, true))
+        a.uloz()
+        val klatki = ArrayList<android.graphics.Bitmap>()
+        repeat(10) { klatki(200); a.uloz(); klatki += android.graphics.Bitmap.createBitmap(a.window.decorView.obraz(), 0, 0, 1080, 420) }
+        klatki.plansza("ota_ruch", 2)
+        a.kliknij("Nivertype 0.32")
+        klatki(130)
+        a.zapisz("ota_rozwija")
+        org.robolectric.shadows.ShadowChoreographer.setPaused(false)
+        animacje(false)
+    }
+
+    @Test
+    fun dotyk() {
+        val a = popup(Stage.AVAILABLE)
+        val w = a.widok()
+        // Pod zwiniętą pigułką ekran dalej reaguje.
+        assertFalse(w.dispatchTouchEvent(android.view.MotionEvent.obtain(0, 0, DOWN, 540f, w.height - 60f, 0)))
+        // Mały ruch wraca na miejsce, a przesunięcie w górę chowa popup.
+        fun przesun(o: Float) {
+            w.dotyk(DOWN, 400f, 90f)
+            for (i in 1..6) { w.dotyk(MOVE, 400f, 90f - o * i / 6); ms(10) }
+            w.dotyk(UP, 400f, 90f - o)
+            klatki(500)
+        }
+        przesun(45f)
+        assertTrue(a.pole("popup") != null)
+        przesun(160f)
+        assertNull(a.pole("popup"))
+        assertFalse("Aktualizuj" in a.teksty())
     }
 
     @Test
     @Config(qualifiers = JASNY)
     fun jasny() {
-        val a = okno(Stage.AVAILABLE, mam = 31)
+        val a = popup(Stage.AVAILABLE, mam = 31)
+        a.kliknij("Nivertype 0.32")
+        klatki(600)
         a.zapisz("ota_jasny")
         assertFalse(Tokens.dark)
         assertFalse(a.teksty().any { it.startsWith("Także") })
         stan(Updates.state.to(Stage.DOWNLOADING, 0.62f))
-        ms(1000)
+        klatki(1000)
         a.zapisz("ota_jasny_pobieranie")
     }
 
     @Test
     fun pobieranie() {
-        val a = okno(Stage.DOWNLOADING, postep = 0.42f)
+        val a = popup(Stage.DOWNLOADING, postep = 0.42f)
         val t = a.teksty()
-        assertTrue("$t", "42%" in t && "3,8 MB z 9,0 MB" in t && "Pobierz w tle" in t)
+        assertTrue("$t", "Pobieram 42%" in t && "3,8 MB z 9,0 MB" in t)
         a.zapisz("ota_pobieranie")
         a.kliknij("Anuluj")
         ShadowLooper.idleMainLooper()
         assertEquals(Stage.AVAILABLE, Updates.state.stage)
-        assertTrue("Pobierz i zainstaluj" in a.teksty())
+        assertTrue("Aktualizuj" in a.teksty())
     }
 
     @Test
     fun instalacja() {
-        val a = okno(Stage.INSTALLING)
+        val a = popup(Stage.INSTALLING)
         a.zapisz("ota_instalacja")
         Updates.notInstalled("Instalacja przerwana. Możesz spróbować jeszcze raz.")
-        ShadowLooper.idleMainLooper()
+        klatki(600)
         assertTrue("Zainstaluj" in a.teksty() && a.teksty().any { it.startsWith("Instalacja przerwana") })
-        a.uloz()
         a.zapisz("ota_przerwana")
-        val b = okno(Stage.ERROR, dopisek = "Brak połączenia z internetem")
-        assertTrue("Spróbuj ponownie" in b.teksty())
+        val b = popup(Stage.ERROR, dopisek = "Brak połączenia z internetem")
+        assertTrue("Ponów" in b.teksty() && "Brak połączenia z internetem" in b.teksty())
         b.zapisz("ota_blad")
+        // „Masz najnowszą wersję” znika samo.
+        stan(UpdateState(Stage.LATEST))
+        assertTrue("Masz najnowszą wersję" in b.teksty())
+        klatki(3400)
+        assertFalse("Masz najnowszą wersję" in b.teksty())
     }
 
     @Test
@@ -137,8 +187,13 @@ class OtaScreenTest {
         File(app.noBackupFilesDir, "nowa_wersja.txt").writeText("99")
         assertTrue(Ota.waiting(app))
         val a = otworz<SetupActivity>()
+        klatki(1800)
         assertTrue("Dostępna aktualizacja" in a.teksty() && "Aktualizuj" in a.teksty())
         a.zapisz("ota_czeka")
+        a.kliknij("Aktualizuj")
+        val dalej = shadowOf(a).nextStartedActivity
+        assertTrue(dalej.getBooleanExtra(OtaActivity.EXTRA_RUN, false) && dalej.getBooleanExtra(OtaActivity.EXTRA_CHECK, false))
+        klatki(500)
         File(app.noBackupFilesDir, "nowa_wersja.txt").delete()
         a.wywolaj("onResume")
         assertFalse("Aktualizuj" in a.teksty())

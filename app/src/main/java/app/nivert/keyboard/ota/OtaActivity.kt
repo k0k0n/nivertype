@@ -13,14 +13,15 @@ import android.widget.TextView
 import app.nivert.keyboard.SetupActivity
 import app.nivert.keyboard.ui.Screen
 
-/** Ekran aktualizacji (proces ":ota"): przełączniki i okno, w którym dzieje się cała aktualizacja. */
+/** Ekran aktualizacji (proces ":ota"): przełączniki i popup, w którym dzieje się cała aktualizacja. */
 class OtaActivity : Activity() {
 
     private lateinit var ota: Ota
     private lateinit var screen: Screen
     private var permValue: TextView? = null
     private var notifyValue: TextView? = null
-    private var window: UpdateWindow? = null
+    private var popup: UpdatePopup? = null
+    private var runWhenFound = false
     private var shown: Stage? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,19 +30,21 @@ class OtaActivity : Activity() {
         screen = Screen(this)
         build()
         Ota.schedule(this)
-        // Wiemy już o nowej wersji: okno ma być gotowe od razu, bez szukania przycisku.
+        // Wiemy już o nowej wersji: popup ma być gotowy od razu, bez szukania przycisku.
         val waiting = intent.getBooleanExtra(EXTRA_CHECK, false) || Ota.waiting(this)
-        if (if (savedInstanceState == null) waiting else savedInstanceState.getBoolean(OPEN)) openWindow()
+        if (if (savedInstanceState == null) waiting else savedInstanceState.getBoolean(OPEN)) openPopup(calm = false)
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_RUN, false)) runSoon()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_CHECK, false)) openWindow()
+        if (intent.getBooleanExtra(EXTRA_CHECK, false)) openPopup(calm = false)
+        if (intent.getBooleanExtra(EXTRA_RUN, false)) runSoon()
     }
 
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
-        out.putBoolean(OPEN, window != null)
+        out.putBoolean(OPEN, popup != null)
     }
 
     private fun installedName() = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
@@ -54,9 +57,9 @@ class OtaActivity : Activity() {
         val now = Updates.state
         shown = now.stage
 
-        // Jeden główny przycisk, zawsze na górze: sprawdza, a gdy jest nowa wersja, otwiera jej okno.
+        // Jeden główny przycisk, zawsze na górze: sprawdza, a gdy jest nowa wersja, otwiera jej popup.
         val u = now.update
-        s.button(if (u == null) "Sprawdź aktualizacje" else "Zaktualizuj do ${u.version}", u != null) { openWindow() }
+        s.button(if (u == null) "Sprawdź aktualizacje" else "Zaktualizuj do ${u.version}", u != null) { openPopup(calm = true) }
         s.status(
             when {
                 now.stage == Stage.DOWNLOADING -> "Pobieram w tle…"
@@ -88,31 +91,38 @@ class OtaActivity : Activity() {
         refresh()
     }
 
-    // ---------- Okno ----------
+    // ---------- Popup ----------
 
-    private fun openWindow() {
+    private fun openPopup(calm: Boolean) {
         val s = Updates.state
         // Gotowa albo trwająca aktualizacja zostaje, resztę sprawdzamy od nowa.
         if (!s.busy && s.stage != Stage.AVAILABLE && s.stage != Stage.READY) Updates.check(this)
-        if (window != null) return
+        if (popup != null) return
         val offer = !InstallReceiver.canNotify(this) && !ota.notifyOffered
-        val w = UpdateWindow(
+        val w = UpdatePopup(
             this, installedName(), if (offer) ({ askNotify(settings = false) }) else null,
-            onPage = ::openPage, onClose = ::closeWindow,
+            onPage = ::openPage,
+            onButton = { if (it == Stage.DOWNLOADING) Updates.cancel() else Updates.run(this) },
+            onClosed = ::popupClosed,
         )
-        w.setOnApplyWindowInsetsListener { _, ins -> ins }
-        window = w
-        screen.root.addView(w, FrameLayout.LayoutParams(-1, -1))
-        w.alpha = 0f
-        w.animate().alpha(1f).setDuration(160).start()
+        popup = w
+        screen.root.addView(w, FrameLayout.LayoutParams(-1, -2))
+        w.requestApplyInsets()
+        w.show(Updates.state)
+        w.open(calm)
     }
 
-    private fun closeWindow() {
-        val w = window ?: return
-        window = null
+    private fun popupClosed() {
+        popup = null
+        runWhenFound = false
         Updates.windowClosed()
-        w.animate().alpha(0f).setDuration(150).withEndAction { screen.root.removeView(w) }.start()
         build()
+    }
+
+    /** „Aktualizuj” stuknięte w ustawieniach: ten proces może jeszcze nie znać wydania, więc czekamy, aż je znajdzie. */
+    private fun runSoon() {
+        runWhenFound = true
+        changed()
     }
 
     private fun openPage() {
@@ -125,13 +135,18 @@ class OtaActivity : Activity() {
 
     private fun changed() {
         val s = Updates.state
-        window?.show(s)
-        if (window == null && s.stage != shown) build()
+        if (runWhenFound && (s.stage == Stage.AVAILABLE || s.stage == Stage.READY)) {
+            runWhenFound = false
+            Updates.run(this)
+            return
+        }
+        popup?.show(s)
+        if (s.stage != shown) build()
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (window != null) closeWindow() else @Suppress("DEPRECATION") super.onBackPressed()
+        popup?.close() ?: @Suppress("DEPRECATION") super.onBackPressed()
     }
 
     // ---------- Zgody ----------
@@ -177,9 +192,12 @@ class OtaActivity : Activity() {
     companion object {
         @Volatile var visible = false
         private const val NOTIFY = "android.permission.POST_NOTIFICATIONS"
-        private const val OPEN = "okno"
+        private const val OPEN = "popup"
 
-        /** Otwórz od razu okno aktualizacji (z powiadomienia o nowej wersji). */
+        /** Otwórz od razu popup aktualizacji (z powiadomienia o nowej wersji). */
         const val EXTRA_CHECK = "sprawdz"
+
+        /** I od razu aktualizuj. */
+        const val EXTRA_RUN = "aktualizuj"
     }
 }

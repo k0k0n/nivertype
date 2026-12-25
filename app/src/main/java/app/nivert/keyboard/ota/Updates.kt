@@ -18,20 +18,20 @@ class UpdateState(val stage: Stage, val update: Ota.Update? = null, val progress
 }
 
 /**
- * Jedna aktualizacja dla okna i zadania w tle (oba żyją w procesie ":ota"). Wszystko idzie przez jedną kolejkę,
- * więc plik nigdy nie pobiera się dwa razy naraz, a zamknięte okno nie przerywa pobierania.
+ * Jedna aktualizacja dla popupu i zadania w tle (oba żyją w procesie ":ota"). Wszystko idzie przez jedną kolejkę,
+ * więc plik nigdy nie pobiera się dwa razy naraz, a zamknięty popup nie przerywa pobierania.
  */
 object Updates {
     @Volatile var state = UpdateState(Stage.IDLE)
         private set
 
-    /** Otwarte okno. Wołane w głównym wątku po każdej zmianie. */
+    /** Otwarty popup. Wołane w głównym wątku po każdej zmianie. */
     var onChange: (() -> Unit)? = null
 
     private val main = Handler(Looper.getMainLooper())
     private val queue = Executors.newSingleThreadExecutor { Thread(it, "aktualizacje").apply { isDaemon = true } }
 
-    /** Ktoś czeka przy oknie, więc po pobraniu od razu instalujemy. Zamknięte okno to odwołuje. */
+    /** Ktoś czeka przy popupie, więc po pobraniu od razu instalujemy. Zamknięcie popupu to odwołuje. */
     @Volatile private var installWhenReady = false
 
     /** Rośnie przy anulowaniu: trwające pobieranie widzi, że nikt już na nie nie czeka. */
@@ -53,7 +53,7 @@ object Updates {
         queue.execute { look(Ota(app)) }
     }
 
-    /** Główny przycisk okna: instaluje pobrany plik albo najpierw go pobiera. */
+    /** Główny przycisk popupu: instaluje pobrany plik albo najpierw go pobiera. */
     fun run(ctx: Context) {
         val app = ctx.applicationContext
         when (state.stage) {
@@ -74,7 +74,7 @@ object Updates {
         set(state.to(Stage.AVAILABLE))
     }
 
-    /** Zamknięte okno: pobieranie leci dalej, ale klawiatura nie zniknie nikomu spod palca, żeby się zainstalować. */
+    /** Zamknięty popup: pobieranie leci dalej, ale klawiatura nie zniknie nikomu spod palca, żeby się zainstalować. */
     fun windowClosed() { installWhenReady = false }
 
     /** System odmówił albo ktoś anulował jego pytanie. Plik zostaje, więc można od razu spróbować jeszcze raz. */
@@ -101,7 +101,7 @@ object Updates {
             } catch (e: Cancelled) {
                 null
             } catch (e: Exception) {
-                // Pobieranie w tle nie wyszło: okno ma dalej proponować aktualizację, a nie straszyć błędem.
+                // Pobieranie w tle nie wyszło: popup ma dalej proponować aktualizację, a nie straszyć błędem.
                 if (state.stage == Stage.DOWNLOADING) set(if (installWhenReady) state.to(Stage.ERROR, note = words(e)) else state.to(Stage.AVAILABLE))
                 e
             }
