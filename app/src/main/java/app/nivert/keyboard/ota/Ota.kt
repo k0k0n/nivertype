@@ -10,14 +10,20 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
-import org.json.JSONObject
 import app.nivert.keyboard.Change
 import app.nivert.keyboard.Changes
+import app.nivert.keyboard.R
+import app.nivert.keyboard.t
+import app.nivert.keyboard.uiLanguage
+import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+
+/** Plik albo adres nie przeszedł sprawdzenia bezpieczeństwa. O tym warto powiedzieć, o braku sieci nie. */
+class Rejected(message: String) : IOException(message)
 
 /**
  * Aktualizacje OTA. To jedyny plik w aplikacji, który łączy się z siecią (CI tego pilnuje),
@@ -69,7 +75,7 @@ class Ota(private val ctx: Context) {
 
     /** Nowa wersja i lista zmian od zainstalowanej (pusta, gdy wydanie jej nie ma). */
     class Update(val asset: Asset, val changes: List<Change>) {
-        val version get() = changes.firstOrNull { it.code == asset.code }?.version ?: "nr ${asset.code}"
+        val version get() = changes.firstOrNull { it.code == asset.code }?.version ?: t(R.string.no, asset.code)
     }
 
     /** Najnowsza wersja z GitHuba, jeśli jest nowsza od zainstalowanej. */
@@ -91,7 +97,7 @@ class Ota(private val ctx: Context) {
             return null
         }
         // Opis to tylko tekst do pokazania. O instalacji decydują wersja i podpis w verify().
-        return Update(a, Changes.between(Changes.parse(json.optString("body")), installed, a.code))
+        return Update(a, Changes.between(Changes.parse(json.optString("body"), english = uiLanguage == "en"), installed, a.code))
     }
 
     private fun folder() = File(ctx.noBackupFilesDir, "ota")
@@ -107,9 +113,9 @@ class Ota(private val ctx: Context) {
             200 -> c
             in 300..399 -> {
                 // GitHub przekierowuje na swój serwer plików. Sprawdzamy adres, zanim tam pójdziemy.
-                val loc = c.getHeaderField("Location") ?: throw IOException("GitHub nie podał adresu pliku")
+                val loc = c.getHeaderField("Location") ?: throw IOException(t(R.string.github_didnt_return_the_file))
                 c.disconnect()
-                if (!Release.allowedDownload(loc)) throw IOException("Nieznany adres pobierania, przerywam")
+                if (!Release.allowedDownload(loc)) throw Rejected(t(R.string.unknown_download_address_stopping))
                 plain(loc).also { if (it.responseCode != 200) throw IOException(describe(it.responseCode)) }
             }
             else -> throw IOException(describe(code))
@@ -127,15 +133,15 @@ class Ota(private val ctx: Context) {
                     val n = input.read(buf)
                     if (n < 0) break
                     total += n
-                    if (total > Release.MAX_APK_BYTES) throw IOException("Plik za duży, przerywam")
+                    if (total > Release.MAX_APK_BYTES) throw IOException(t(R.string.file_too_big_stopping))
                     out.write(buf, 0, n)
                     onPart((total.toFloat() / a.size).coerceAtMost(1f))
                 }
-                if (total != a.size) throw IOException("Plik niepełny, spróbuję później")
+                if (total != a.size) throw IOException(t(R.string.incomplete_file_will_try_later))
             }
         }
         target.disconnect()
-        if (!part.renameTo(f)) throw IOException("Nie udało się zapisać pliku")
+        if (!part.renameTo(f)) throw IOException(t(R.string.couldnt_save_the_file))
         return f
     }
 
@@ -183,8 +189,8 @@ class Ota(private val ctx: Context) {
 
     /** Pobrany plik, na pewno nasz. Zły od razu usuwa. */
     fun checked(a: Asset): File {
-        val f = downloaded(a) ?: throw IOException("Pobrany plik zniknął, spróbuj jeszcze raz")
-        verify(f, a)?.let { f.delete(); throw IOException(it) }
+        val f = downloaded(a) ?: throw IOException(t(R.string.the_downloaded_file_is_gone))
+        verify(f, a)?.let { f.delete(); throw Rejected(it) }
         return f
     }
 
@@ -194,7 +200,7 @@ class Ota(private val ctx: Context) {
     // ---------- Sieć: tylko HTTPS i tylko dozwolone adresy ----------
 
     private fun api(url: String): HttpURLConnection {
-        if (!Release.allowedApi(url)) throw IOException("Niedozwolony adres")
+        if (!Release.allowedApi(url)) throw IOException(t(R.string.address_not_allowed))
         return plain(url).apply {
             setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
         }
@@ -223,16 +229,16 @@ class Ota(private val ctx: Context) {
             val n = read(buf)
             if (n < 0) break
             out.write(buf, 0, n)
-            if (out.size() > max) throw IOException("Odpowiedź za duża")
+            if (out.size() > max) throw IOException(t(R.string.response_too_big))
         }
         return out.toByteArray()
     }
 
     private fun describe(code: Int) = when (code) {
         // Bez konta GitHub liczy zapytania na sieć, a z jednej potrafi korzystać wielu ludzi.
-        403, 429 -> "GitHub ma teraz za dużo zapytań z tej sieci, spróbuj za godzinę"
-        404 -> "Nie ma jeszcze żadnego wydania"
-        else -> "Błąd GitHuba: $code"
+        403, 429 -> t(R.string.github_has_too_many_requests)
+        404 -> t(R.string.theres_no_release_yet)
+        else -> t(R.string.github_error, code)
     }
 
     companion object {

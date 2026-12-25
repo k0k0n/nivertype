@@ -26,7 +26,7 @@ class EmojiPanelTest : KeyboardCase() {
     private val emoji =
         EmojiSearch.parse(
             File("src/main/assets/emoji_pl.txt").readText(),
-            File("src/main/assets/emoji_hasla.txt").readText(),
+            File("src/main/assets/emoji_hasla_pl.txt").readText(),
         )
 
     /** Usługa po każdym emoji podaje nową listę ostatnich, z tym na początku. */

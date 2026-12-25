@@ -188,7 +188,7 @@ class SetupActivity : Activity() {
     // ---------- Strona główna ----------
 
     private fun main() {
-        screen.title("Ustawienia")
+        screen.title(t(R.string.settings))
         lateinit var list: android.widget.LinearLayout
         screen.search(query) {
             query = it
@@ -203,28 +203,28 @@ class SetupActivity : Activity() {
     private fun rootList() {
         if (SetupPage.fold(query).isNotEmpty()) {
             val found = SetupPage.search(query)
-            if (found.isEmpty()) screen.note("Brak wyników dla „${query.trim()}”")
-            else screen.group("Wyniki", icons = true) { found.forEach { pageRow(it) } }
+            if (found.isEmpty()) screen.note(t(R.string.no_results_for, query.trim()))
+            else screen.group(t(R.string.results), icons = true) { found.forEach { pageRow(it) } }
             return
         }
         val p = Settings.load(sp)
         val update = Ota.waiting(this).also { updateShown = it }
         screen.card(
-            Glyph.KEYBOARD, "Nivertype", "Wersja ${versionName()}",
-            if (update) "Dostępna aktualizacja" else "Aktualizacje i co nowego", update,
+            Glyph.KEYBOARD, "Nivertype", t(R.string.version, versionName()),
+            if (update) t(R.string.update_available) else t(R.string.updates_and_whats_new), update,
         ) { open(SetupPage.UPDATES) }
-        if (canAskNotify()) screen.group(footer = "Klawiatura powie, kiedy wyjdzie nowa wersja.") {
-            action("Włącz powiadomienia o aktualizacjach") {
+        if (canAskNotify()) screen.group(footer = t(R.string.the_keyboard_will_tell_you)) {
+            action(t(R.string.turn_on_update_notifications)) {
                 sp.edit().putBoolean(NOTIFY_ASKED, true).apply()
                 requestPermissions(arrayOf(NOTIFY), 2)
             }
         }
-        if (!ready) screen.group("Pierwsze kroki", "Zrób obie rzeczy, żeby pisać Nivertype.") { setupRows() }
+        if (!ready) screen.group(t(R.string.getting_started), t(R.string.do_both_to_start_typing)) { setupRows() }
 
         screen.group(icons = true) {
-            pageRow(SetupPage.SUGGEST, if (p.autoCorrect) "Włączone" else if (p.suggestions) "Bez poprawek" else "Wyłączone")
+            pageRow(SetupPage.SUGGEST, if (p.autoCorrect) t(R.string.on) else if (p.suggestions) t(R.string.no_corrections) else t(R.string.off))
             pageRow(SetupPage.TYPING)
-            pageRow(SetupPage.SHORTCUTS, loadShortcuts().size.let { if (it == 0) "Brak" else it.toString() })
+            pageRow(SetupPage.SHORTCUTS, loadShortcuts().size.let { if (it == 0) t(R.string.none) else it.toString() })
         }
         screen.group(icons = true) {
             pageRow(SetupPage.LOOK, "${p.heightPct}%")
@@ -232,18 +232,18 @@ class SetupActivity : Activity() {
             pageRow(SetupPage.EMOJI)
         }
         screen.group(icons = true) {
-            pageRow(SetupPage.CLIPBOARD, if (p.clipboard) "Włączony" else "Wyłączony")
-            pageRow(SetupPage.VOICE, if (micAllowed()) null else "Bez zgody")
+            pageRow(SetupPage.CLIPBOARD, if (p.clipboard) t(R.string.on_2) else t(R.string.off_2))
+            pageRow(SetupPage.VOICE, if (micAllowed()) null else t(R.string.not_allowed))
         }
         screen.group(icons = true) {
             pageRow(SetupPage.LEARNED, learnedCount().toString())
             pageRow(SetupPage.BACKUP)
         }
         screen.group(icons = true) {
-            if (ready) pageRow(SetupPage.SETUP, "Wybrana")
+            if (ready) pageRow(SetupPage.SETUP, t(R.string.selected))
             pageRow(SetupPage.ABOUT)
         }
-        screen.note("Nivertype · prywatna klawiatura\nnie wysyła tego, co piszesz")
+        screen.note(t(R.string.nivertype_private_keyboard_never_sends))
     }
 
     private fun icon(p: SetupPage) = when (p) {
@@ -266,23 +266,22 @@ class SetupActivity : Activity() {
     // ---------- Podstrony z przełącznikami ----------
 
     /** Pole testowe na dole stron, na których widać efekt od razu. */
-    private fun tryIt() = screen.group("Wypróbuj", "Zmiany w ustawieniach widać od razu.") { field("Napisz coś…", multiLine = true) }
+    private fun tryIt() = screen.group(t(R.string.try_it), t(R.string.changes_show_up_right_away)) { field(t(R.string.type_something), multiLine = true) }
 
     private fun suggestPage() {
         val p = Settings.load(sp)
-        screen.group(footer = "Backspace zaraz po poprawce przywraca to, co było wpisane.") {
-            toggle("Podpowiedzi słów", p.suggestions) { put(Settings.SUGGESTIONS, it) }
-            toggle("Podpowiedzi następnego słowa", p.nextWords, "po spacji, np. „dzień” → „dobry”") { put(Settings.NEXT_WORDS, it) }
-            toggle("Autokorekta", p.autoCorrect) { put(Settings.AUTO_CORRECT, it) }
-            toggle("Poprawki z sąsiednich słów", p.context, "np. „u rób” → „i rób”; wymaga autokorekty") { put(Settings.CONTEXT, it) }
-            toggle("Także w opornych aplikacjach", p.everywhere, "gdy aplikacja wyłącza podpowiedzi w zwykłym tekście, np. w notatkach") { put(Settings.EVERYWHERE, it) }
+        screen.group(footer = t(R.string.backspace_right_after_a_correction)) {
+            toggle(t(R.string.word_suggestions), p.suggestions) { put(Settings.SUGGESTIONS, it) }
+            toggle(t(R.string.next_word_suggestions), p.nextWords, t(R.string.after_a_space_in_polish)) { put(Settings.NEXT_WORDS, it) }
+            toggle(t(R.string.autocorrect), p.autoCorrect) { put(Settings.AUTO_CORRECT, it) }
+            toggle(t(R.string.corrections_from_nearby_words), p.context, t(R.string.eg_polish_u_rb_i)) { put(Settings.CONTEXT, it) }
+            toggle(t(R.string.also_in_stubborn_apps), p.everywhere, t(R.string.when_an_app_turns_off)) { put(Settings.EVERYWHERE, it) }
         }
         if (android.os.Build.VERSION.SDK_INT >= 30) screen.group(
-            "Logowanie",
-            "Menedżer haseł z telefonu (np. Google) pokazuje konto nad klawiszami, a stuknięcie wpisuje login i hasło. " +
-                "Klawiatura ich nie widzi: pasek rysuje system. Menedżera wybierasz w ustawieniach Androida.",
+            t(R.string.signin),
+            t(R.string.your_phones_password_manager_eg),
         ) {
-            toggle("Hasła z menedżera", p.autofill) { put(Settings.AUTOFILL, it) }
+            toggle(t(R.string.passwords_from_the_manager), p.autofill) { put(Settings.AUTOFILL, it) }
         }
         tryIt()
     }
@@ -290,13 +289,13 @@ class SetupActivity : Activity() {
     private fun typingPage() {
         val p = Settings.load(sp)
         screen.group {
-            toggle("Pisanie gestem", p.swipe, "przeciągnij palcem po literach słowa") { put(Settings.SWIPE, it) }
+            toggle(t(R.string.swipe_typing), p.swipe, t(R.string.slide_your_finger_across_the)) { put(Settings.SWIPE, it) }
         }
-        screen.group("Interpunkcja i wielkie litery") {
-            toggle("Przecinki przed spójnikami", p.commas, "np. „wiem, że”, „dom, w którym”") { put(Settings.COMMAS, it) }
-            toggle("Wielka litera na początku zdania", p.autoCaps) { put(Settings.AUTO_CAPS, it) }
-            toggle("Kropka po dwóch spacjach", p.doubleSpacePeriod) { put(Settings.DOUBLE_SPACE, it) }
-            toggle("Inteligentna interpunkcja", p.smartPunctuation, "np. „cudzysłów” i — zamiast --") { put(Settings.SMART, it) }
+        screen.group(t(R.string.punctuation_and_capitals)) {
+            toggle(t(R.string.commas_before_conjunctions), p.commas, t(R.string.polish_rules_eg_wiem_e)) { put(Settings.COMMAS, it) }
+            toggle(t(R.string.capitalize_the_start_of_a), p.autoCaps) { put(Settings.AUTO_CAPS, it) }
+            toggle(t(R.string.period_after_two_spaces), p.doubleSpacePeriod) { put(Settings.DOUBLE_SPACE, it) }
+            toggle(t(R.string.smart_punctuation), p.smartPunctuation, t(R.string.eg_quotes_and_instead_of)) { put(Settings.SMART, it) }
         }
         tryIt()
     }
@@ -304,61 +303,59 @@ class SetupActivity : Activity() {
     private fun lookPage() {
         val p = Settings.load(sp)
         screen.group {
-            slider("Wysokość", Settings.MIN_HEIGHT, Settings.MAX_HEIGHT, 5, p.heightPct, { "$it%" }) {
+            slider(t(R.string.height), Settings.MIN_HEIGHT, Settings.MAX_HEIGHT, 5, p.heightPct, { "$it%" }) {
                 sp.edit().putInt(Settings.HEIGHT, it).apply()
             }
         }
-        screen.group(footer = "Bez niego cyfry są pod przytrzymaniem liter z górnego rzędu. Działa, gdy telefon jest pionowo.") {
-            toggle("Rząd cyfr nad literami", p.numberRow, "1 2 3 4 5 6 7 8 9 0") { put(Settings.NUMBER_ROW, it) }
+        screen.group(footer = t(R.string.without_it_hold_the_letters)) {
+            toggle(t(R.string.number_row_above_the_letters), p.numberRow, "1 2 3 4 5 6 7 8 9 0") { put(Settings.NUMBER_ROW, it) }
         }
-        screen.group(footer = "Na próbę. Jeśli w którejś aplikacji w rogach widać obcy kolor, wyłącz.") {
-            toggle("Zaokrąglone rogi klawiatury", p.roundTop) { put(Settings.ROUND_TOP, it) }
+        screen.group(footer = t(R.string.experimental_turn_it_off_if)) {
+            toggle(t(R.string.rounded_keyboard_corners), p.roundTop) { put(Settings.ROUND_TOP, it) }
         }
         screen.group(
-            "Tryb jednej ręki",
-            "Węższa klawiatura przy boku, żeby kciuk sięgał wszędzie. Szybciej: ikona w pasku nad " +
-                "klawiszami, a potem przyciski obok klawiatury. Działa, gdy telefon jest pionowo.",
+            t(R.string.onehanded_mode),
+            t(R.string.a_narrower_keyboard_at_the),
         ) {
             for (h in Hand.values()) check(h.title, h == p.hand) { Settings.setHand(sp, h); fill() }
         }
-        screen.group("Naciśnięcie klawisza") {
-            toggle("Dymek z literą", p.previews) { put(Settings.PREVIEWS, it) }
-            toggle("Wibracja", p.vibrate) { put(Settings.VIBRATE, it) }
-            toggle("Dźwięk klawiszy", p.sound) { put(Settings.SOUND, it) }
+        screen.group(t(R.string.key_press)) {
+            toggle(t(R.string.letter_bubble), p.previews) { put(Settings.PREVIEWS, it) }
+            toggle(t(R.string.vibration), p.vibrate) { put(Settings.VIBRATE, it) }
+            toggle(t(R.string.key_sound), p.sound) { put(Settings.SOUND, it) }
         }
         tryIt()
     }
 
     private fun keysPage() {
         val p = Settings.load(sp)
-        screen.group(footer = "Spacja zajmie miejsce, którego nie potrzebują inne klawisze.") {
-            nav("Po lewej", short(p.bottom.left)) { open(Settings.LEFT) }
-            nav("Po lewej, przy spacji", short(p.bottom.left2)) { open(Settings.LEFT2) }
-            nav("Po prawej", short(p.bottom.right)) { open(Settings.RIGHT) }
+        screen.group(footer = t(R.string.the_space_bar_takes_the)) {
+            nav(t(R.string.left), short(p.bottom.left)) { open(Settings.LEFT) }
+            nav(t(R.string.left_next_to_space), short(p.bottom.left2)) { open(Settings.LEFT2) }
+            nav(t(R.string.right), short(p.bottom.right)) { open(Settings.RIGHT) }
         }
         tryIt()
     }
 
     private fun emojiPage() {
         val p = Settings.load(sp)
-        screen.group(footer = "Ostatnio używane i najpopularniejsze. Rząd przewija się w bok. Nie ma go w hasłach, adresach i polach na liczby, a nad klawiszami także wtedy, gdy telefon leży poziomo.") {
-            toggle("Pasek emoji nad klawiszami", p.emojiBar, "klawiatura będzie trochę wyższa") { put(Settings.EMOJI_BAR, it) }
-            toggle("Emoji przy znakach", p.emojiInSymbols, "na stronach „?123” i „=\\<”, zamiast podpowiedzi") { put(Settings.EMOJI_SYMBOLS, it) }
+        screen.group(footer = t(R.string.recently_used_and_most_popular)) {
+            toggle(t(R.string.emoji_bar_above_the_keys), p.emojiBar, t(R.string.the_keyboard_gets_a_bit)) { put(Settings.EMOJI_BAR, it) }
+            toggle(t(R.string.emoji_next_to_symbols), p.emojiInSymbols, t(R.string.on_the_123_and_pages)) { put(Settings.EMOJI_SYMBOLS, it) }
         }
-        screen.group("Panel emoji") {
+        screen.group(t(R.string.emoji_panel)) {
             // Suwak w prawo to większe emoji, czyli mniej w rzędzie.
             val sum = Settings.MIN_EMOJI_COLS + Settings.MAX_EMOJI_COLS
-            slider("Wielkość emoji", Settings.MIN_EMOJI_COLS, Settings.MAX_EMOJI_COLS, 1, sum - p.emojiCols, { "${sum - it} w rzędzie" }) {
+            slider(t(R.string.emoji_size), Settings.MIN_EMOJI_COLS, Settings.MAX_EMOJI_COLS, 1, sum - p.emojiCols, { t(R.string.per_row, sum - it) }) {
                 sp.edit().putInt(Settings.EMOJI_COLS, sum - it).apply()
             }
         }
         screen.group(
-            footer = "Ostatnio użyte emoji są tylko na tym telefonie: same emoji, bez tekstu. " +
-                "Szukanie emoji: polskie opisy z Unicode CLDR.",
+            footer = t(R.string.recently_used_emoji_stay_on),
         ) {
-            toggle("Zapamiętuj ostatnie emoji", p.recentEmoji) { put(Settings.RECENT_EMOJI, it) }
-            action("Wyczyść ostatnie emoji", danger = true) {
-                screen.confirm("Wyczyścić ostatnie emoji?", null, "Wyczyść") {
+            toggle(t(R.string.remember_recent_emoji), p.recentEmoji) { put(Settings.RECENT_EMOJI, it) }
+            action(t(R.string.clear_recent_emoji), danger = true) {
+                screen.confirm(t(R.string.clear_recent_emoji_2), null, t(R.string.clear)) {
                     File(noBackupFilesDir, Settings.RECENT_FILE).delete()
                     sp.edit().putLong(Settings.CLEAR_EMOJI, System.currentTimeMillis()).apply()
                 }
@@ -369,39 +366,36 @@ class SetupActivity : Activity() {
 
     private fun clipboardPage() {
         val p = Settings.load(sp)
-        screen.group("Pasek") {
-            toggle("Ikony nad klawiszami", p.tools, "schowek, wklej, zaznacz, cofnij, jedna ręka, ustawienia") { put(Settings.TOOLS, it) }
+        screen.group(t(R.string.bar)) {
+            toggle(t(R.string.icons_above_the_keys), p.tools, t(R.string.clipboard_paste_select_undo_one)) { put(Settings.TOOLS, it) }
         }
         screen.group(
-            "Schowek",
-            "Skopiowane teksty są tylko w pamięci, obrazy w prywatnym katalogu klawiatury. Wszystko " +
-                "znika po godzinie. Haseł oznaczonych jako poufne nie zapamiętujemy.",
+            t(R.string.clipboard),
+            t(R.string.copied_text_is_kept_in),
         ) {
-            toggle("Historia schowka", p.clipboard) { put(Settings.CLIPBOARD, it) }
+            toggle(t(R.string.clipboard_history), p.clipboard) { put(Settings.CLIPBOARD, it) }
         }
         screen.group(
-            "Zrzuty ekranu",
-            "Zrzuty z ostatniej godziny pojawią się w schowku same. Klawiatura widzi tylko folder, który wskażesz, " +
-                "nie całą galerię, i nic w nim nie zmienia.",
+            t(R.string.screenshots),
+            t(R.string.screenshots_from_the_last_hour),
         ) {
             val folder = p.shots?.let(Uri::parse)
-            if (folder == null) action("Pokazuj zrzuty w schowku") { askShots() }
+            if (folder == null) action(t(R.string.show_screenshots_in_the_clipboard)) { askShots() }
             else {
                 val ok = contentResolver.persistedUriPermissions.any { it.uri == folder && it.isReadPermission }
-                nav("Folder", if (ok) folderName(folder) else "Brak dostępu, wskaż ponownie") { pickShots() }
-                if (ok) countShots(folder, info("Obrazy w folderze", "…"))
-                action("Nie pokazuj zrzutów", danger = true) { setShots(null); fill() }
+                nav(t(R.string.folder), if (ok) folderName(folder) else t(R.string.no_access_pick_again)) { pickShots() }
+                if (ok) countShots(folder, info(t(R.string.images_in_the_folder), "…"))
+                action(t(R.string.dont_show_screenshots), danger = true) { setShots(null); fill() }
             }
         }
         lateinit var pins: TextView
         screen.group(
-            "Przypięte",
-            "Przytrzymaj tekst w schowku, żeby go przypiąć (do 30). Przypięte zostają zapisane na tym " +
-                "telefonie, dopóki ich nie usuniesz.",
+            t(R.string.pinned),
+            t(R.string.hold_a_text_in_the),
         ) {
-            pins = info("Przypięte teksty", pinnedCount().toString())
-            action("Usuń przypięte teksty", danger = true) {
-                screen.confirm("Usunąć wszystkie przypięte teksty?", "Tej operacji nie da się cofnąć.", "Usuń teksty") {
+            pins = info(t(R.string.pinned_texts), pinnedCount().toString())
+            action(t(R.string.delete_pinned_texts), danger = true) {
+                screen.confirm(t(R.string.delete_all_pinned_texts), t(R.string.this_cant_be_undone), t(R.string.delete_texts)) {
                     File(noBackupFilesDir, Settings.PINS_FILE).delete()
                     sp.edit().putLong(Settings.CLEAR_PINS, System.currentTimeMillis()).apply()
                     pins.text = "0"
@@ -411,10 +405,9 @@ class SetupActivity : Activity() {
     }
 
     private fun askShots() = screen.confirm(
-        "Wskaż folder ze zrzutami",
-        "Zaraz otworzy się systemowe okno z folderem „Screenshots”. Stuknij na dole „Użyj tego folderu”, a potem „Zezwól”. " +
-            "Jeśli otworzy się inny folder, poszukaj „Screenshots” w „DCIM” albo „Pictures”.",
-        "Otwórz", destructive = false,
+        t(R.string.pick_the_screenshots_folder),
+        t(R.string.a_system_window_will_open),
+        t(R.string.open), destructive = false,
     ) { pickShots() }
 
     private fun pickShots() {
@@ -443,35 +436,33 @@ class SetupActivity : Activity() {
 
     private fun countShots(tree: Uri, view: TextView) = Thread {
         val r = runCatching { readShots(tree) }
-        runOnUiThread { view.text = r.getOrNull()?.let { "${it.all} (nowe: ${it.fresh})" } ?: "Nie da się odczytać" }
+        runOnUiThread { view.text = r.getOrNull()?.let { t(R.string.shots_count, it.all, it.fresh) } ?: t(R.string.cant_be_read) }
     }.start()
 
     /** Od razu po wskazaniu: czy to na pewno folder ze zrzutami. */
-    private fun checkShots(tree: Uri) = work("Sprawdzam folder…", { readShots(tree) }) { r ->
+    private fun checkShots(tree: Uri) = work(t(R.string.checking_the_folder), { readShots(tree) }) { r ->
         val n = r.getOrNull()
         if (n != null && n.all > 0) message(
-            "Zrzuty włączone",
-            if (n.fresh > 0) "Zrzuty z ostatniej godziny (${n.fresh}) zobaczysz w schowku klawiatury."
-            else "Zrób teraz zrzut ekranu i otwórz schowek w klawiaturze.",
+            t(R.string.screenshots_are_on),
+            if (n.fresh > 0) t(R.string.screenshots_from_the_last_hour_2, n.fresh)
+            else t(R.string.take_a_screenshot_now_and),
         ) else screen.confirm(
-            "Nie widzę tu zrzutów",
-            "W folderze „${folderName(tree)}” nie ma obrazów. Zrzuty są zwykle w „Screenshots”, w „DCIM” albo „Pictures”.",
-            "Wskaż inny folder", destructive = false,
+            t(R.string.no_screenshots_here),
+            t(R.string.there_are_no_images_in, folderName(tree)),
+            t(R.string.pick_another_folder), destructive = false,
         ) { pickShots() }
     }
 
     private fun folderName(tree: Uri) =
-        DocumentsContract.getTreeDocumentId(tree).substringAfter(':').substringAfterLast('/').ifEmpty { "Cała pamięć" }
+        DocumentsContract.getTreeDocumentId(tree).substringAfter(':').substringAfterLast('/').ifEmpty { t(R.string.whole_storage) }
 
     private fun voicePage() {
         screen.group(
-            footer = "Dodaj klawisz mikrofonu w „Klawisze obok spacji”. Mowę rozpoznaje systemowa usługa " +
-                "(np. Google). Offline dźwięk nie wychodzi z telefonu; bez tej opcji, gdy brak modelu " +
-                "na telefonie, usługa może wysłać dźwięk do swojego serwera. Klawiatura nic nie zapisuje.",
+            footer = t(R.string.add_a_microphone_key_in),
         ) {
-            if (micAllowed()) info("Mikrofon", "Dozwolony")
-            else action("Zezwól na mikrofon") { askMic() }
-            toggle("Tylko na telefonie (offline)", Settings.load(sp).voiceOffline) { put(Settings.VOICE_OFFLINE, it) }
+            if (micAllowed()) info(t(R.string.microphone), t(R.string.allowed))
+            else action(t(R.string.allow_the_microphone)) { askMic() }
+            toggle(t(R.string.on_this_phone_only_offline), Settings.load(sp).voiceOffline) { put(Settings.VOICE_OFFLINE, it) }
         }
     }
 
@@ -479,14 +470,13 @@ class SetupActivity : Activity() {
         val p = Settings.load(sp)
         lateinit var count: TextView
         screen.group(
-            "Słowa",
-            "Tylko słowa spoza słownika (np. imiona), bez zdań i kontekstu. Tylko na tym telefonie, " +
-                "nigdy w hasłach. Słowo pojawia się w podpowiedziach od drugiego użycia.",
+            t(R.string.words),
+            t(R.string.only_words_missing_from_the),
         ) {
-            toggle("Ucz się nowych słów", p.learning) { put(Settings.LEARNING, it) }
-            count = info("Zapamiętane słowa", learnedCount().toString())
-            action("Usuń nauczone słowa", danger = true) {
-                screen.confirm("Usunąć wszystkie nauczone słowa?", "Tej operacji nie da się cofnąć.", "Usuń słowa") {
+            toggle(t(R.string.learn_new_words), p.learning) { put(Settings.LEARNING, it) }
+            count = info(t(R.string.learned_words), learnedCount().toString())
+            action(t(R.string.delete_learned_words), danger = true) {
+                screen.confirm(t(R.string.delete_all_learned_words), t(R.string.this_cant_be_undone), t(R.string.delete_words)) {
                     File(noBackupFilesDir, Settings.WORDS_FILE).delete()
                     sp.edit().putLong(Settings.CLEAR_WORDS, System.currentTimeMillis()).apply()
                     count.text = "0"
@@ -495,14 +485,13 @@ class SetupActivity : Activity() {
         }
         lateinit var pairs: TextView
         screen.group(
-            "Pary słów",
-            "Które słowo zwykle piszesz po którym, z licznikiem. Bez zdań i kontekstu, tylko na tym " +
-                "telefonie, nigdy w hasłach. Para pojawia się w podpowiedziach od drugiego użycia.",
+            t(R.string.word_pairs),
+            t(R.string.which_word_you_usually_type),
         ) {
-            toggle("Ucz się par słów", p.learnPairs) { put(Settings.LEARN_PAIRS, it) }
-            pairs = info("Zapamiętane pary", learnedPairs().toString())
-            action("Usuń nauczone pary", danger = true) {
-                screen.confirm("Usunąć wszystkie nauczone pary?", "Tej operacji nie da się cofnąć.", "Usuń pary") {
+            toggle(t(R.string.learn_word_pairs), p.learnPairs) { put(Settings.LEARN_PAIRS, it) }
+            pairs = info(t(R.string.learned_pairs), learnedPairs().toString())
+            action(t(R.string.delete_learned_pairs), danger = true) {
+                screen.confirm(t(R.string.delete_all_learned_pairs), t(R.string.this_cant_be_undone), t(R.string.delete_pairs)) {
                     File(noBackupFilesDir, Settings.PAIRS_FILE).delete()
                     sp.edit().putLong(Settings.CLEAR_PAIRS, System.currentTimeMillis()).apply()
                     pairs.text = "0"
@@ -512,8 +501,8 @@ class SetupActivity : Activity() {
     }
 
     private fun Rows.setupRows() {
-        enabledValue = nav("Włącz klawiaturę") { startActivity(Intent(AndroidSettings.ACTION_INPUT_METHOD_SETTINGS)) }
-        selectedValue = nav("Wybierz klawiaturę") {
+        enabledValue = nav(t(R.string.turn_on_the_keyboard)) { startActivity(Intent(AndroidSettings.ACTION_INPUT_METHOD_SETTINGS)) }
+        selectedValue = nav(t(R.string.select_the_keyboard)) {
             getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
         }
         refreshSetup()
@@ -525,26 +514,26 @@ class SetupActivity : Activity() {
     }
 
     private fun aboutPage() {
-        screen.group("Prywatność") {
-            bullet("Nie wysyła tego, co piszesz. Podpowiedzi i słowniki działają na telefonie.")
-            bullet("Internet służy tylko do aktualizacji, w osobnym procesie.")
-            bullet("W polach haseł nie ma podpowiedzi, dymków ani uczenia się.")
+        screen.group(t(R.string.privacy)) {
+            bullet(t(R.string.never_sends_what_you_type))
+            bullet(t(R.string.the_internet_is_used_only))
+            bullet(t(R.string.password_fields_have_no_suggestions))
         }
-        screen.group("Otwarty kod", "Licencja GPL-3.0. Pełne teksty licencji są przy kodzie.") {
+        screen.group(t(R.string.open_source), t(R.string.gpl30_license_full_license_texts)) {
             bullet("github.com/k0k0n/nivertype")
         }
-        screen.group("Słowniki") {
-            bullet("Słowa: FrequencyWords (Hermit Dave), na podstawie OpenSubtitles 2018, licencja CC BY-SA 4.0. Lista jest przefiltrowana i uzupełniona, także z wordfreq (Robyn Speer, CC BY-SA 4.0).")
-            bullet("Następne słowa: policzone z korpusów OPUS (OpenSubtitles v2024 i NLLB v1).")
-            bullet("Odmiana i pisownia: Morfeusz ze słownikiem SGJP, licencja BSD.")
-            bullet("Szukanie emoji: Unicode CLDR, licencja Unicode.")
+        screen.group(t(R.string.dictionaries)) {
+            bullet(t(R.string.words_frequencywords_hermit_dave_based))
+            bullet(t(R.string.next_words_counted_from_opus))
+            bullet(t(R.string.polish_inflection_and_spelling_morfeusz))
+            bullet(t(R.string.emoji_search_unicode_cldr_unicode))
         }
         screen.group {
-            action("Przywróć domyślne ustawienia", danger = true) {
+            action(t(R.string.restore_default_settings), danger = true) {
                 screen.confirm(
-                    "Przywrócić domyślne ustawienia?",
-                    "Nauczone słowa i aktualizacje zostaną bez zmian.",
-                    "Przywróć",
+                    t(R.string.restore_default_settings_2),
+                    t(R.string.learned_words_and_updates_stay),
+                    t(R.string.restore),
                 ) {
                     // Samo clear() nie powiadamia klawiatury na Androidzie 10, dopiero zapis klucza.
                     sp.edit().clear().putLong(Settings.RESET, System.currentTimeMillis()).apply()
@@ -557,8 +546,8 @@ class SetupActivity : Activity() {
     // ---------- Podstrona: co nowego ----------
 
     private fun newsPage() {
-        val all = Changes.parse(assets.open(Changes.FILE).bufferedReader().use { it.readText() })
-        for ((i, c) in all.withIndex()) screen.group(if (i == 0) "Wersja ${c.version} · zainstalowana" else "Wersja ${c.version}") {
+        val all = Changes.parse(assets.open(Changes.FILE).bufferedReader().use { it.readText() }, english = uiLanguage == "en")
+        for ((i, c) in all.withIndex()) screen.group(if (i == 0) t(R.string.version_installed, c.version) else t(R.string.version, c.version)) {
             c.items.forEach { bullet(it) }
         }
     }
@@ -569,8 +558,8 @@ class SetupActivity : Activity() {
         val row = Settings.load(sp).bottom
         val i = Settings.EXTRAS.indexOf(key)
         val current = row.all()[i]
-        screen.backBar(if (key == Settings.RIGHT) "Klawisz po prawej" else "Klawisz po lewej") { back() }
-        screen.group(footer = "Spacja zajmie miejsce, którego nie potrzebują inne klawisze.") {
+        screen.backBar(if (key == Settings.RIGHT) t(R.string.key_on_the_right) else t(R.string.key_on_the_left)) { back() }
+        screen.group(footer = t(R.string.the_space_bar_takes_the)) {
             for (e in Extra.values()) {
                 check(e.title, e == current) {
                     Settings.setBottom(sp, row.with(i, e))
@@ -585,25 +574,24 @@ class SetupActivity : Activity() {
     private fun shortcutsPage() {
         val list = loadShortcuts().entries
         screen.group(
-            footer = "Wpisz skrót i spację, a klawiatura wstawi frazę. Backspace zaraz potem cofa. " +
-                "Skróty są tylko na tym telefonie.",
+            footer = t(R.string.type_a_shortcut_and_a),
         ) {
             for ((k, v) in list) nav(k, subtitle = v) { open(EDIT + k) }
-            action("Dodaj skrót") { open(EDIT) }
+            action(t(R.string.add_a_shortcut)) { open(EDIT) }
         }
     }
 
     private fun editShortcut(key: String) {
         val all = loadShortcuts()
         val isNew = key.isEmpty()
-        screen.backBar(if (isNew) "Nowy skrót" else "Edytuj skrót") { back() }
+        screen.backBar(if (isNew) t(R.string.new_shortcut) else t(R.string.edit_shortcut)) { back() }
         lateinit var phrase: android.widget.EditText
         lateinit var short: android.widget.EditText
-        screen.group("Fraza") {
-            phrase = field("np. zaraz wracam", multiLine = true).apply { setText(all[key] ?: "") }
+        screen.group(t(R.string.phrase)) {
+            phrase = field(t(R.string.eg_be_right_back), multiLine = true).apply { setText(all[key] ?: "") }
         }
-        screen.group("Skrót", "Same litery, bez spacji, np. „zw”.") {
-            short = field("np. zw").apply {
+        screen.group(t(R.string.shortcut), t(R.string.letters_only_no_spaces_eg)) {
+            short = field(t(R.string.eg_brb)).apply {
                 // Bez podpowiedzi i autokorekty: skrót ma zostać, jak go wpiszesz.
                 inputType = android.text.InputType.TYPE_CLASS_TEXT or
                     android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
@@ -611,14 +599,14 @@ class SetupActivity : Activity() {
             }
         }
         screen.group {
-            action("Zapisz") {
+            action(t(R.string.save)) {
                 val k = short.text.toString().trim()
                 val v = phrase.text.toString()
                 when {
                     !Shortcuts.validShortcut(k) ->
-                        screen.confirm("Niepoprawny skrót", "Skrót to same litery, bez spacji i cyfr, do 20 znaków.", "OK", destructive = false) {}
+                        screen.confirm(t(R.string.invalid_shortcut), t(R.string.a_shortcut_is_letters_only), "OK", destructive = false) {}
                     Shortcuts.cleanPhrase(v).isEmpty() ->
-                        screen.confirm("Pusta fraza", "Wpisz tekst, który ma się pojawić zamiast skrótu.", "OK", destructive = false) {}
+                        screen.confirm(t(R.string.empty_phrase), t(R.string.type_the_text_that_should), "OK", destructive = false) {}
                     else -> {
                         if (!isNew && k.lowercase() != key) all.remove(key)
                         all.put(k, v)
@@ -626,8 +614,8 @@ class SetupActivity : Activity() {
                     }
                 }
             }
-            if (!isNew) action("Usuń skrót", danger = true) {
-                screen.confirm("Usunąć skrót „$key”?", null, "Usuń") {
+            if (!isNew) action(t(R.string.delete_shortcut), danger = true) {
+                screen.confirm(t(R.string.delete_the_shortcut, key), null, t(R.string.delete)) {
                     all.remove(key)
                     if (saveShortcuts(all)) back()
                 }
@@ -644,7 +632,7 @@ class SetupActivity : Activity() {
         try {
             write(Settings.SHORTCUTS_FILE, s.serialize())
         } catch (e: IOException) {
-            message("Nie udało się zapisać", "Prawdopodobnie brakuje miejsca w telefonie.")
+            message(t(R.string.couldnt_save), t(R.string.your_phone_is_probably_out))
             return false
         }
         // Klawiatura słucha tej zmiany i wczytuje skróty od nowa.
@@ -674,32 +662,31 @@ class SetupActivity : Activity() {
 
     private fun backupPage() {
         val (words, pairs, shortcuts, pins) = currentData().counts()
-        screen.group("W kopii będą", "Bez ustawień, historii schowka i ostatnich emoji.") {
-            info("Nauczone słowa", words.toString())
-            info("Nauczone pary", pairs.toString())
-            info("Skróty", shortcuts.toString())
-            info("Przypięte teksty", pins.toString())
+        screen.group(t(R.string.the_backup_includes), t(R.string.without_settings_clipboard_history_and)) {
+            info(t(R.string.learned_words_2), words.toString())
+            info(t(R.string.learned_pairs_2), pairs.toString())
+            info(t(R.string.shortcuts), shortcuts.toString())
+            info(t(R.string.pinned_texts), pins.toString())
         }
         lateinit var first: android.widget.EditText
         lateinit var second: android.widget.EditText
         screen.group(
-            "Zapisz kopię",
-            "Co najmniej ${Backup.MIN_PASSWORD} znaków, najlepiej kilka słów. Hasła nigdzie nie zapisujemy: " +
-                "bez niego kopii nie da się odczytać. Miejsce na plik wybierasz przy zapisie.",
+            t(R.string.save_a_backup),
+            t(R.string.at_least_characters_ideally_a, Backup.MIN_PASSWORD),
         ) {
-            first = field("Hasło do kopii", password = true)
-            second = field("Powtórz hasło", password = true)
-            action("Zapisz do pliku") {
+            first = field(t(R.string.backup_password), password = true)
+            second = field(t(R.string.repeat_the_password), password = true)
+            action(t(R.string.save_to_a_file)) {
                 val p = first.text.toString()
                 when {
-                    p.length < Backup.MIN_PASSWORD -> message("Za krótkie hasło", "Wpisz co najmniej ${Backup.MIN_PASSWORD} znaków.")
-                    p != second.text.toString() -> message("Hasła są różne", "Wpisz to samo hasło dwa razy.")
+                    p.length < Backup.MIN_PASSWORD -> message(t(R.string.password_too_short), t(R.string.enter_at_least_characters, Backup.MIN_PASSWORD))
+                    p != second.text.toString() -> message(t(R.string.passwords_dont_match), t(R.string.enter_the_same_password_twice))
                     else -> prepareBackup(p)
                 }
             }
         }
-        screen.group("Wczytaj kopię", "Dokłada dane z kopii do tych na telefonie, niczego nie kasuje.") {
-            action("Wybierz plik") {
+        screen.group(t(R.string.load_a_backup), t(R.string.adds_the_backup_data_to)) {
+            action(t(R.string.choose_a_file)) {
                 pick(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), OPEN_FILE)
             }
         }
@@ -709,7 +696,7 @@ class SetupActivity : Activity() {
         try {
             @Suppress("DEPRECATION") startActivityForResult(i, code)
         } catch (e: ActivityNotFoundException) {
-            message("Brak aplikacji do plików", "Telefon nie ma systemowego okna wyboru pliku.")
+            message(t(R.string.no_files_app), t(R.string.this_phone_has_no_system))
         }
     }
 
@@ -727,14 +714,14 @@ class SetupActivity : Activity() {
         }.start()
     }
 
-    private fun prepareBackup(password: String) = work("Szyfruję…", {
+    private fun prepareBackup(password: String) = work(t(R.string.encrypting), {
         readyFile.writeBytes(Backup.encrypt(currentData(), password))
     }) { r ->
-        if (r.isFailure) message("Nie udało się przygotować kopii", "Sprawdź, czy telefon ma wolne miejsce.")
+        if (r.isFailure) message(t(R.string.couldnt_prepare_the_backup), t(R.string.check_that_your_phone_has))
         else pick(
             Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("application/octet-stream")
-                .putExtra(Intent.EXTRA_TITLE, "kopia-${LocalDate.now()}.nivertype"),
+                .putExtra(Intent.EXTRA_TITLE, t(R.string.backup_nivertype, LocalDate.now())),
             SAVE_FILE,
         )
     }
@@ -750,15 +737,15 @@ class SetupActivity : Activity() {
         }
     }
 
-    private fun saveBackup(uri: Uri) = work("Zapisuję…", {
+    private fun saveBackup(uri: Uri) = work(t(R.string.saving), {
         val bytes = readyFile.readBytes()
         (contentResolver.openOutputStream(uri, "wt") ?: throw IOException()).use { it.write(bytes) }
         // Odczyt kontrolny: kopia, której nie da się przeczytać, jest gorsza niż jej brak.
         if (!readLimited(uri).contentEquals(bytes)) throw IOException()
     }) { r ->
         readyFile.delete()
-        if (r.isSuccess) { show(); message("Kopia zapisana", "Zapamiętaj hasło. Bez niego nie wczytasz tej kopii.") }
-        else message("Nie udało się zapisać kopii", "Wybierz inne miejsce i spróbuj jeszcze raz.")
+        if (r.isSuccess) { show(); message(t(R.string.backup_saved), t(R.string.remember_the_password_you_cant)) }
+        else message(t(R.string.couldnt_save_the_backup), t(R.string.choose_another_place_and_try))
     }
 
     private fun readLimited(uri: Uri): ByteArray =
@@ -775,15 +762,15 @@ class SetupActivity : Activity() {
         }
 
     private fun restorePage(uri: Uri) {
-        screen.backBar("Wczytaj kopię") { back() }
+        screen.backBar(t(R.string.load_a_backup)) { back() }
         lateinit var pass: android.widget.EditText
-        screen.group(footer = "Dane z kopii dołączą do tych na telefonie. Niczego nie kasujemy, a przy takim samym skrócie zostaje fraza z telefonu.") {
-            pass = field("Hasło do kopii", password = true)
-            action("Wczytaj") { restore(uri, pass.text.toString()) }
+        screen.group(footer = t(R.string.the_backup_data_will_be)) {
+            pass = field(t(R.string.backup_password), password = true)
+            action(t(R.string.load)) { restore(uri, pass.text.toString()) }
         }
     }
 
-    private fun restore(uri: Uri, password: String) = work("Odszyfrowuję…", {
+    private fun restore(uri: Uri, password: String) = work(t(R.string.decrypting), {
         Backup.decrypt(readLimited(uri), password)
     }) { r ->
         val saved = r.mapCatching { from ->
@@ -799,12 +786,12 @@ class SetupActivity : Activity() {
         saved.onSuccess { (words, pairs, shortcuts, pins) ->
             page = SetupPage.BACKUP.name
             show()
-            message("Kopia wczytana", "Doszło: słowa $words, pary $pairs, skróty $shortcuts, przypięte teksty $pins.")
+            message(t(R.string.backup_loaded), t(R.string.added_words_pairs_shortcuts_pinned, words, pairs, shortcuts, pins))
         }.onFailure {
             when (it) {
-                is Backup.BadPassword -> message("Nie da się odczytać kopii", "Hasło jest inne albo plik jest uszkodzony.")
-                is Backup.BadFile -> message("To nie jest kopia Nivertype", "Wybierz plik z końcówką „.nivertype” albo starszą „.vertokey”.")
-                else -> message("Nie udało się wczytać kopii", "Nie można odczytać pliku albo zapisać danych.")
+                is Backup.BadPassword -> message(t(R.string.cant_read_the_backup), t(R.string.the_password_is_different_or))
+                is Backup.BadFile -> message(t(R.string.this_isnt_a_nivertype_backup), t(R.string.choose_a_file_ending_in))
+                else -> message(t(R.string.couldnt_load_the_backup), t(R.string.the_file_cant_be_read))
             }
         }
     }
@@ -814,15 +801,15 @@ class SetupActivity : Activity() {
     private fun put(key: String, on: Boolean) = sp.edit().putBoolean(key, on).apply()
 
     private fun keysValue(b: BottomRow) = b.all().filter { it != Extra.NONE }
-        .joinToString(", ") { short(it).lowercase() }.ifEmpty { "brak" }.replaceFirstChar { it.uppercase() }
+        .joinToString(", ") { short(it).lowercase() }.ifEmpty { t(R.string.none_2) }.replaceFirstChar { it.uppercase() }
 
     private fun short(e: Extra) = when (e) {
-        Extra.NONE -> "Brak"
-        Extra.GLOBE -> "Globus"
-        Extra.EMOJI -> "Emoji"
-        Extra.PERIOD -> "Kropka"
-        Extra.COMMA -> "Przecinek"
-        Extra.MIC -> "Mikrofon"
+        Extra.NONE -> t(R.string.none)
+        Extra.GLOBE -> t(R.string.globe)
+        Extra.EMOJI -> t(R.string.emoji)
+        Extra.PERIOD -> t(R.string.period)
+        Extra.COMMA -> t(R.string.comma)
+        Extra.MIC -> t(R.string.microphone)
     }
 
     private fun versionName() = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
@@ -838,8 +825,8 @@ class SetupActivity : Activity() {
 
     private fun refreshSetup() {
         val (enabled, selected) = systemState()
-        enabledValue?.text = if (enabled) "Włączona" else "Wyłączona"
-        selectedValue?.text = if (selected) "Wybrana" else "Inna"
+        enabledValue?.text = if (enabled) t(R.string.on_3) else t(R.string.off_3)
+        selectedValue?.text = if (selected) t(R.string.selected) else t(R.string.another_one)
         // „Pierwsze kroki” na głównej liście są tylko, dopóki coś zostało do zrobienia.
         if (ready != (enabled && selected)) {
             ready = !ready

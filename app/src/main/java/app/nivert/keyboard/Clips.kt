@@ -5,15 +5,17 @@ import java.io.File
 // Czysty Kotlin, bez Androida: historia schowka i przyciski w pasku nad klawiszami.
 
 /** Przycisk w pasku nad klawiszami, gdy nie ma w nim podpowiedzi. */
-enum class Tool(val about: String) {
-    CLIPBOARD("Schowek: ostatnio skopiowane"),
-    PASTE("Wklej: ostatnio skopiowana rzecz"),
-    SELECT_ALL("Zaznacz cały tekst w polu"),
-    UNDO("Cofnij ostatnią zmianę"),
-    ONE_HAND("Jedna ręka: węższa klawiatura"),
-    SETTINGS("Ustawienia Nivertype"),
-    COPY("Kopiuj zaznaczone"),
-    CUT("Wytnij zaznaczone");
+enum class Tool(private val aboutId: Int) {
+    CLIPBOARD(R.string.clipboard_recently_copied),
+    PASTE(R.string.paste_the_last_copied_item),
+    SELECT_ALL(R.string.select_all_text_in_the),
+    UNDO(R.string.undo_the_last_change),
+    ONE_HAND(R.string.one_hand_narrower_keyboard),
+    SETTINGS(R.string.nivertype_settings),
+    COPY(R.string.copy_the_selection),
+    CUT(R.string.cut_the_selection);
+
+    val about: String get() = t(aboutId)
 
     companion object {
         val idle = listOf(CLIPBOARD, PASTE, SELECT_ALL, UNDO, ONE_HAND, SETTINGS)

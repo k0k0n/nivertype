@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.os.Handler
 import android.os.Looper
+import app.nivert.keyboard.R
+import app.nivert.keyboard.t
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executors
@@ -168,8 +170,8 @@ object Updates {
     }
 
     private fun words(e: Throwable) = when (e) {
-        is java.net.UnknownHostException, is java.net.ConnectException -> "Brak połączenia z internetem"
-        is java.net.SocketTimeoutException -> "GitHub nie odpowiada, spróbuj za chwilę"
+        is java.net.UnknownHostException, is java.net.ConnectException -> t(R.string.no_internet_connection)
+        is java.net.SocketTimeoutException -> t(R.string.github_isnt_responding_try_again)
         else -> e.message ?: e.javaClass.simpleName
     }
 

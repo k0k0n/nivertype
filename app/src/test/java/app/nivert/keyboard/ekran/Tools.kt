@@ -28,9 +28,9 @@ import app.nivert.keyboard.KeyboardView
 
 // Wspólne pomocniki testów, które klikają po klawiaturze i ustawieniach (Robolectric).
 
-const val JASNY = "w411dp-h891dp-notnight-420dpi"
-const val POZIOMO = "w891dp-h411dp-land-420dpi"
-const val POZIOMO_JASNY = "w891dp-h411dp-land-notnight-420dpi"
+const val JASNY = "pl-w411dp-h891dp-notnight-420dpi"
+const val POZIOMO = "pl-w891dp-h411dp-land-420dpi"
+const val POZIOMO_JASNY = "pl-w891dp-h411dp-land-notnight-420dpi"
 
 const val DOWN = MotionEvent.ACTION_DOWN
 const val UP = MotionEvent.ACTION_UP

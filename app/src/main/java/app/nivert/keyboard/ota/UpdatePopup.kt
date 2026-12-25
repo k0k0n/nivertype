@@ -27,43 +27,46 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import app.nivert.keyboard.R
+import app.nivert.keyboard.t
 import app.nivert.keyboard.ui.GlassDrawable
 import app.nivert.keyboard.ui.Tokens
 import app.nivert.keyboard.ui.dp
 import app.nivert.keyboard.ui.dpi
 import app.nivert.keyboard.ui.label
 import app.nivert.keyboard.ui.pressable
+import app.nivert.keyboard.uiLanguage
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
 
-internal fun megabytes(bytes: Long) = "%.1f MB".format(java.util.Locale("pl"), bytes / 1_048_576.0)
+internal fun megabytes(bytes: Long) = "%.1f MB".format(java.util.Locale(uiLanguage), bytes / 1_048_576.0)
 
 /** Co mówi popup na danym etapie. Osobno od widoków, żeby dało się to sprawdzić testem. */
 internal class PopupWords(s: UpdateState, installed: String) {
     private val name = s.update?.let { "Nivertype ${it.version}" }
     private val size = s.update?.asset?.size ?: 0
     val title = when (s.stage) {
-        Stage.CHECKING, Stage.IDLE -> "Szukam aktualizacji"
-        Stage.DOWNLOADING -> "Pobieram ${(s.progress * 100).toInt()}%"
-        Stage.INSTALLING -> "Instaluję…"
-        Stage.LATEST -> "Masz najnowszą wersję"
-        Stage.ERROR -> "Nie udało się"
-        Stage.AVAILABLE, Stage.READY -> name ?: "Nowa wersja Nivertype"
+        Stage.CHECKING, Stage.IDLE -> t(R.string.looking_for_updates)
+        Stage.DOWNLOADING -> t(R.string.downloading, (s.progress * 100).toInt())
+        Stage.INSTALLING -> t(R.string.installing)
+        Stage.LATEST -> t(R.string.you_have_the_latest_version)
+        Stage.ERROR -> t(R.string.it_didnt_work)
+        Stage.AVAILABLE, Stage.READY -> name ?: t(R.string.new_nivertype_version_2)
     }
     val subtitle = when (s.stage) {
-        Stage.AVAILABLE -> if (size > 0) "Nowa wersja • ${megabytes(size)}" else "Stuknij, żeby zobaczyć zmiany"
-        Stage.READY -> "Pobrana, gotowa do instalacji"
-        Stage.DOWNLOADING -> "${megabytes((size * s.progress).toLong())} z ${megabytes(size)}"
-        Stage.INSTALLING -> "Klawiatura zaraz wróci"
-        Stage.ERROR -> name ?: "Wersja $installed"
-        else -> "Wersja $installed"
+        Stage.AVAILABLE -> if (size > 0) t(R.string.new_version, megabytes(size)) else t(R.string.tap_to_see_the_changes_2)
+        Stage.READY -> t(R.string.downloaded_ready_to_install)
+        Stage.DOWNLOADING -> t(R.string.of, megabytes((size * s.progress).toLong()), megabytes(size))
+        Stage.INSTALLING -> t(R.string.the_keyboard_will_be_right)
+        Stage.ERROR -> name ?: t(R.string.version, installed)
+        else -> t(R.string.version, installed)
     }
     val button = when (s.stage) {
-        Stage.AVAILABLE -> "Aktualizuj"
-        Stage.READY -> "Zainstaluj"
-        Stage.DOWNLOADING -> "Anuluj"
-        Stage.ERROR -> "Ponów"
+        Stage.AVAILABLE -> t(R.string.update)
+        Stage.READY -> t(R.string.install)
+        Stage.DOWNLOADING -> t(R.string.cancel)
+        Stage.ERROR -> t(R.string.retry)
         else -> null
     }
 }
@@ -175,7 +178,7 @@ internal class UpdatePopup(
         addView(card, LayoutParams(-1, -2))
         button.setOnClickListener { shown?.let(onButton) }
         card.setOnClickListener { tapped() }
-        card.contentDescription = "Aktualizacja"
+        card.contentDescription = t(R.string.update_2)
         setOnApplyWindowInsetsListener { _, ins ->
             @Suppress("DEPRECATION")
             val top = if (android.os.Build.VERSION.SDK_INT >= 30) ins.getInsets(WindowInsets.Type.systemBars()).top else ins.systemWindowInsetTop
@@ -280,8 +283,8 @@ internal class UpdatePopup(
         val u = s.update
         if (u != null && (s.stage == Stage.AVAILABLE || s.stage == Stage.READY) && s.note.isEmpty()) {
             more.addView(changes(u), LinearLayout.LayoutParams(-1, -2))
-            askNotify?.let { ask -> more.addView(link("Włącz powiadomienia o aktualizacjach") { it.visibility = GONE; ask() }) }
-            more.addView(link("Zobacz na GitHubie") { onPage() })
+            askNotify?.let { ask -> more.addView(link(t(R.string.turn_on_update_notifications)) { it.visibility = GONE; ask() }) }
+            more.addView(link(t(R.string.view_on_github)) { onPage() })
         }
         if (more.childCount > 0) more.setPadding(0, 0, 0, context.dpi(8f))
     }
@@ -305,10 +308,10 @@ internal class UpdatePopup(
                 setPadding(0, 0, 0, context.dpi(8f))
             })
         }
-        items(u.changes.firstOrNull { it.code == u.asset.code }?.items.orEmpty().ifEmpty { listOf("To wydanie nie ma listy zmian.") })
+        items(u.changes.firstOrNull { it.code == u.asset.code }?.items.orEmpty().ifEmpty { listOf(t(R.string.this_release_has_no_list)) })
         // Pominięte po drodze wersje też mają swoje zmiany.
         for (c in u.changes) if (c.code != u.asset.code) {
-            list.addView(label(context, "Także z wersji ${c.version}", 12.5f, Tokens.SECONDARY, medium).apply { setPadding(0, context.dpi(6f), 0, context.dpi(8f)) })
+            list.addView(label(context, t(R.string.also_from_version, c.version), 12.5f, Tokens.SECONDARY, medium).apply { setPadding(0, context.dpi(6f), 0, context.dpi(8f)) })
             items(c.items)
         }
         return object : ScrollView(context) {

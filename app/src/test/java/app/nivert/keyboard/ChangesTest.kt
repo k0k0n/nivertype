@@ -16,6 +16,14 @@ class ChangesTest {
         assertTrue(Changes.parse("Build z gałęzi (abc)").isEmpty())   // opisy starych wydań
     }
 
+    /** Wersje do 1.0.0 czytają tylko „-”, dlatego angielski ma „*”. Bez tłumaczenia zostaje polski. */
+    @Test
+    fun poAngielsku() {
+        val text = "# 1.1.0 (64)\n- jeden\n- dwa\n\nEnglish:\n* one\n* two\n\n# 0.61 (61)\n- stare"
+        assertEquals(listOf(listOf("jeden", "dwa"), listOf("stare")), Changes.parse(text).map { it.items })
+        assertEquals(listOf(listOf("one", "two"), listOf("stare")), Changes.parse(text, english = true).map { it.items })
+    }
+
     @Test
     fun tylkoNowsze() {
         val c = Changes.parse("# 0.34 (34)\n- d\n# 0.33 (33)\n- c\n# 0.32 (32)\n- b\n# 0.31 (31)\n- a")
@@ -38,6 +46,9 @@ class ChangesTest {
         assertEquals(Regex("versionCode = (\\d+)").find(gradle)!!.groupValues[1].toLong(), c[0].code)
         assertEquals(Regex("versionName = \"(.+)\"").find(gradle)!!.groupValues[1], c[0].version)
         assertTrue(c.all { it.items.isNotEmpty() })
+        val en = Changes.parse(File("src/main/assets/zmiany.txt").readText(), english = true)
+        assertEquals(c.map { it.items.size }, en.map { it.items.size })
+        for ((a, b) in c.zip(en)) assertTrue("${a.version} bez angielskiego", a.items != b.items)
         assertEquals(c.map { it.code }.sortedDescending(), c.map { it.code })
     }
 }

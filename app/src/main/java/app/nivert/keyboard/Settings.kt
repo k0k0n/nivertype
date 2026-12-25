@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.SharedPreferences
 
 /** Tryb jednej ręki: przy którym boku stoi zwężona klawiatura. */
-enum class Hand(val title: String) {
-    OFF("Wyłączony"), LEFT("Po lewej"), RIGHT("Po prawej");
+enum class Hand(private val titleId: Int) {
+    OFF(R.string.off_2), LEFT(R.string.left), RIGHT(R.string.right);
+
+    val title: String get() = t(titleId)
 
     fun other() = if (this == LEFT) RIGHT else LEFT
 

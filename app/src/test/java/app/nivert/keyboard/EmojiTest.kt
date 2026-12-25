@@ -8,7 +8,7 @@ import java.io.File
 
 class EmojiTest {
 
-    private val cats = listOf(Category("a", "A", "1 2 3 4 5"), Category("b", "B", "6 7"))
+    private val cats = listOf(Category("a", 0, "1 2 3 4 5"), Category("b", 0, "6 7"))
     private val grid = EmojiGrid(4, cats)
 
     @Test
@@ -50,7 +50,7 @@ class EmojiTest {
     private val search by lazy {
         EmojiSearch.parse(File("src/main/assets/emoji_pl.txt").readText(), hints)
     }
-    private val hints by lazy { File("src/main/assets/emoji_hasla.txt").readText() }
+    private val hints by lazy { File("src/main/assets/emoji_hasla_pl.txt").readText() }
 
     @Test
     fun szukanieMaOpisDlaKazdegoEmoji() {
@@ -117,7 +117,7 @@ class EmojiTest {
 
     @Test
     fun siatkaZOstatnimi() {
-        val cats = listOf(Category("🕘", "Ostatnie", "😀 🐶")) + Emoji.categories
+        val cats = listOf(Category("🕘", R.string.recent, "😀 🐶")) + Emoji.categories
         val g = EmojiGrid(8, cats)
         assertEquals("😀", g.at(0, 0))
         assertEquals(null, g.at(0, 2))

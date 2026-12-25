@@ -3,13 +3,15 @@ package app.nivert.keyboard.ota
 import android.app.job.JobParameters
 import android.app.job.JobService
 import android.os.PowerManager
+import app.nivert.keyboard.R
+import app.nivert.keyboard.t
 
 /** Sprawdzanie w tle: szuka nowej wersji, na Wi-Fi ją pobiera i mówi o niej powiadomieniem. */
 class OtaJob : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         Updates.background(this) { ota, error ->
-            if (error != null) report(ota, error.message.orEmpty())
+            if (error is Rejected) report(ota, error.message.orEmpty())
             announce(ota)
             jobFinished(params, false)
             Ota.schedule(this)
@@ -43,9 +45,7 @@ class OtaJob : JobService() {
 
     /** O odrzuconym pliku warto wiedzieć, o braku sieci nie. */
     private fun report(ota: Ota, msg: String) {
-        val important = msg.startsWith("Podpis") ||
-            msg.startsWith("Plik nie jest") || msg.startsWith("Wersja w pliku") || msg.startsWith("Nieznany adres")
-        if (important && ota.mayReportError()) InstallReceiver.notify(this, "Aktualizacja wstrzymana", msg, null)
+        if (ota.mayReportError()) InstallReceiver.notify(this, t(R.string.update_stopped), msg, null)
     }
 
     private fun inUse() = getSystemService(PowerManager::class.java)?.isInteractive != false

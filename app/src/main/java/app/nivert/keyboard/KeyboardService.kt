@@ -88,6 +88,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private val pairsFile get() = File(noBackupFilesDir, Settings.PAIRS_FILE)
     // Emoji: szukanie (dane z CLDR) i ostatnio użyte (za zgodą, same emoji).
     @Volatile private var emojiSearch: EmojiSearch? = null
+    @Volatile private var emojiLoaded = false
+    private var emojiLanguage = ""
     @Volatile private var recent = RecentEmoji()
     private val recentFile get() = File(noBackupFilesDir, Settings.RECENT_FILE)
     // Zamiana tekstu: skróty wpisane przez użytkownika w ustawieniach.
@@ -187,19 +189,28 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         pinsFile.let { if (it.exists()) clips.loadPins(it.readText()) }
         clipManager = getSystemService(ClipboardManager::class.java)
         clipManager?.addPrimaryClipChangedListener(onClipChanged)
+        loadEmoji()
+    }
+
+    private fun loadEmoji() {
+        val lang = uiLanguage
+        emojiLanguage = lang
+        fun read(name: String) = assets.open(name).bufferedReader().use { it.readText() }
+        // Piszemy po polsku, więc polskie słowa działają zawsze, także gdy telefon mówi po angielsku.
+        val files = listOf(lang, "pl").distinct()
         Thread {
-            val s = EmojiSearch.parse(
-                assets.open("emoji_pl.txt").bufferedReader().use { it.readText() },
-                assets.open("emoji_hasla.txt").bufferedReader().use { it.readText() },
-            )
+            val s = EmojiSearch.parse(files.joinToString("\n") { read("emoji_$it.txt") }, files.joinToString("\n") { read("emoji_hasla_$it.txt") })
             val r = recentFile.let { if (it.exists()) RecentEmoji.parse(it.readText()) else RecentEmoji() }
             emojiSearch = s
-            recent = r
-            view?.post { view?.setEmojiSearch(s); view?.setRecentEmoji(r.items) }
+            if (!emojiLoaded) recent = r
+            emojiLoaded = true
+            view?.post { view?.setEmojiSearch(s); view?.setRecentEmoji(recent.items) }
         }.start()
     }
 
     override fun onCreateInputView(): View {
+        // Zmiana języka telefonu buduje widok od nowa.
+        if (emojiLanguage != uiLanguage) loadEmoji()
         val v = KeyboardView(this, this)
         val f = KeyboardFrame(this, v) { Settings.setHand(sp, it) }
         f.applySettings(prefs)
@@ -529,7 +540,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
                 val before = around(ic)
                 ctrl(ic, KeyEvent.KEYCODE_Z)
                 later(ic) {
-                    if (before != null && around(ic) == before) view?.showNote("Nie ma czego cofnąć albo aplikacja tego nie umie")
+                    if (before != null && around(ic) == before) view?.showNote(t(R.string.nothing_to_undo_or_the))
                 }
             }
             Tool.ONE_HAND -> Unit
@@ -563,7 +574,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     /** Prośba do aplikacji, a gdy ją zignoruje: ustawienie zaznaczenia wprost i na końcu Ctrl+A. */
     private fun selectAll(ic: InputConnection) {
-        if (isEmptyField(ic)) { view?.showNote("Pole jest puste"); return }
+        if (isEmptyField(ic)) { view?.showNote(t(R.string.the_field_is_empty)); return }
         fun selected() = hasSelection || !ic.getSelectedText(0).isNullOrEmpty()
         ic.performContextMenuAction(android.R.id.selectAll)
         later(ic) {
@@ -574,14 +585,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             later(ic) second@{
                 if (selected()) return@second
                 ctrl(ic, KeyEvent.KEYCODE_A)
-                later(ic) { if (!selected()) view?.showNote("Ta aplikacja nie pozwala zaznaczyć tekstu") }
+                later(ic) { if (!selected()) view?.showNote(t(R.string.this_app_doesnt_let_you)) }
             }
         }
     }
 
     private fun paste(ic: InputConnection) {
         val cm = clipManager
-        if (cm?.hasPrimaryClip() != true) { view?.showNote("Schowek jest pusty"); return }
+        if (cm?.hasPrimaryClip() != true) { view?.showNote(t(R.string.the_clipboard_is_empty)); return }
         val isText = cm.primaryClipDescription?.hasMimeType("text/*") == true
         if (!isText) {
             // Obraz: najpierw wprost do pola, a gdy się nie da, zwykłe wklejenie.
@@ -593,7 +604,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         // Wklejenie w miejsce zaznaczenia może dać ten sam tekst, wtedy nie ma czego porównywać.
         val before = if (!hasSelection) around(ic) else null
         ic.performContextMenuAction(android.R.id.paste)
-        if (before != null) later(ic) { if (around(ic) == before) view?.showNote("Tutaj nie da się wkleić") }
+        if (before != null) later(ic) { if (around(ic) == before) view?.showNote(t(R.string.cant_paste_here)) }
     }
 
     // Do przygaszania „Wklej”: pytanie do systemu tylko po zmianie schowka, nie przy każdej literze.
@@ -638,11 +649,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             var problem: String? = null
             try {
                 found = folder.read(force)
-                if (!folder.sure && found?.none(Shots::isImage) == true) problem = "W wybranym folderze nie ma zrzutów, zmień go w ustawieniach"
+                if (!folder.sure && found?.none(Shots::isImage) == true) problem = t(R.string.no_screenshots_in_the_chosen)
             } catch (e: SecurityException) {
-                problem = "Brak dostępu do folderu ze zrzutami, wskaż go w ustawieniach"
+                problem = t(R.string.no_access_to_the_screenshots)
             } catch (e: Exception) {
-                problem = "Nie udało się zajrzeć do folderu ze zrzutami"
+                problem = t(R.string.couldnt_look_into_the_screenshots)
             }
             main.post {
                 shotsBusy = false
@@ -682,8 +693,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
                 if (!sure && contentResolver.getType(uri)?.startsWith("image/") != true) return@execute
                 val whole = contentResolver.openInputStream(uri)?.use { copyLimited(it, tmp) }
                 val thumb = if (whole == true) thumbnail(tmp) else null
-                if (whole == false) problem = "Obraz jest za duży na schowek (ponad 20 MB)"
-                else if (thumb == null) problem = "Nie udało się odczytać skopiowanego obrazu"
+                if (whole == false) problem = t(R.string.the_image_is_too_big)
+                else if (thumb == null) problem = t(R.string.couldnt_read_the_copied_image)
                 else {
                     // Format z samego pliku: opis bywa ogólny („image/*”) albo błędny. Inne niż nasze -> JPEG.
                     val real = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -696,14 +707,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
                         thumbs[file.name] = thumb
                         clips.addImage(file, mime, time)
                         showClips()
-                    } else problem = "Nie udało się odczytać skopiowanego obrazu"
+                    } else problem = t(R.string.couldnt_read_the_copied_image)
                 }
             } catch (e: SecurityException) {
-                problem = "Aplikacja nie dała dostępu do obrazu"
+                problem = t(R.string.the_app_didnt_give_access)
             } catch (e: Exception) {
-                problem = "Nie udało się odczytać skopiowanego obrazu"
+                problem = t(R.string.couldnt_read_the_copied_image)
             } catch (e: OutOfMemoryError) {
-                problem = "Obraz jest za duży na schowek"
+                problem = t(R.string.the_image_is_too_big_2)
             } finally {
                 tmp.delete()
             }
@@ -756,7 +767,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val now = System.currentTimeMillis()
         clips.expire(now)
         val hint = if (prefs.clipboard && prefs.shots == null && prefs.shotsHint) {
-            listOf(KeyboardView.ClipCard(SHOTS_CARD, "Zrzuty ekranu w schowku: stuknij, żeby włączyć", null, action = true))
+            listOf(KeyboardView.ClipCard(SHOTS_CARD, t(R.string.screenshots_in_the_clipboard_tap), null, action = true))
         } else emptyList()
         view?.setClips(hint + clips.items.map { KeyboardView.ClipCard(it.id, it.text, it.image?.let { f -> thumbs[f.name] }, it.pinned, clips.canPin(it)) })
         main.removeCallbacks(expireClips)
@@ -768,7 +779,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     override fun onClipDelete(id: Long) {
         if (id == SHOTS_CARD) {
             sp.edit().putBoolean(Settings.SHOTS_HINT, false).apply()
-            view?.showNote("Zrzuty włączysz w ustawieniach: „Pasek i schowek”")
+            view?.showNote(t(R.string.turn_on_screenshots_in_settings))
             return
         }
         val pinned = clips.find(id)?.pinned == true
@@ -810,7 +821,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val to = Clips.sendAs(mime, currentInputEditorInfo?.contentMimeTypes?.toList().orEmpty())
         if (to == null) { pasteImage(ic, clip); return }
         fun send(f: File) {
-            val info = InputContentInfo(ClipProvider.uri(f), ClipDescription("Obraz", arrayOf(to)), null)
+            val info = InputContentInfo(ClipProvider.uri(f), ClipDescription(t(R.string.image), arrayOf(to)), null)
             if (!ic.commitContent(info, InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)) pasteImage(ic, clip)
         }
         if (to == mime) { send(file); return }
@@ -819,7 +830,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             val ok = try { other.isFile || convert(file, other, to) } catch (e: Exception) { false } catch (e: OutOfMemoryError) { false }
             main.post {
                 if (currentInputConnection !== ic) return@post
-                if (ok) send(other) else view?.showNote("Nie udało się przygotować obrazu")
+                if (ok) send(other) else view?.showNote(t(R.string.couldnt_prepare_the_image))
             }
         }.start()
     }
@@ -834,7 +845,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         if (clip != null && cm.primaryClipDescription?.timestamp != clip.time) {
             val mine = ClipProvider.uri(clip.image ?: return)
             uri = mine
-            cm.setPrimaryClip(ClipData(ClipDescription("Obraz", arrayOf(clip.mime ?: return)), ClipData.Item(mine)))
+            cm.setPrimaryClip(ClipData(ClipDescription(t(R.string.image), arrayOf(clip.mime ?: return)), ClipData.Item(mine)))
         }
         ic.performContextMenuAction(android.R.id.paste)
         later(ic) {
@@ -842,7 +853,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             val s = uri?.toString().orEmpty()
             if (s.isNotEmpty() && ic.getTextBeforeCursor(s.length, 0)?.toString() == s) ic.deleteSurroundingText(s.length, 0)
             // Pole nie zdradza, czy obraz wszedł, więc nie udajemy, że wiemy.
-            view?.showNote("Nie ma obrazu? Ta aplikacja go nie przyjmuje")
+            view?.showNote(t(R.string.no_image_this_app_doesnt))
         }
     }
 
@@ -877,9 +888,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val r = when {
             network -> SpeechRecognizer.createSpeechRecognizer(this)
             Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this) -> SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
-            prefs.voiceOffline -> return voiceMessage("Brak rozpoznawania mowy na telefonie (wyłącz „Tylko offline”)")
+            prefs.voiceOffline -> return voiceMessage(t(R.string.no_speech_recognition_on_this))
             SpeechRecognizer.isRecognitionAvailable(this) -> SpeechRecognizer.createSpeechRecognizer(this)
-            else -> return voiceMessage("Brak usługi rozpoznawania mowy")
+            else -> return voiceMessage(t(R.string.no_speech_recognition_service))
         }
         val ic = currentInputConnection ?: return
         lastFix = null
@@ -893,7 +904,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val listener = VoiceListener(network)
         voice = listener
         r.setRecognitionListener(listener)
-        view?.setVoice("Słucham…")
+        view?.setVoice(t(R.string.listening))
         r.startListening(voiceIntent(offline = !network))
     }
 
@@ -957,14 +968,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             }
             val msg = when (error) {
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> null
-                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Brak zgody na mikrofon"
+                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> t(R.string.microphone_not_allowed)
                 12, 13 -> {
                     // Brak polskiego modelu na telefonie: Android 13+ może go pobrać.
                     if (Build.VERSION.SDK_INT >= 33) downloadModel()
-                    "Brak polskiego modelu mowy na telefonie"
+                    t(R.string.no_polish_speech_model_on)
                 }
-                SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Brak sieci dla rozpoznawania mowy"
-                else -> "Nie udało się rozpoznać mowy"
+                SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> t(R.string.no_network_for_speech_recognition)
+                else -> t(R.string.couldnt_recognize_the_speech)
             }
             closeVoice(msg)
         }
@@ -1564,12 +1575,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     private fun enterLabel(info: EditorInfo): String? = when (enterAction(info)) {
         null -> null
-        EditorInfo.IME_ACTION_GO -> "Idź"
-        EditorInfo.IME_ACTION_SEARCH -> "Szukaj"
-        EditorInfo.IME_ACTION_SEND -> "Wyślij"
-        EditorInfo.IME_ACTION_NEXT -> "Dalej"
-        EditorInfo.IME_ACTION_PREVIOUS -> "Wstecz"
-        else -> "Gotowe"
+        EditorInfo.IME_ACTION_GO -> t(R.string.go)
+        EditorInfo.IME_ACTION_SEARCH -> t(R.string.search)
+        EditorInfo.IME_ACTION_SEND -> t(R.string.send)
+        EditorInfo.IME_ACTION_NEXT -> t(R.string.next)
+        EditorInfo.IME_ACTION_PREVIOUS -> t(R.string.back)
+        else -> t(R.string.done)
     }
 
     companion object {

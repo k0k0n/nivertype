@@ -1,5 +1,7 @@
 package app.nivert.keyboard.ota
 
+import app.nivert.keyboard.R
+import app.nivert.keyboard.t
 import java.net.URI
 
 // Czysty Kotlin, bez Androida: reguły bezpieczeństwa aktualizacji, testowane na JVM.
@@ -55,9 +57,9 @@ object Release {
         expected: Asset, ourPackage: String, ourSigners: Set<String>,
         filePackage: String?, fileCode: Long?, fileSigners: Set<String>,
     ): String? = when {
-        filePackage != ourPackage -> "Plik nie jest tą klawiaturą"
-        fileCode != expected.code -> "Wersja w pliku nie zgadza się z wydaniem"
-        ourSigners.isEmpty() || fileSigners != ourSigners -> "Podpis pliku nie zgadza się z zainstalowaną klawiaturą"
+        filePackage != ourPackage -> t(R.string.the_file_isnt_this_keyboard)
+        fileCode != expected.code -> t(R.string.the_version_in_the_file)
+        ourSigners.isEmpty() || fileSigners != ourSigners -> t(R.string.the_files_signature_doesnt_match)
         else -> null
     }
 }

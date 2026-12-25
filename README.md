@@ -3,7 +3,7 @@
 Polska klawiatura na Androida: autokorekta, podpowiedzi i pisanie gestem działają **na telefonie**, bez wysyłania tego, co piszesz.
 Od autora launchera [Nivert](https://github.com/k0k0n/nivert).
 
-*Nivertype is a Polish keyboard for Android with on-device autocorrect, suggestions and swipe typing. The interface is in Polish.*
+*Nivertype is a Polish keyboard for Android with on-device autocorrect, suggestions and swipe typing. The interface is in English and Polish.*
 
 <p align="center">
   <img src="docs/zrzuty/klawiatura.png" width="48%" alt="Klawiatura z podpowiedziami, ciemny motyw">
@@ -21,6 +21,7 @@ Od autora launchera [Nivert](https://github.com/k0k0n/nivert).
 - Zamiana skrótów na całe zdania
 - Tryb jednej ręki, rząd cyfr, własne klawisze obok spacji, regulowana wysokość
 - Pisanie głosem, domyślnie rozpoznawane na telefonie
+- Aplikacja po polsku i angielsku, razem z językiem telefonu
 - Kopia nauczonych słów do pliku zaszyfrowanego hasłem
 
 ## Instalacja
@@ -58,6 +59,7 @@ Kotlin bez Compose, rysowanie na `Canvas`, `minSdk 29`, `targetSdk 35`, Java 17.
 - `KeyboardService.kt`: połączenie z systemem i polem tekstowym
 - `Suggest.kt`, `Neighbors.kt`, `Swipe.kt`: podpowiedzi, autokorekta i pisanie gestem
 - `SetupActivity.kt` i `ui/`: ustawienia
+- `res/values` i `res/values-pl`: teksty po angielsku i polsku, w kodzie przez `t()`
 - `ota/`: aktualizacje, jedyny kod łączący się z internetem
 
 Zrzuty ekranów z testów trafiają do `app/build/obrazy`.
@@ -84,8 +86,8 @@ Corpora from Movie and TV Subtitles*, LREC 2016) i NLLB v1 (teksty z internetu, 
 słownika, bez wulgaryzmów; samego tekstu nie zapisujemy.
 
 ## Emoji
-`app/src/main/assets/emoji_pl.txt` (polskie nazwy i słowa kluczowe do szukania emoji) powstaje
-skryptem `tools/emoji.py` z `common/annotations/pl.xml` z [Unicode CLDR](https://github.com/unicode-org/cldr),
+`app/src/main/assets/emoji_pl.txt` i `emoji_en.txt` (nazwy i słowa kluczowe do szukania emoji) powstają
+skryptem `tools/emoji.py` z `common/annotations/pl.xml` i `en.xml` z [Unicode CLDR](https://github.com/unicode-org/cldr),
 licencja Unicode License v3 (tekst: `licencje/UNICODE-LICENSE.txt`). Nazwy flag dopisane ręcznie.
 
 ## Licencja

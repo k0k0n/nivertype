@@ -34,6 +34,8 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import app.nivert.keyboard.R
+import app.nivert.keyboard.t
 
 // Ustawienia (motyw telefonu, pełne tło, grupy inset grouped),
 // na zwykłych widokach Androida: bez Compose i bez bibliotek.
@@ -165,7 +167,7 @@ class SwitchRow(ctx: Context, initial: Boolean, private val onChange: (Boolean) 
     init {
         setLayerType(LAYER_TYPE_SOFTWARE, null) // cień gałki
         isClickable = true
-        contentDescription = "Przełącznik"
+        contentDescription = t(R.string.toggle)
         setOnClickListener { set(!checked, true) }
     }
 
@@ -315,7 +317,7 @@ class Screen(private val act: Activity) {
     private val bar = FrameLayout(act)
     private val barTitle = label("", 17f, Tokens.TEXT, medium)
     private val backButton = FrameLayout(act)
-    private val doneButton = label("Gotowe", 16f, Tokens.TEXT, medium)
+    private val doneButton = label(t(R.string.done), 16f, Tokens.TEXT, medium)
     private var onBack: (() -> Unit)? = null
     private var isRoot = false
 
@@ -351,7 +353,7 @@ class Screen(private val act: Activity) {
 
         backButton.apply {
             background = GlassDrawable(ctx.dp(21f), 0f)
-            contentDescription = "Wstecz"
+            contentDescription = t(R.string.back)
             setOnClickListener { onBack?.invoke() }
             addView(Chevron(ctx, left = true, color = Tokens.TEXT), FrameLayout.LayoutParams(-2, -2, Gravity.CENTER).apply {
                 rightMargin = ctx.dpi(2f)
@@ -606,12 +608,12 @@ class Screen(private val act: Activity) {
             setPadding(ctx.dpi(14f), 0, ctx.dpi(4f), 0)
         }
         val clear = FrameLayout(ctx).apply {
-            contentDescription = "Wyczyść"
+            contentDescription = t(R.string.clear)
             addView(IconView(ctx, Glyph.CLOSE, 13f, Tokens.SECONDARY), FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             visibility = if (initial.isEmpty()) View.GONE else View.VISIBLE
         }
         val e = EditText(ctx).apply {
-            hint = "Szukaj"
+            hint = t(R.string.search)
             setHintTextColor(Tokens.SECONDARY)
             setTextColor(Tokens.TEXT)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
@@ -660,7 +662,7 @@ class Screen(private val act: Activity) {
             setPadding(0, ctx.dpi(3f), 0, 0)
         })
         row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
-        if (highlight) row.addView(label("Aktualizuj", 15f, Tokens.ON_ACCENT, medium).apply {
+        if (highlight) row.addView(label(t(R.string.update), 15f, Tokens.ON_ACCENT, medium).apply {
             background = GlassDrawable(ctx.dp(18f), 0f, Tokens.ACCENT)
             gravity = Gravity.CENTER
             setPadding(ctx.dpi(16f), 0, ctx.dpi(16f), 0)
@@ -757,7 +759,7 @@ class Screen(private val act: Activity) {
         sheet.addView(top)
         if (cancel) {
             sheet.addView(View(ctx), LinearLayout.LayoutParams(1, ctx.dpi(8f)))
-            sheet.addView(sheetButton("Anuluj", Tokens.ACCENT, true) { close() }.apply {
+            sheet.addView(sheetButton(t(R.string.cancel), Tokens.ACCENT, true) { close() }.apply {
                 background = GlassDrawable(ctx.dp(24f), 0f, Tokens.SHEET)
             })
         }

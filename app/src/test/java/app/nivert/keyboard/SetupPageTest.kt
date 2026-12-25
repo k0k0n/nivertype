@@ -3,7 +3,11 @@ package app.nivert.keyboard
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+/** Teksty są w zasobach, więc test potrzebuje Androida. */
+@RunWith(RobolectricTestRunner::class)
 class SetupPageTest {
     @Test
     fun szukanie() {

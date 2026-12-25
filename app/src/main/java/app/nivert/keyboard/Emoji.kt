@@ -3,60 +3,61 @@ package app.nivert.keyboard
 // Czysty Kotlin, bez Androida: lista emoji i układ siatki.
 // Emoji rysuje systemowa czcionka telefonu, więc nie dokładamy żadnych obrazków.
 
-class Category(val icon: String, val name: String, items: String) {
+class Category(val icon: String, private val nameId: Int, items: String) {
+    val name: String get() = t(nameId)
     val items: List<String> = items.split(" ").filter { it.isNotEmpty() }
 }
 
 object Emoji {
     val categories = listOf(
         Category(
-            "😀", "Buźki",
+            "😀", R.string.smileys,
             "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😙 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🤫 🤔 " +
                 "🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 😎 🤓 " +
                 "🧐 😕 😟 🙁 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 " +
                 "💀 💩 🤡 👻 👽 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾",
         ),
         Category(
-            "👍", "Gesty i ludzie",
+            "👍", R.string.gestures_and_people,
             "👋 🤚 ✋ 🖖 👌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 ✍️ 💅 " +
                 "💪 👀 👅 👄 👶 🧒 👦 👧 🧑 👨 👩 🧓 👴 👵 🙋 🙆 🙅 🤷 🤦 🙇 💁 🙎 👫 👭 👬 💏 💑 👪",
         ),
         Category(
-            "❤️", "Serca i symbole",
+            "❤️", R.string.hearts_and_symbols,
             "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💯 💢 💥 💫 💦 💨 💬 💭 💤 ✨ ⭐ 🌟 " +
                 "🔥 ✅ ❌ ❓ ❗ ⚠️ 🚫 ♻️ 🆗 🆒 🆕 ➕ ➖ ➗ ✔️ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪",
         ),
         Category(
-            "🐶", "Zwierzęta i natura",
+            "🐶", R.string.animals_and_nature,
             "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 " +
                 "🐝 🐛 🦋 🐌 🐞 🐜 🐢 🐍 🦎 🐙 🦑 🦐 🦀 🐠 🐟 🐬 🐳 🦈 🐊 🐘 🦒 🐄 🐑 🐐 🐈 🐕 🦔 🌵 🎄 🌲 " +
                 "🌳 🌴 🌱 🌿 🍀 🍁 🍂 🍃 🌷 🌹 🥀 🌺 🌸 🌼 🌻 🌞 🌝 🌚 🌙 ☀️ ⛅ ☁️ ❄️ ☃️ ⛄ 🌈 💧 🌊",
         ),
         Category(
-            "🍕", "Jedzenie i picie",
+            "🍕", R.string.food_and_drink,
             "🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🍆 🥑 🥦 🥬 🥒 🌽 🥕 🧄 🧅 🥔 🍞 🥐 🥖 " +
                 "🥨 🧀 🥚 🍳 🥞 🥓 🥩 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🌮 🌯 🥗 🍝 🍜 🍲 🍣 🍱 🥟 🍤 🍚 🍰 🎂 🧁 🍮 🍭 " +
                 "🍬 🍫 🍿 🍩 🍪 🥛 ☕ 🍵 🧃 🥤 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🍾 🧊",
         ),
         Category(
-            "⚽", "Aktywności",
+            "⚽", R.string.activities,
             "⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🏒 🥊 🥋 ⛳ 🎣 🎽 🎿 🏂 🚴 🏊 🏄 🧘 🏆 🥇 🥈 🥉 🏅 🎫 🎪 🎭 " +
                 "🎨 🎬 🎤 🎧 🎼 🎹 🥁 🎷 🎺 🎸 🎻 🎲 🎯 🎳 🎮 🧩 🎉 🎊 🎈 🎁 🎀",
         ),
         Category(
-            "🚗", "Podróże i miejsca",
+            "🚗", R.string.travel_and_places,
             "🚗 🚕 🚙 🚌 🚎 🚓 🚑 🚒 🚐 🚚 🚛 🚜 🛴 🚲 🛵 🚨 🚔 🚍 🚘 🚖 🚃 🚋 🚄 🚅 🚂 🚆 🚇 🚊 ✈️ 🛫 " +
                 "🛬 🚀 🛸 🚁 ⛵ 🚤 🚢 ⚓ ⛽ 🚧 🚦 🗽 🗼 🏰 🏯 🎡 🎢 🎠 ⛲ 🌋 ⛰️ 🏠 🏡 🏢 🏥 🏦 🏨 🏫 ⛪ 🌅 " +
                 "🌄 🌃 🌉 🌌",
         ),
         Category(
-            "💡", "Przedmioty",
+            "💡", R.string.objects,
             "⌚ 📱 💻 ⌨️ 💾 💿 📷 📸 📹 🎥 📞 ☎️ 📺 📻 ⏰ ⌛ ⏳ 🔋 🔌 💡 🔦 💸 💵 💶 💰 💳 💎 🔧 🔨 ⚙️ " +
                 "🔑 🚪 🚽 🚿 🛁 🧹 🧺 🧻 🧼 🛒 🎒 👓 👔 👕 👖 🧣 🧤 🧥 🧦 👗 👙 👠 👟 👑 🎩 💍 💄 ✏️ 📝 📚 " +
                 "📖 📎 ✂️ 📌 📅 📈 📉 📊 📦 ✉️ 📧 🔒 🔓 🔔 🎵",
         ),
         Category(
-            "🏁", "Flagi",
+            "🏁", R.string.flags,
             "🏁 🚩 🏳️ 🏴 🇵🇱 🇪🇺 🇩🇪 🇬🇧 🇺🇸 🇺🇦 🇫🇷 🇪🇸 🇮🇹 🇳🇱 🇨🇿 🇸🇰 🇱🇹 🇳🇴 🇸🇪 🇮🇪",
         ),
     )
@@ -92,7 +93,7 @@ class EmojiGrid(val cols: Int, private val cats: List<Category> = Emoji.categori
 }
 
 /**
- * Szukanie emoji po polskich nazwach i słowach kluczowych (Unicode CLDR, plik emoji_pl.txt).
+ * Szukanie emoji po nazwach i słowach kluczowych (Unicode CLDR, pliki emoji_pl.txt i emoji_en.txt).
  * Bez ogonków i wielkości liter: "serc" znajdzie serca, "usmiech" uśmiechy.
  * [hints]: codzienne słowa, których w CLDR nie ma ("dzięki", "smutno"), i emoji do nich, najlepsze pierwsze.
  */

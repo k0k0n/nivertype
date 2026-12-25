@@ -30,7 +30,7 @@ class KeyboardFrame(ctx: Context, val keyboard: KeyboardView, private val onHand
     private var roundTop = false
     private val shape = Path()
     private val swap = SideButton(ctx)
-    private val expand = SideButton(ctx).apply { contentDescription = "Pełna szerokość" }
+    private val expand = SideButton(ctx).apply { contentDescription = t(R.string.full_width) }
 
     private val logins = LoginBar(ctx)
 
@@ -77,7 +77,7 @@ class KeyboardFrame(ctx: Context, val keyboard: KeyboardView, private val onHand
         val next = if (portrait) p.hand else Hand.OFF
         if (next == hand) return
         hand = next
-        swap.contentDescription = if (next == Hand.LEFT) "Na prawą stronę" else "Na lewą stronę"
+        swap.contentDescription = if (next == Hand.LEFT) t(R.string.move_to_the_right) else t(R.string.move_to_the_left)
         swap.pointsRight = next == Hand.LEFT
         for (b in arrayOf(swap, expand)) b.visibility = if (next == Hand.OFF) GONE else VISIBLE
         if (width > 0) slide()

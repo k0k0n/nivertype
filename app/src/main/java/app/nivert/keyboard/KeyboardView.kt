@@ -284,7 +284,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     private val toolHold = Runnable {
         toolHeld = true
         buzz(HapticFeedbackConstants.LONG_PRESS)
-        showNote(if (stripSlot == SLOT_TOGGLE) "Pokaż albo schowaj ikony" else tools.getOrNull(stripSlot - SLOT_TOOL)?.about ?: return@Runnable)
+        showNote(if (stripSlot == SLOT_TOGGLE) t(R.string.show_or_hide_the_icons) else tools.getOrNull(stripSlot - SLOT_TOOL)?.about ?: return@Runnable)
     }
 
     // Schowek: karty przewijane jak siatka emoji. [clipArmed]: przytrzymana karta pokazuje „Przypnij” i „Usuń”.
@@ -1041,7 +1041,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
 
     private fun openEmoji() {
         val cats = if (recent.isEmpty()) Emoji.categories
-            else listOf(Category(RECENT_ICON, "Ostatnie", recent.joinToString(" "))) + Emoji.categories
+            else listOf(Category(RECENT_ICON, R.string.recent, recent.joinToString(" "))) + Emoji.categories
         if (cats.map { it.items } != emojiCats.map { it.items }) {
             emojiCats = cats
             emojiGrid = null
@@ -1265,9 +1265,9 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         if (v != null) drawNote(c, v)
         else {
             textPaint.textAlign = Paint.Align.LEFT
-            text(c, "Schowek", 12 * dp, mid, 16f, theme.text)
+            text(c, t(R.string.clipboard), 12 * dp, mid, 16f, theme.text)
             textPaint.textAlign = Paint.Align.RIGHT
-            if (clips.any { !it.pinned && !it.action }) text(c, "Wyczyść", width - 12 * dp, mid, 15f, theme.accent)
+            if (clips.any { !it.pinned && !it.action }) text(c, t(R.string.clear), width - 12 * dp, mid, 15f, theme.accent)
             textPaint.textAlign = Paint.Align.CENTER
         }
         c.save()
@@ -1286,8 +1286,8 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         if (clips.all { it.action }) {
             val dim = (theme.text and 0x00FFFFFF) or ((0x99 * going).toInt() shl 24)
             val y = (gridTop + (if (clips.isEmpty()) 0f else clipH) + gridBottom) / 2
-            text(c, "Skopiuj tekst albo obraz, a pojawi się tutaj.", width / 2f, y - 11 * dp, 15f, dim)
-            text(c, "Wszystko znika po godzinie.", width / 2f, y + 11 * dp, 13f, dim)
+            text(c, t(R.string.copy_text_or_an_image), width / 2f, y - 11 * dp, 15f, dim)
+            text(c, t(R.string.everything_disappears_after_an_hour), width / 2f, y + 11 * dp, 13f, dim)
         }
     }
 
@@ -1334,9 +1334,9 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
                 fill.color = mix(theme.key, theme.accent, armed)
                 c.drawRoundRect(rect, radius, radius, fill)
                 c.restore()
-                text(c, if (card.pinned) "Odepnij" else "Przypnij", (l + m) / 2, y, 15f, white)
-                text(c, "Usuń", (m + r) / 2, y, 15f, white)
-            } else text(c, "Usuń", rect.centerX(), rect.centerY(), 17f, white)
+                text(c, if (card.pinned) t(R.string.unpin) else t(R.string.pin), (l + m) / 2, y, 15f, white)
+                text(c, t(R.string.delete), (m + r) / 2, y, 15f, white)
+            } else text(c, t(R.string.delete), rect.centerX(), rect.centerY(), 17f, white)
         } else if (card.image != null) {
             // Miniatura wypełnia kartę, przycięta do środka.
             val img = card.image
@@ -1532,8 +1532,8 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         textPaint.textAlign = Paint.Align.LEFT
         var shown = when {
             typed -> query.toString()
-            active && !landscape -> "Wpisz, np. serce, kot, urodziny"
-            else -> "Szukaj emoji"
+            active && !landscape -> t(R.string.type_eg_heart_cat_birthday)
+            else -> t(R.string.search_emoji)
         }
         textPaint.textSize = (if (typed) 16f else fitSize(shown, 15f, room)) * dp
         // Za długie zapytanie: widać koniec, jak w polu tekstowym.
@@ -1554,7 +1554,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         drawSearchBox(c, 6 * dp, searchBoxW - (if (landscape) 4 else 6) * dp, true)
         val mid = resultsMid
         if (results.isEmpty()) {
-            text(c, "Nic nie pasuje, spróbuj innego słowa", (resultsL + width) / 2, mid, 14f, theme.text)
+            text(c, t(R.string.no_match_try_another_word), (resultsL + width) / 2, mid, 14f, theme.text)
             return
         }
         drawEmojiRow(c)
@@ -1794,7 +1794,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     }
 
     /** Przy szukaniu emoji enter nie wysyła, tylko wraca do pisania. */
-    private val enterText get() = if (searchMode) "Gotowe" else enterLabel
+    private val enterText get() = if (searchMode) t(R.string.done) else enterLabel
 
     private fun isAction(k: Key) = (k.type == KeyType.ENTER && enterText != null) || (k.type == KeyType.MIC && voiceText != null)
 
@@ -1849,7 +1849,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             }
             KeyType.PAGE -> text(c, s, x, k.cy, 16f, ink)
             // Cichszy od liter: nikt go nie szuka wzrokiem.
-            KeyType.SPACE -> text(c, "spacja", x, k.cy, 14f, mix(theme.text and 0x00FFFFFF, theme.text, labels * 0.55f))
+            KeyType.SPACE -> text(c, t(R.string.space), x, k.cy, 14f, mix(theme.text and 0x00FFFFFF, theme.text, labels * 0.55f))
             KeyType.ENTER -> enterText?.let { text(c, it, x, k.cy, fitSize(it, 16f, k.r - k.l - 8 * dp), ink) }
                 ?: enterIcon(c, x, k.cy, ink)
             KeyType.SHIFT -> shiftIcon(c, x, k.cy, ink)

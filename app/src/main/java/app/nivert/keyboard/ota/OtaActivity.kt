@@ -10,7 +10,9 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.FrameLayout
 import android.widget.TextView
+import app.nivert.keyboard.R
 import app.nivert.keyboard.SetupActivity
+import app.nivert.keyboard.t
 import app.nivert.keyboard.ui.Screen
 
 /** Ekran aktualizacji (proces ":ota"): przełączniki i popup, w którym dzieje się cała aktualizacja. */
@@ -52,41 +54,40 @@ class OtaActivity : Activity() {
     private fun build() {
         val s = screen
         s.clear()
-        s.backBar("Aktualizacje") { finish() }
+        s.backBar(t(R.string.updates)) { finish() }
         val p = packageManager.getPackageInfo(packageName, 0)
         val now = Updates.state
         shown = now.stage
 
         // Jeden główny przycisk, zawsze na górze: sprawdza, a gdy jest nowa wersja, otwiera jej popup.
         val u = now.update
-        s.button(if (u == null) "Sprawdź aktualizacje" else "Zaktualizuj do ${u.version}", u != null) { openPopup(calm = true) }
+        s.button(if (u == null) t(R.string.check_for_updates) else t(R.string.update_to, u.version), u != null) { openPopup(calm = true) }
         s.status(
             when {
-                now.stage == Stage.DOWNLOADING -> "Pobieram w tle…"
-                now.stage == Stage.READY -> "Pobrana, czeka na instalację"
-                else -> "Zainstalowana wersja ${p.versionName}"
+                now.stage == Stage.DOWNLOADING -> t(R.string.downloading_in_the_background)
+                now.stage == Stage.READY -> t(R.string.downloaded_waiting_to_be_installed)
+                else -> t(R.string.installed_version, p.versionName)
             },
         )
 
-        s.group(footer = "Sprawdzanie co ok. 15 minut, a w uśpionym telefonie rzadziej. O nowej wersji mówi powiadomienie.") {
-            toggle("Sprawdzaj w tle", Ota.checksAlone(this@OtaActivity)) { Ota.setChecksAlone(this@OtaActivity, it) }
-            toggle("Pobieraj przez Wi-Fi", ota.wifiDownload, "tylko w sieci bez limitu danych") { ota.wifiDownload = it }
-            toggle("Instaluj przy zgaszonym ekranie", ota.auto, "bez pytania, gdy nie używasz telefonu") { ota.auto = it }
+        s.group(footer = t(R.string.checks_about_every_15_minutes)) {
+            toggle(t(R.string.check_in_the_background), Ota.checksAlone(this@OtaActivity)) { Ota.setChecksAlone(this@OtaActivity, it) }
+            toggle(t(R.string.download_over_wifi), ota.wifiDownload, t(R.string.only_on_unmetered_networks)) { ota.wifiDownload = it }
+            toggle(t(R.string.install_while_the_screen_is), ota.auto, t(R.string.without_asking_when_youre_not)) { ota.auto = it }
         }
 
         s.group {
-            notifyValue = nav("Powiadomienia") { askNotify(settings = true) }
-            permValue = nav("Zgoda na instalowanie") {
+            notifyValue = nav(t(R.string.notifications)) { askNotify(settings = true) }
+            permValue = nav(t(R.string.permission_to_install)) {
                 startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
             }
-            nav("Co nowego") { startActivity(Intent(this@OtaActivity, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_NEWS, true)) }
+            nav(t(R.string.whats_new)) { startActivity(Intent(this@OtaActivity, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_NEWS, true)) }
         }
 
         s.group(
-            footer = "Pobieramy tylko z wydań Nivertype na GitHubie, bez konta i tylko przez HTTPS. " +
-                "Plik z innym podpisem niż zainstalowana klawiatura zostanie odrzucony.",
+            footer = t(R.string.downloads_come_only_from_nivertype),
         ) {
-            info("Zainstalowana wersja", "${p.versionName} (${p.longVersionCode})")
+            info(t(R.string.installed_version_2), "${p.versionName} (${p.longVersionCode})")
         }
         refresh()
     }
@@ -185,8 +186,8 @@ class OtaActivity : Activity() {
     }
 
     private fun refresh() {
-        permValue?.text = if (packageManager.canRequestPackageInstalls()) "Jest" else "Brak"
-        notifyValue?.text = if (InstallReceiver.canNotify(this)) "Włączone" else "Wyłączone"
+        permValue?.text = if (packageManager.canRequestPackageInstalls()) t(R.string.granted) else t(R.string.none)
+        notifyValue?.text = if (InstallReceiver.canNotify(this)) t(R.string.on) else t(R.string.off)
     }
 
     companion object {

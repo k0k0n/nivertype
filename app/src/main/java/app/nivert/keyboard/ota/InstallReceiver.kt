@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import app.nivert.keyboard.R
 import app.nivert.keyboard.SetupActivity
+import app.nivert.keyboard.t
 
 /** Wynik instalacji. Gdy Android chce potwierdzenia, pokazuje je od razu albo wysyła powiadomienie. */
 class InstallReceiver : BroadcastReceiver() {
@@ -22,22 +23,22 @@ class InstallReceiver : BroadcastReceiver() {
                 val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 if (OtaActivity.visible) ctx.startActivity(confirm)
-                else notify(ctx, "Nowa wersja klawiatury ($v)", "Dotknij, żeby zainstalować", confirm)
+                else notify(ctx, t(R.string.new_keyboard_version, v), t(R.string.tap_to_install), confirm)
             }
             PackageInstaller.STATUS_SUCCESS -> {
                 Ota.schedule(ctx)
                 cancel(ctx)
                 notify(
-                    ctx, "Klawiatura zaktualizowana", "Dotknij, żeby zobaczyć, co nowego",
+                    ctx, t(R.string.keyboard_updated), t(R.string.tap_to_see_whats_new),
                     // Własna akcja: inaczej system tylko pokazałby otwarte wcześniej ustawienia.
                     Intent(ctx, SetupActivity::class.java).setAction(SetupActivity.EXTRA_NEWS).putExtra(SetupActivity.EXTRA_NEWS, true),
                 )
             }
             else -> {
-                val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "nieznany błąd"
+                val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: t(R.string.unknown_error)
                 val byHand = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, 0) == PackageInstaller.STATUS_FAILURE_ABORTED
-                Updates.notInstalled(if (byHand) "Instalacja przerwana. Możesz spróbować jeszcze raz." else "Nie udało się: $msg")
-                if (!OtaActivity.visible && !byHand) notify(ctx, "Aktualizacja nieudana", msg, null)
+                Updates.notInstalled(if (byHand) t(R.string.installation_cancelled_you_can_try) else t(R.string.failed, msg))
+                if (!OtaActivity.visible && !byHand) notify(ctx, t(R.string.update_failed), msg, null)
             }
         }
     }
@@ -59,8 +60,8 @@ class InstallReceiver : BroadcastReceiver() {
 
         /** Nowa wersja: „pobrana, zainstaluj” zastępuje wcześniejsze „jest nowa”. */
         fun newVersion(ctx: Context, version: String, ready: Boolean) = notify(
-            ctx, "Nowa wersja Nivertype $version",
-            if (ready) "Pobrana. Dotknij, żeby zainstalować" else "Dotknij, żeby zobaczyć zmiany i zainstalować",
+            ctx, t(R.string.new_nivertype_version, version),
+            if (ready) t(R.string.downloaded_tap_to_install) else t(R.string.tap_to_see_the_changes),
             Intent(ctx, OtaActivity::class.java).setAction(OtaActivity.EXTRA_CHECK).putExtra(OtaActivity.EXTRA_CHECK, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             NEW_VERSION,
@@ -69,7 +70,7 @@ class InstallReceiver : BroadcastReceiver() {
         fun notify(ctx: Context, title: String, text: String, tap: Intent?, id: Int = title.hashCode()) {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Aktualizacje", NotificationManager.IMPORTANCE_HIGH),
+                NotificationChannel(CHANNEL, t(R.string.updates), NotificationManager.IMPORTANCE_HIGH),
             )
             nm.deleteNotificationChannel(OLD_CHANNEL)
             val pi = PendingIntent.getActivity(

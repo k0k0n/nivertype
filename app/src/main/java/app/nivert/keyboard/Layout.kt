@@ -7,9 +7,11 @@ enum class KeyType { CHAR, SHIFT, BACKSPACE, ENTER, SPACE, PAGE, GLOBE, EMOJI, E
 enum class Page { LETTERS, NUMBERS, SYMBOLS }
 
 /** Klawisz dodatkowy obok spacji, wybierany w ustawieniach. */
-enum class Extra(val title: String) {
-    NONE("Brak"), GLOBE("Globus (zmiana klawiatury)"), EMOJI("Emoji (przytrzymaj: zmiana klawiatury)"), PERIOD("Kropka (przytrzymaj: , ? ! : ; -)"), COMMA("Przecinek"),
-    MIC("Mikrofon (przytrzymaj: . , ? ! : ; -)"),
+enum class Extra(private val titleId: Int) {
+    NONE(R.string.none), GLOBE(R.string.globe_switch_keyboard), EMOJI(R.string.emoji_hold_switch_keyboard), PERIOD(R.string.period_hold), COMMA(R.string.comma),
+    MIC(R.string.microphone_hold);
+
+    val title: String get() = t(titleId)
 }
 
 /** Co stoi obok spacji: po lewej do dwóch klawiszy ([left2] bliżej spacji), po prawej jeden. */

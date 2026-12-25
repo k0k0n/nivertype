@@ -1,6 +1,18 @@
+# 1.1.0 (64)
+- Nivertype mówi po angielsku: ustawienia, klawiatura, powiadomienia i lista zmian. Język idzie za telefonem, a od Androida 13 wybierzesz go osobno w ustawieniach aplikacji.
+- Szukanie emoji zna angielskie słowa, gdy telefon jest po angielsku. Polskie działają dalej.
+
+English:
+* Nivertype now speaks English: settings, keyboard, notifications and the list of changes. It follows your phone’s language, and from Android 13 you can choose it separately in the app’s settings.
+* Emoji search knows English words when your phone is in English. Polish ones still work.
+
 # 1.0.0 (63)
 - Pierwsza pełna wersja, koniec wersji testowych. Nauczone słowa, skróty i ustawienia zostają.
 - Autokorekta poprawia „zmniejszyć ta mleczność” na „zmniejszyć tę mleczność”.
+
+English:
+* The first full version, no more test releases. Learned words, shortcuts and settings stay.
+* Autocorrect fixes “zmniejszyć ta mleczność” to “zmniejszyć tę mleczność”.
 
 # 0.62 (62)
 - Aktualizacja to teraz mały popup u góry. Stuknij go, żeby zobaczyć listę zmian, a przesuń w górę, żeby zniknął.
@@ -13,7 +25,23 @@
 - Poprawia też „w między czasie”, „że sobą” i literę trafioną zamiast spacji, np. „tocpowinna”.
 - „myśle”, „książe” i „rządza” są teraz poprawiane, wcześniej uchodziły za dobre.
 
+English:
+* An update is now a small popup at the top. Tap it to see the list of changes, or swipe it up to dismiss it.
+* The keyboard checks for new versions every 15 minutes, downloads them right away on Wi-Fi and sends a notification. You can turn this off in “Updates”.
+* Dictionary for 2026: nationalities and city residents get a capital letter on their own, e.g. Ukraińcy, Warszawianin.
+* Over 2400 missing forms of surnames, e.g. Nawrockiego, Sikorskiemu, Świątkiem.
+* New words: butelkomat, KSeF, prompt, airfryer, szponcić, ministerka and more.
+* Autocorrect no longer changes “widget” to “widzę”, “merge” to “mogę” or “dock” to “rock”.
+* The keyboard understands Polish inflection: “z moja aplikacja” becomes “z moją aplikacją”, and “delikatną animacja” becomes “delikatną animację”.
+* It also fixes “w między czasie”, “że sobą” and a letter hit instead of the space, e.g. “tocpowinna”.
+* “myśle”, “książe” and “rządza” are now corrected, before they passed as correct.
+
 # 0.61 (61)
 - Pierwsze publiczne wydanie. Nowa nazwa: Nivertype, wcześniej Vertokey.
 - Aktualizacje działają bez wklejania tokenu. Automatyczne włączysz w „Aktualizacje”.
 - Kopia danych z Vertokey wczytuje się w „Kopia danych”.
+
+English:
+* First public release. New name: Nivertype, formerly Vertokey.
+* Updates work without pasting a token. Turn on automatic ones in “Updates”.
+* A data backup from Vertokey can be loaded in “Data backup”.
