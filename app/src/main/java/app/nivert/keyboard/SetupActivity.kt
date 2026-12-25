@@ -58,6 +58,8 @@ class SetupActivity : Activity() {
             intent.getBooleanExtra(EXTRA_SHOTS, false) -> page = SetupPage.CLIPBOARD.name
         }
         ready = systemState().let { it.first && it.second }
+        // Tylko ustawia zadanie. Sprawdza już osobny proces.
+        Ota.schedule(this)
         show()
         // Klawiatura nie może sama zapytać o mikrofon: otwiera ten ekran z prośbą.
         if (intent.getBooleanExtra(EXTRA_MIC, false) && savedInstanceState == null) askMic()
@@ -65,6 +67,10 @@ class SetupActivity : Activity() {
     }
 
     private fun micAllowed() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    /** Raz: po odpowiedzi wiersz znika, a zgodę zmienia się na ekranie aktualizacji. */
+    private fun canAskNotify() = android.os.Build.VERSION.SDK_INT >= 33 && !sp.getBoolean(NOTIFY_ASKED, false) &&
+        checkSelfPermission(NOTIFY) != PackageManager.PERMISSION_GRANTED
 
     private fun askMic() {
         if (!micAllowed()) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
@@ -188,6 +194,12 @@ class SetupActivity : Activity() {
             Glyph.KEYBOARD, "Nivertype", "Wersja ${versionName()}",
             if (update) "Dostępna aktualizacja" else "Aktualizacje i co nowego", update,
         ) { open(SetupPage.UPDATES) }
+        if (canAskNotify()) screen.group(footer = "Klawiatura powie, kiedy wyjdzie nowa wersja.") {
+            action("Włącz powiadomienia o aktualizacjach") {
+                sp.edit().putBoolean(NOTIFY_ASKED, true).apply()
+                requestPermissions(arrayOf(NOTIFY), 2)
+            }
+        }
         if (!ready) screen.group("Pierwsze kroki", "Zrób obie rzeczy, żeby pisać Nivertype.") { setupRows() }
 
         screen.group(icons = true) {
@@ -838,6 +850,8 @@ class SetupActivity : Activity() {
     }
 
     companion object {
+        private const val NOTIFY = "android.permission.POST_NOTIFICATIONS"
+        private const val NOTIFY_ASKED = "pytano_o_powiadomienia"
         const val EXTRA_MIC = "mikrofon"
         /** Prośba o folder ze zrzutami (z karty w schowku). */
         const val EXTRA_SHOTS = "zrzuty"

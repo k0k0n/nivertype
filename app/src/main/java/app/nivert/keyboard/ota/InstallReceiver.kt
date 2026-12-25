@@ -8,7 +8,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
-import android.widget.Toast
 import app.nivert.keyboard.R
 import app.nivert.keyboard.SetupActivity
 
@@ -26,8 +25,8 @@ class InstallReceiver : BroadcastReceiver() {
                 else notify(ctx, "Nowa wersja klawiatury ($v)", "Dotknij, żeby zainstalować", confirm)
             }
             PackageInstaller.STATUS_SUCCESS -> {
-                val ota = Ota(ctx)
-                Ota.schedule(ctx, ota.auto)
+                Ota.schedule(ctx)
+                cancel(ctx)
                 notify(
                     ctx, "Klawiatura zaktualizowana", "Dotknij, żeby zobaczyć, co nowego",
                     // Własna akcja: inaczej system tylko pokazałby otwarte wcześniej ustawienia.
@@ -36,27 +35,49 @@ class InstallReceiver : BroadcastReceiver() {
             }
             else -> {
                 val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "nieznany błąd"
-                if (OtaActivity.visible) Toast.makeText(ctx, "Nie udało się: $msg", Toast.LENGTH_LONG).show()
-                else notify(ctx, "Aktualizacja nieudana", msg, null)
+                val byHand = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, 0) == PackageInstaller.STATUS_FAILURE_ABORTED
+                Updates.notInstalled(if (byHand) "Instalacja przerwana. Możesz spróbować jeszcze raz." else "Nie udało się: $msg")
+                if (!OtaActivity.visible && !byHand) notify(ctx, "Aktualizacja nieudana", msg, null)
             }
         }
     }
 
     companion object {
         const val EXTRA_VERSION = "wersja"
-        private const val CHANNEL = "aktualizacje"
+        /** Ważny kanał, jak w Nivert: powiadomienie wysuwa się na ekran. Ważności starego nie da się podnieść z aplikacji. */
+        private const val CHANNEL = "aktualizacje_2"
+        private const val OLD_CHANNEL = "aktualizacje"
+        private const val NEW_VERSION = 7002
 
-        fun notify(ctx: Context, title: String, text: String, tap: Intent?) {
+        /** Czy powiadomienie naprawdę się pokaże: zgoda, przełącznik aplikacji i jej kanał. */
+        fun canNotify(ctx: Context): Boolean {
+            val nm = ctx.getSystemService(NotificationManager::class.java) ?: return false
+            return nm.areNotificationsEnabled() && nm.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
+        }
+
+        private fun cancel(ctx: Context) = ctx.getSystemService(NotificationManager::class.java)?.cancel(NEW_VERSION)
+
+        /** Nowa wersja: „pobrana, zainstaluj” zastępuje wcześniejsze „jest nowa”. */
+        fun newVersion(ctx: Context, version: String, ready: Boolean) = notify(
+            ctx, "Nowa wersja Nivertype $version",
+            if (ready) "Pobrana. Dotknij, żeby zainstalować" else "Dotknij, żeby zobaczyć zmiany i zainstalować",
+            Intent(ctx, OtaActivity::class.java).setAction(OtaActivity.EXTRA_CHECK).putExtra(OtaActivity.EXTRA_CHECK, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            NEW_VERSION,
+        )
+
+        fun notify(ctx: Context, title: String, text: String, tap: Intent?, id: Int = title.hashCode()) {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Aktualizacje", NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(CHANNEL, "Aktualizacje", NotificationManager.IMPORTANCE_HIGH),
             )
+            nm.deleteNotificationChannel(OLD_CHANNEL)
             val pi = PendingIntent.getActivity(
-                ctx, title.hashCode(), tap ?: Intent(ctx, OtaActivity::class.java),
+                ctx, id, tap ?: Intent(ctx, OtaActivity::class.java),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             nm.notify(
-                title.hashCode(),
+                id,
                 Notification.Builder(ctx, CHANNEL)
                     .setSmallIcon(R.drawable.ic_ota)
                     .setContentTitle(title)

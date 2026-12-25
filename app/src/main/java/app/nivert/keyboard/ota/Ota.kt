@@ -28,14 +28,30 @@ class Ota(private val ctx: Context) {
 
     private val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    /** Instalacja bez pytania, gdy telefon leży ze zgaszonym ekranem. */
     var auto: Boolean
         get() = prefs.getBoolean("auto", false)
         set(v) = prefs.edit().putBoolean("auto", v).apply()
 
-    /** Wersja, o której już było powiadomienie: jedno na wersję, nie co 20 minut. */
+    /** Czy pobierać w tle przez sieć bez limitu. */
+    var wifiDownload: Boolean
+        get() = prefs.getBoolean("pobieraj", true)
+        set(v) = prefs.edit().putBoolean("pobieraj", v).apply()
+
+    /** Wersja, o której już było powiadomienie: jedno na wersję, nie co kwadrans. */
     var announced: Long
         get() = prefs.getLong("powiadomiono", 0)
         set(v) = prefs.edit().putLong("powiadomiono", v).apply()
+
+    /** To samo, gdy plik czeka już pobrany. */
+    var announcedReady: Long
+        get() = prefs.getLong("powiadomiono_pobrana", 0)
+        set(v) = prefs.edit().putLong("powiadomiono_pobrana", v).apply()
+
+    /** Okno proponuje powiadomienia raz. Później zostaje wiersz na ekranie aktualizacji. */
+    var notifyOffered: Boolean
+        get() = prefs.getBoolean("proponowano", false)
+        set(v) = prefs.edit().putBoolean("proponowano", v).apply()
 
     /** Wersja, którą już próbowaliśmy zainstalować w tle: nie pobieramy jej w kółko. */
     var attempted: Long
@@ -52,7 +68,9 @@ class Ota(private val ctx: Context) {
     fun installedCode(): Long = ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode
 
     /** Nowa wersja i lista zmian od zainstalowanej (pusta, gdy wydanie jej nie ma). */
-    class Update(val asset: Asset, val changes: List<Change>)
+    class Update(val asset: Asset, val changes: List<Change>) {
+        val version get() = changes.firstOrNull { it.code == asset.code }?.version ?: "nr ${asset.code}"
+    }
 
     /** Najnowsza wersja z GitHuba, jeśli jest nowsza od zainstalowanej. */
     fun check(): Update? {
@@ -67,12 +85,22 @@ class Ota(private val ctx: Context) {
         val installed = installedCode()
         val a = Release.pick(assets, installed)
         remember(a)
-        if (a == null) return null
+        if (a == null) {
+            // Po udanej aktualizacji pobrany plik jest już tylko śmieciem.
+            folder().listFiles()?.forEach { it.delete() }
+            return null
+        }
         // Opis to tylko tekst do pokazania. O instalacji decydują wersja i podpis w verify().
         return Update(a, Changes.between(Changes.parse(json.optString("body")), installed, a.code))
     }
 
-    fun download(a: Asset): File {
+    private fun folder() = File(ctx.noBackupFilesDir, "ota")
+
+    /** Pobrany wcześniej plik tej wersji. Podpis i tak sprawdzamy jeszcze raz przed instalacją. */
+    fun downloaded(a: Asset): File? = File(folder(), a.name).takeIf { it.length() == a.size }
+
+    /** [onPart] dostaje postęp od 0 do 1 i może przerwać pobieranie wyjątkiem. */
+    fun download(a: Asset, onPart: (Float) -> Unit = {}): File {
         val c = api("${Release.API}/releases/assets/${a.id}")
         c.setRequestProperty("Accept", "application/octet-stream")
         val target = when (val code = c.responseCode) {
@@ -86,11 +114,13 @@ class Ota(private val ctx: Context) {
             }
             else -> throw IOException(describe(code))
         }
-        val dir = File(ctx.noBackupFilesDir, "ota").apply { mkdirs() }
+        val dir = folder().apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
+        // Pod właściwą nazwą plik pojawia się dopiero cały.
         val f = File(dir, a.name)
+        val part = File(dir, "${a.name}.part")
         target.inputStream.use { input ->
-            f.outputStream().use { out ->
+            part.outputStream().use { out ->
                 val buf = ByteArray(64 * 1024)
                 var total = 0L
                 while (true) {
@@ -99,11 +129,13 @@ class Ota(private val ctx: Context) {
                     total += n
                     if (total > Release.MAX_APK_BYTES) throw IOException("Plik za duży, przerywam")
                     out.write(buf, 0, n)
+                    onPart((total.toFloat() / a.size).coerceAtMost(1f))
                 }
                 if (total != a.size) throw IOException("Plik niepełny, spróbuję później")
             }
         }
         target.disconnect()
+        if (!part.renameTo(f)) throw IOException("Nie udało się zapisać pliku")
         return f
     }
 
@@ -120,7 +152,7 @@ class Ota(private val ctx: Context) {
         )
     }
 
-    fun install(f: File, a: Asset) {
+    private fun commit(f: File, a: Asset) {
         val installer = ctx.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         params.setAppPackageName(ctx.packageName)
@@ -141,7 +173,6 @@ class Ota(private val ctx: Context) {
                 (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
             s.commit(PendingIntent.getBroadcast(ctx, id, intent, flags).intentSender)
         }
-        f.delete()
     }
 
     /** Numer czekającej wersji dla głównego ekranu ustawień (inny proces, więc zwykły plik). */
@@ -150,14 +181,15 @@ class Ota(private val ctx: Context) {
         try { if (a == null) f.delete() else f.writeText(a.code.toString()) } catch (e: IOException) { /* tylko dopisek */ }
     }
 
-    /** Pobiera, sprawdza podpis i oddaje do instalacji. Null, gdy [unless] w ostatniej chwili każe poczekać. */
-    fun install(a: Asset, unless: () -> Boolean = { false }): Long? {
-        val f = download(a)
-        if (unless()) { f.delete(); return null }
+    /** Pobrany plik, na pewno nasz. Zły od razu usuwa. */
+    fun checked(a: Asset): File {
+        val f = downloaded(a) ?: throw IOException("Pobrany plik zniknął, spróbuj jeszcze raz")
         verify(f, a)?.let { f.delete(); throw IOException(it) }
-        install(f, a)
-        return a.code
+        return f
     }
+
+    /** Oddaje pobrany plik systemowi. Zostaje na dysku, dopóki nowa wersja nie ruszy. */
+    fun install(a: Asset) = commit(checked(a), a)
 
     // ---------- Sieć: tylko HTTPS i tylko dozwolone adresy ----------
 
@@ -217,7 +249,20 @@ class Ota(private val ctx: Context) {
             return code > ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode
         }
 
-        const val PERIOD = 20 * 60 * 1000L
+        /** Częściej się nie da: to najkrótszy odstęp zadań w tle, a GitHub liczy zapytania. */
+        const val PERIOD = 15 * 60 * 1000L
+        const val PAGE = "https://github.com/${Release.OWNER}/${Release.REPO}/releases"
+        private const val OFF = "bez_sprawdzania"
+
+        // Zwykły plik, bo pytają o to dwa procesy, a ustawienia każdy z nich pamięta po swojemu.
+        /** Czy sprawdzać w tle. Domyślnie tak. */
+        fun checksAlone(ctx: Context) = !File(ctx.noBackupFilesDir, OFF).exists()
+
+        fun setChecksAlone(ctx: Context, on: Boolean) {
+            val f = File(ctx.noBackupFilesDir, OFF)
+            if (on) f.delete() else f.writeText("")
+            schedule(ctx)
+        }
 
         private fun signers(p: PackageInfo): Set<String> {
             val info = p.signingInfo ?: return emptySet()
@@ -226,17 +271,14 @@ class Ota(private val ctx: Context) {
             return sigs.orEmpty().map { s -> md.digest(s.toByteArray()).joinToString("") { "%02X".format(it) } }.toSet()
         }
 
-        /**
-         * Sprawdzanie co 20 minut (uśpiony telefon Android budzi rzadziej). Kiedy wolno
-         * instalować, żeby nie zamknąć klawiatury w trakcie pisania, pilnuje [OtaJob].
-         */
-        fun schedule(ctx: Context, on: Boolean) {
+        /** Ustawia sprawdzanie co 15 minut (uśpiony telefon Android budzi rzadziej) albo je wyłącza. Bez sieci. */
+        fun schedule(ctx: Context) {
             val js = ctx.getSystemService(JobScheduler::class.java) ?: return
-            if (!on) {
+            if (!checksAlone(ctx)) {
                 js.cancel(JOB_ID)
                 return
             }
-            // Zadanie ze starej wersji (co 6 h) zastępujemy.
+            // Zadanie ze starej wersji (co 6 h albo co 20 minut) zastępujemy.
             if (js.getPendingJob(JOB_ID)?.let { it.intervalMillis == PERIOD && !it.isRequireDeviceIdle } == true) return
             js.schedule(
                 JobInfo.Builder(JOB_ID, ComponentName(ctx, OtaJob::class.java))

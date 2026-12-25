@@ -1,61 +1,82 @@
 package app.nivert.keyboard.ota
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.FrameLayout
 import android.widget.TextView
 import app.nivert.keyboard.SetupActivity
 import app.nivert.keyboard.ui.Screen
 
-/** Ekran aktualizacji (proces ":ota"): włącznik i ręczne sprawdzenie. */
+/** Ekran aktualizacji (proces ":ota"): przełączniki i okno, w którym dzieje się cała aktualizacja. */
 class OtaActivity : Activity() {
 
     private lateinit var ota: Ota
     private lateinit var screen: Screen
     private var permValue: TextView? = null
-    private var statusValue: TextView? = null
-    private var mainButton: TextView? = null
-    private var message = ""
-    private var found: Ota.Update? = null
-    private var busy = false
+    private var notifyValue: TextView? = null
+    private var window: UpdateWindow? = null
+    private var shown: Stage? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ota = Ota(this)
         screen = Screen(this)
         build()
-        // Po aktualizacji z wersji, która sprawdzała co 6 godzin.
-        Ota.schedule(this, ota.auto)
-        // Wiemy już o nowej wersji: przycisk aktualizacji ma czekać od razu, bez szukania go.
+        Ota.schedule(this)
+        // Wiemy już o nowej wersji: okno ma być gotowe od razu, bez szukania przycisku.
         val waiting = intent.getBooleanExtra(EXTRA_CHECK, false) || Ota.waiting(this)
-        if (savedInstanceState == null && waiting) checkNow()
-        if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 1)
+        if (if (savedInstanceState == null) waiting else savedInstanceState.getBoolean(OPEN)) openWindow()
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_CHECK, false)) openWindow()
+    }
+
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        out.putBoolean(OPEN, window != null)
+    }
+
+    private fun installedName() = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
 
     private fun build() {
         val s = screen
         s.clear()
         s.backBar("Aktualizacje") { finish() }
         val p = packageManager.getPackageInfo(packageName, 0)
+        val now = Updates.state
+        shown = now.stage
 
-        // Jeden główny przycisk, zawsze na górze: sprawdza, a gdy jest nowa wersja, aktualizuje.
-        val u = found
-        val v = u?.let { x -> x.changes.firstOrNull { it.code == x.asset.code }?.version ?: "nr ${x.asset.code}" }
-        mainButton = if (u == null) s.button("Sprawdź aktualizacje", false) { checkNow() }
-        else s.button("Zaktualizuj do $v", true) { installNow(u.asset) }
-        if (message.isEmpty()) message = "Zainstalowana wersja ${p.versionName}"
-        statusValue = s.status(message)
+        // Jeden główny przycisk, zawsze na górze: sprawdza, a gdy jest nowa wersja, otwiera jej okno.
+        val u = now.update
+        s.button(if (u == null) "Sprawdź aktualizacje" else "Zaktualizuj do ${u.version}", u != null) { openWindow() }
+        s.status(
+            when {
+                now.stage == Stage.DOWNLOADING -> "Pobieram w tle…"
+                now.stage == Stage.READY -> "Pobrana, czeka na instalację"
+                else -> "Zainstalowana wersja ${p.versionName}"
+            },
+        )
 
-        if (u != null) {
-            s.group("Co nowego w $v", "Do pobrania: %.1f MB".format(u.asset.size / 1e6)) {
-                if (u.changes.isEmpty()) bullet("To wydanie nie ma listy zmian.")
-                u.changes.firstOrNull { it.code == u.asset.code }?.items?.forEach { bullet(it) }
+        s.group(footer = "Sprawdzanie co ok. 15 minut, a w uśpionym telefonie rzadziej. O nowej wersji mówi powiadomienie.") {
+            toggle("Sprawdzaj w tle", Ota.checksAlone(this@OtaActivity)) { Ota.setChecksAlone(this@OtaActivity, it) }
+            toggle("Pobieraj przez Wi-Fi", ota.wifiDownload, "tylko w sieci bez limitu danych") { ota.wifiDownload = it }
+            toggle("Instaluj przy zgaszonym ekranie", ota.auto, "bez pytania, gdy nie używasz telefonu") { ota.auto = it }
+        }
+
+        s.group {
+            notifyValue = nav("Powiadomienia") { askNotify(settings = true) }
+            permValue = nav("Zgoda na instalowanie") {
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
             }
-            // Pominięte po drodze wersje też mają swoje zmiany.
-            for (c in u.changes) if (c.code != u.asset.code) s.group("Także z wersji ${c.version}") { c.items.forEach { bullet(it) } }
+            nav("Co nowego") { startActivity(Intent(this@OtaActivity, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_NEWS, true)) }
         }
 
         s.group(
@@ -64,84 +85,101 @@ class OtaActivity : Activity() {
         ) {
             info("Zainstalowana wersja", "${p.versionName} (${p.longVersionCode})")
         }
+        refresh()
+    }
 
-        s.group(footer = "Sprawdzanie co ok. 20 minut (uśpiony telefon rzadziej). Przy zgaszonym ekranie instaluje się " +
-                "samo, a gdy używasz telefonu, przychodzi powiadomienie, żeby nie przerwać pisania.") {
-            toggle("Aktualizuj automatycznie", ota.auto) { on ->
-                ota.auto = on
-                Ota.schedule(this@OtaActivity, on)
-                say(if (on) "Automatyczne włączone" else "Automatyczne wyłączone")
-            }
-        }
+    // ---------- Okno ----------
 
-        s.group {
-            nav("Co nowego") { startActivity(Intent(this@OtaActivity, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_NEWS, true)) }
-            permValue = nav("Zgoda na instalowanie") {
-                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
-            }
+    private fun openWindow() {
+        val s = Updates.state
+        // Gotowa albo trwająca aktualizacja zostaje, resztę sprawdzamy od nowa.
+        if (!s.busy && s.stage != Stage.AVAILABLE && s.stage != Stage.READY) Updates.check(this)
+        if (window != null) return
+        val offer = !InstallReceiver.canNotify(this) && !ota.notifyOffered
+        val w = UpdateWindow(
+            this, installedName(), if (offer) ({ askNotify(settings = false) }) else null,
+            onPage = ::openPage, onClose = ::closeWindow,
+        )
+        w.setOnApplyWindowInsetsListener { _, ins -> ins }
+        window = w
+        screen.root.addView(w, FrameLayout.LayoutParams(-1, -1))
+        w.alpha = 0f
+        w.animate().alpha(1f).setDuration(160).start()
+    }
+
+    private fun closeWindow() {
+        val w = window ?: return
+        window = null
+        Updates.windowClosed()
+        w.animate().alpha(0f).setDuration(150).withEndAction { screen.root.removeView(w) }.start()
+        build()
+    }
+
+    private fun openPage() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Ota.PAGE)))
+        } catch (e: ActivityNotFoundException) {
+            // Telefon bez przeglądarki: nie ma czego otworzyć.
         }
+    }
+
+    private fun changed() {
+        val s = Updates.state
+        window?.show(s)
+        if (window == null && s.stage != shown) build()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (window != null) closeWindow() else @Suppress("DEPRECATION") super.onBackPressed()
+    }
+
+    // ---------- Zgody ----------
+
+    /** Pierwszy raz pyta Android, a po odmowie zostają tylko jego ustawienia. */
+    private fun askNotify(settings: Boolean) {
+        val missing = Build.VERSION.SDK_INT >= 33 && checkSelfPermission(NOTIFY) != PackageManager.PERMISSION_GRANTED
+        val asked = ota.notifyOffered
+        ota.notifyOffered = true
+        if (missing && (!asked || shouldShowRequestPermissionRationale(NOTIFY) || !settings)) requestPermissions(arrayOf(NOTIFY), 1)
+        else startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         refresh()
     }
 
     override fun onResume() {
         super.onResume()
         visible = true
+        Updates.onChange = ::changed
+        changed()
         refresh()
     }
 
     override fun onPause() {
         visible = false
+        Updates.onChange = null
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) Updates.windowClosed()
+        super.onDestroy()
     }
 
     private fun refresh() {
         permValue?.text = if (packageManager.canRequestPackageInstalls()) "Jest" else "Brak"
-    }
-
-    /** Najpierw pokazuje, co nowego. Instaluje dopiero po stuknięciu „Zainstaluj”. */
-    private fun checkNow() = work("Sprawdzam…") {
-        val u = ota.check()
-        runOnUiThread {
-            if (isDestroyed) return@runOnUiThread
-            found = u
-            build()
-        }
-        if (u == null) "Masz najnowszą wersję" else "Jest nowa wersja, dotknij przycisku"
-    }
-
-    private fun installNow(a: Asset) = work("Pobieram…") {
-        ota.install(a)
-        "Instaluję…"
-    }
-
-    private fun work(start: String, block: () -> String) {
-        if (busy) return
-        busy = true
-        mainButton?.alpha = 0.5f
-        say(start)
-        Thread {
-            val msg = try {
-                block()
-            } catch (e: Exception) {
-                e.message ?: e.javaClass.simpleName
-            }
-            runOnUiThread {
-                busy = false
-                mainButton?.alpha = 1f
-                say(msg)
-            }
-        }.start()
-    }
-
-    private fun say(s: String) {
-        message = s
-        statusValue?.text = s
+        notifyValue?.text = if (InstallReceiver.canNotify(this)) "Włączone" else "Wyłączone"
     }
 
     companion object {
         @Volatile var visible = false
+        private const val NOTIFY = "android.permission.POST_NOTIFICATIONS"
+        private const val OPEN = "okno"
 
-        /** Sprawdź od razu po otwarciu (z powiadomienia o nowej wersji). */
+        /** Otwórz od razu okno aktualizacji (z powiadomienia o nowej wersji). */
         const val EXTRA_CHECK = "sprawdz"
     }
 }

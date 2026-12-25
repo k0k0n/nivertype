@@ -2,8 +2,11 @@ package app.nivert.keyboard.ekran
 
 import android.app.job.JobInfo
 import android.app.job.JobScheduler
+import android.app.NotificationManager
 import android.content.ComponentName
+import android.content.Intent
 import java.io.File
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -11,41 +14,121 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 import app.nivert.keyboard.Changes
 import app.nivert.keyboard.SetupActivity
 import app.nivert.keyboard.ota.Asset
+import app.nivert.keyboard.ota.InstallReceiver
 import app.nivert.keyboard.ota.Ota
 import app.nivert.keyboard.ota.OtaActivity
+import app.nivert.keyboard.ota.Stage
+import app.nivert.keyboard.ota.UpdateState
+import app.nivert.keyboard.ota.Updates
 import app.nivert.keyboard.ui.Tokens
 
 /** Aktualizacje: ekran, harmonogram i bezpieczniki. */
 @RunWith(RobolectricTestRunner::class)
 class OtaScreenTest {
-    /** Ekran, na którym właśnie znaleziono wersję 0.32, a zainstalowana jest [mam]. */
-    private fun znaleziona(mam: Long): OtaActivity {
+    private val plik = Asset(1, "nivertype-32.apk", 32, 9_400_000)
+
+    private fun wydanie(mam: Long): Ota.Update {
         val zmiany = Changes.parse("# 0.32 (32)\n- Lista zmian przed instalacją\n- Jeden przycisk na górze\n# 0.31 (31)\n- Nowe słowa\n# 0.30 (30)\n- Przejścia")
-        return otworz<OtaActivity>().apply {
-            val plik = Asset(1, "nivertype-32.apk", 32, 9_400_000)
-            ustaw("found", Ota.Update(plik, Changes.between(zmiany, mam, 32)))
-            wywolaj("build")
-        }
+        return Ota.Update(plik, Changes.between(zmiany, mam, 32))
     }
+
+    private fun stan(s: UpdateState) {
+        Updates.set(s)
+        ShadowLooper.idleMainLooper()
+    }
+
+    /** Okno na podanym etapie, a zainstalowana jest wersja [mam]. */
+    private fun okno(etap: Stage, mam: Long = 30, postep: Float = 0f, dopisek: String = ""): OtaActivity {
+        stan(UpdateState(Stage.AVAILABLE, wydanie(mam)))
+        val a = otworz<OtaActivity>(Intent().putExtra(OtaActivity.EXTRA_CHECK, true))
+        stan(Updates.state.to(etap, postep, dopisek))
+        ms(1000)
+        a.uloz()
+        return a
+    }
+
+    @After
+    fun posprzataj() = stan(UpdateState(Stage.IDLE))
 
     @Test
     fun nowaWersja() {
-        val a = znaleziona(30)
-        assertTrue("TAKŻE Z WERSJI 0.31" in a.teksty())
+        val a = okno(Stage.AVAILABLE)
+        val t = a.teksty()
+        assertTrue("$t", "Dostępna aktualizacja" in t && "Pobierz i zainstaluj" in t && "Także z wersji 0.31" in t)
+        assertTrue("$t", "Wersja 0.32 • 9,0 MB" in t)
         a.zapisz("ota_ciemny")
+        // Zamknięte okno zostawia przycisk na ekranie.
+        @Suppress("DEPRECATION") a.onBackPressed()
+        ms(400)
+        assertFalse("Pobierz i zainstaluj" in a.teksty())
+        a.zapisz("ota_ekran")
+        a.kliknij("Zaktualizuj do 0.32")
+        assertTrue("Pobierz i zainstaluj" in a.teksty())
     }
 
     @Test
     @Config(qualifiers = JASNY)
     fun jasny() {
-        val a = znaleziona(31)
+        val a = okno(Stage.AVAILABLE, mam = 31)
         a.zapisz("ota_jasny")
         assertFalse(Tokens.dark)
-        assertFalse(a.teksty().any { it.startsWith("TAKŻE") })
+        assertFalse(a.teksty().any { it.startsWith("Także") })
+        stan(Updates.state.to(Stage.DOWNLOADING, 0.62f))
+        ms(1000)
+        a.zapisz("ota_jasny_pobieranie")
+    }
+
+    @Test
+    fun pobieranie() {
+        val a = okno(Stage.DOWNLOADING, postep = 0.42f)
+        val t = a.teksty()
+        assertTrue("$t", "42%" in t && "3,8 MB z 9,0 MB" in t && "Pobierz w tle" in t)
+        a.zapisz("ota_pobieranie")
+        a.kliknij("Anuluj")
+        ShadowLooper.idleMainLooper()
+        assertEquals(Stage.AVAILABLE, Updates.state.stage)
+        assertTrue("Pobierz i zainstaluj" in a.teksty())
+    }
+
+    @Test
+    fun instalacja() {
+        val a = okno(Stage.INSTALLING)
+        a.zapisz("ota_instalacja")
+        Updates.notInstalled("Instalacja przerwana. Możesz spróbować jeszcze raz.")
+        ShadowLooper.idleMainLooper()
+        assertTrue("Zainstaluj" in a.teksty() && a.teksty().any { it.startsWith("Instalacja przerwana") })
+        a.uloz()
+        a.zapisz("ota_przerwana")
+        val b = okno(Stage.ERROR, dopisek = "Brak połączenia z internetem")
+        assertTrue("Spróbuj ponownie" in b.teksty())
+        b.zapisz("ota_blad")
+    }
+
+    @Test
+    fun plikCzekaTylkoCaly() {
+        val o = Ota(app)
+        val f = File(app.noBackupFilesDir, "ota/nivertype-7.apk").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(10)) }
+        assertNull(o.downloaded(Asset(1, f.name, 7, 11)))
+        assertEquals(f, o.downloaded(Asset(1, f.name, 7, 10)))
+        // Coś, co nie jest naszą klawiaturą, nie dojdzie do instalacji i znika.
+        assertTrue(runCatching { o.checked(Asset(1, f.name, 7, 10)) }.isFailure)
+        assertFalse(f.exists())
+    }
+
+    @Test
+    fun powiadomienie() {
+        InstallReceiver.newVersion(app, "0.32", ready = false)
+        InstallReceiver.newVersion(app, "0.32", ready = true)
+        val nm = shadowOf(app.getSystemService(NotificationManager::class.java))
+        assertEquals(1, nm.allNotifications.size)
+        assertEquals("Pobrana. Dotknij, żeby zainstalować", nm.allNotifications[0].extras.getString("android.text"))
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, app.getSystemService(NotificationManager::class.java).getNotificationChannel("aktualizacje_2").importance)
     }
 
     @Test
@@ -71,12 +154,17 @@ class OtaScreenTest {
         js.schedule(
             JobInfo.Builder(7001, cn).setPeriodic(6 * 3600_000L).setRequiresDeviceIdle(true).build()
         )
-        Ota.schedule(app, true)
+        Ota.schedule(app)
         val j = js.getPendingJob(7001)!!
-        assertEquals(20 * 60_000L, j.intervalMillis)
+        assertEquals(15 * 60_000L, j.intervalMillis)
         assertFalse(j.isRequireDeviceIdle)
-        Ota.schedule(app, false)
+        Ota.setChecksAlone(app, false)
         assertNull(js.getPendingJob(7001))
+        // Otwarcie ustawień nie włącza tego z powrotem.
+        otworz<SetupActivity>()
+        assertNull(js.getPendingJob(7001))
+        Ota.setChecksAlone(app, true)
+        assertTrue(js.getPendingJob(7001) != null)
     }
 
     @Test

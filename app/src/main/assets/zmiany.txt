@@ -1,4 +1,6 @@
 # 0.62 (62)
+- Nowe okno aktualizacji: lista zmian, postęp pobierania i instalacja w jednym miejscu.
+- Klawiatura sama sprawdza nowe wersje co 15 minut, na Wi-Fi od razu je pobiera i wysyła powiadomienie. Wyłączysz to w „Aktualizacje”.
 - Słownik na 2026 rok: narodowości i mieszkańcy miast same dostają wielką literę, np. Ukraińcy, Warszawianin.
 - Ponad 2400 brakujących odmian nazwisk, np. Nawrockiego, Sikorskiemu, Świątkiem.
 - Nowe słowa: butelkomat, KSeF, prompt, airfryer, szponcić, ministerka i inne.

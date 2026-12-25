@@ -8,8 +8,8 @@ Nivertype nie ma konta, reklam ani narzędzi śledzących. Autor nie prowadzi se
 |---|---|---|
 | `api.github.com` i serwery plików GitHuba | aktualizacje | samo pytanie o najnowsze wydanie i pobranie pliku |
 
-GitHub widzi też adres IP, jak przy zwykłym otwarciu strony. Klawiatura sprawdza aktualizacje, gdy o to poprosisz,
-a po włączeniu „Aktualizuj automatycznie” także w tle, co ok. 20 minut.
+GitHub widzi też adres IP, jak przy zwykłym otwarciu strony. Klawiatura sprawdza aktualizacje w tle co ok. 15 minut
+i gdy o to poprosisz. Sprawdzanie w tle wyłączysz w **Ustawienia → Aktualizacje**.
 
 ## Zgody
 | Zgoda | Do czego |

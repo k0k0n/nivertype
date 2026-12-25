@@ -30,7 +30,7 @@ Android 10 lub nowszy.
 2. Otwórz go i pozwól przeglądarce albo menedżerowi plików instalować aplikacje.
 3. Otwórz **Nivertype** i przejdź „Pierwsze kroki”: włącz klawiaturę i wybierz ją.
 
-Kolejne wersje znajdziesz w **Ustawienia → Aktualizacje**. Po włączeniu „Aktualizuj automatycznie” klawiatura sprawdza je sama.
+Kolejne wersje znajdziesz w **Ustawienia → Aktualizacje**. Klawiatura sprawdza je sama, na Wi-Fi od razu pobiera i mówi o nich powiadomieniem. Każdą z tych rzeczy możesz wyłączyć.
 
 ## Prywatność i bezpieczeństwo
 - Internet służy tylko do aktualizacji. Kod sieciowy jest w jednym pakiecie (`ota`) i działa w osobnym procesie, a budowanie się nie uda, jeśli pojawi się gdzie indziej.
