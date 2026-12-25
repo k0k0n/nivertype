@@ -54,3 +54,5 @@ takiem zro woza okie mijo bie
 niedziała
 # angielskie, blokuje „git”:
 got
+# Udające słowa, choć to literówki („myślę”, „książę”, „nie wiesz”):
+myśla myśle myślec książe pojda niewiesz niebyła rządza bądze jeszka sicko necko

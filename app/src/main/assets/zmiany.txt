@@ -1,3 +1,9 @@
+# 0.62 (62)
+- Słownik na 2026 rok: narodowości i mieszkańcy miast same dostają wielką literę, np. Ukraińcy, Warszawianin.
+- Ponad 2400 brakujących odmian nazwisk, np. Nawrockiego, Sikorskiemu, Świątkiem.
+- Nowe słowa: butelkomat, KSeF, prompt, airfryer, szponcić, ministerka i inne.
+- „myśle”, „książe” i „rządza” są teraz poprawiane, wcześniej uchodziły za dobre.
+
 # 0.61 (61)
 - Pierwsze publiczne wydanie. Nowa nazwa: Nivertype, wcześniej Vertokey.
 - Aktualizacje działają bez wklejania tokenu. Automatyczne włączysz w „Aktualizacje”.

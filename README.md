@@ -63,7 +63,7 @@ Kotlin bez Compose, rysowanie na `Canvas`, `minSdk 29`, `targetSdk 35`, Java 17.
 Zrzuty ekranów z testów trafiają do `app/build/obrazy`.
 
 ## Słownik
-`app/src/main/assets/slowa.txt` (ok. 479 tys. słów) powstaje skryptem `tools/slownik.py` z listy
+`app/src/main/assets/slowa.txt` (ok. 482 tys. słów) powstaje skryptem `tools/slownik.py` z listy
 `pl_full.txt` (słowa występujące co najmniej 30 razy, a od 5 razy te, które zna
 [Morfeusz/SGJP](http://morfeusz.sgjp.pl), licencja BSD, tekst: `licencje/MORFEUSZ-SGJP.txt`, stąd też brakujące odmiany) z
 [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (Hermit Dave, OpenSubtitles 2018),
@@ -72,6 +72,7 @@ licencja CC BY-SA 4.0. Plik wynikowy jest na tej samej licencji. Część nazwis
 Nowsze słowa, imiona, miasta i nazwy dokłada `tools/nowe_slowa.py`: częstości z
 [OPUS](https://opus.nlpl.eu) (OpenSubtitles v2024 i NLLB v1, same liczby słów), odmiana i pisownia z
 Morfeusza/SGJP oraz ręczna lista `tools/nowe_slowa.txt`. Błędy usuwa `tools/bledy.py`.
+Wielkie litery i odmianę nazwisk odświeża `tools/aktualizacja.py`.
 Poprawki z sąsiednich słów (`kontekst.bin`) buduje `tools/kontekst.py` z liczb par słów z tych samych
 zbiorów OPUS; w pliku są same odciski i liczby.
 

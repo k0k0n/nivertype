@@ -1,0 +1,29 @@
+# Lematy pisane wielką literą; tools/aktualizacja.py poprawia wszystkie ich formy w slowa.txt.
+# Narodowości, ludy i mieszkańcy krajów
+Rosjanin Rosjanka Indianin Indianka Amerykanin Chińczyk Chinka Brytyjczyk Brytyjka Japończyk Meksykanin Irlandczyk Irlandka Egipcjanin Egipcjanka
+Francuzka Turek Turczynka Polak Marsjanin Marsjanka Arab Apacz Kanadyjczyk Latynos Latynoska Azjata Azjatka Koreańczyk Koreanka Hiszpan Duńczyk Dunka
+Kubańczyk Kubanka Ukrainiec Ukrainka Palestyńczyk Palestynka Koryntianin Szwed Szwedka Kurd Izraelczyk Izraelka Holender Ormianin Ormianka Słowianin Słowianka
+Syryjczyk Syryjka Aztek Austriak Austriaczka Tybetańczyk Tybetanka Litwin Litwinka Irakijczyk Irakijka Irańczyk Portugalczyk Portugalka Australijczyk Australijka
+Norweg Norweżka Rumun Rumunka Chorwat Chorwatka Wietnamczyk Wietnamka Niemka Kolumbijczyk Kolumbijka Szkot Szkotka Brazylijczyk Brazylijka Afgańczyk Afganka
+Filipianin Bułgar Bułgarka Afrykanin Afrykanka Argentyńczyk Argentynka Słowak Słowaczka Albańczyk Celt Saudyjczyk Saudyjka Eskimos Eskimoska Czeczen
+Czeczenka Czeczeniec Gruzin Gruzinka Filistyn Afrykańczyk Filipińczyk Pakistańczyk Pakistanka Siuks Ateńczyk Katalończyk Katalonka Islandczyk Islandka
+Asyryjczyk Etrusk Wenezuelczyk Maorys Skandynaw Skandynawka Macedończyk Macedonka Aryjczyk Wizygot Marokańczyk Babilończyk Libijczyk Masaj Słoweniec Słowenka
+Estończyk Estonka Fenicjanin Prusak Salwadorczyk Haitańczyk Nigeryjczyk Nigeryjka Somalijczyk Somalijka Inuita Inuitka Jamajczyk Bośniak Walijczyk Walijka Tuareg
+Libańczyk Libanka Łotysz Łotyszka Czeszka Anglosas Mohikanin Portorykańczyk Portorykanin Portorykanka Indonezyjczyk Hetyta Kenijczyk Kenijka Sycylijczyk Sycylijka
+Kazach Tunezyjczyk Etiopczyk Etiopka Scyta Sudańczyk Cypryjczyk Tajwańczyk Bawarczyk Jemeńczyk Peruwiańczyk Peruwianka Nowozelandczyk Chilijczyk Ślązak Ślązaczka
+Mołdawianin Hawajczyk Hawajka Białorusin Białorusinka Kartagińczyk Jordańczyk Buszmen Kalifornijczyk Kalifornijka Armeńczyk Armenka Kreteńczyk Ostrogot Papuas
+Tajlandczyk Uzbek Korsykanin Turkmen Nepalczyk Urugwajczyk Kambodżanin Pasztun Tadżyk Kirgiz Irokez Wielkopolanin Małopolanin Pomorzanin Czarnogórzec Lapończyk
+Czechosłowak Serbka Kuwejtczyk Jugosłowianin Serbołużyczanin Łużyczanin Katarczyk Senegalczyk Gwatemalczyk Ugandyjczyk Bengalczyk Galicjanin Grenlandczyk
+Alzatczyk Madziar Karaib Hongkończyk Bretończyk Paragwajczyk Lubuszanin Malajczyk Tyrolczyk Germanin Walończyk Normandczyk Flamandczyk Niderlandczyk Lankijczyk
+# Mieszkańcy miast: wielką literą od 1 stycznia 2026 (uchwały Rady Języka Polskiego)
+Rzymianin Rzymianka Warszawiak Warszawianin Warszawianka Łodzianin Łodzianka Gdańszczanin Gdańszczanka Poznaniak Poznanianka Wrocławianin Wrocławianka
+Krakowianin Krakowianka Elblążanin Elblążanka Bydgoszczanin Bydgoszczanka Kielczanin Bełchatowianin Szczecinianin Zabrzanin Białostoczanin Płocczanin Tyszanin
+Torunianin Torunianka Gdynianin Częstochowianin Radomiak Radomianin Tarnowianin Tarnowianka Zielonogórzanin Świdniczanin Opolanin Rzeszowianin Lublinianin Lublinianka
+Gorzowianin Sądeczanin Wilnianin Głogowianin Bielszczanin Lubinianin Katowiczanin Olsztynianin Kaliszanin Włocławianin Siedlczanin Wałbrzyszanin Rybniczanin
+Słupszczanin Gliwiczanin Sopocianin Prażanin Chorzowianin Sanoczanin Grudziądzanin Gnieźnianin Mielczanin Sosnowiczanin Ostrowianin Legniczanin Łomżanin Lwowianin
+Moskwianin Tczewianin Bytomianin Mławianin Mławianka Ełczanin Jaworznianin Chojniczanin Chojniczanka Jeleniogórzanin Ostrołęczanin Paryżanin Paryżanka Wenecjanin
+Przemyślanin Efezjanin Zakopiańczyk Puławianin Bolesławianin
+# Nazwy własne
+Halloween Bollywood Wikipedia Titanic Disneyland Koloseum Luwr Reichstag Partenon Linux Stalin Lenin Chrystus Budda Józek Julek Quebec Sajgon Michnik
+Angeles Francisco Puerto Syriusz Sorbona Caritas Pesach Iskariota Kamasutra Anielka Emilka Nadia Atlantis
+PESEL HTML ADHD ISBN SARS GPRS

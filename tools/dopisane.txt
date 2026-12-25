@@ -4905,3 +4905,554 @@ Firefox 20000
 klawiaturka 20000
 autokorektą 20000
 gestami 20000 !
+# 0.62: słowa i nazwiska z lat 2024-2026, sprawdzone w SGJP z listopada 2026 albo wpisane ręcznie
+butelkomat 20000
+butelkomatu 23000
+butelkomatem 23000
+butelkomacie 23000
+butelkomaty 23000
+butelkomatów 23000
+butelkomatach 23000
+recyklomat 24000
+recyklomatu 27599
+recyklomaty 27599
+recyklomatów 27599
+recyklomacie 27599
+promptu 17250
+promptem 17250
+promptach 17250
+promptami 17250
+promptować 22000
+promptuję 25299
+promptuje 25299
+promptuj 25299
+promptowanie 25299
+promptowania 25299
+brainrot 20000
+brainrotu 23000
+brainrotem 23000
+brainroty 23000
+szponcić 20000
+szponci 23000
+szponcę 23000
+szponcisz 23000
+szponcą 23000
+szponcił 23000
+szponciła 23000
+szponcili 23000
+szponcenie 23000
+zetka 22000
+zetki 25299
+zetek 25299
+zetką 25299
+ministerka 20000
+ministerki 30000
+ministerce 30000
+ministerkę 30000
+ministerką 30000
+ministerek 30000
+ministerkom 30000
+ministerkami 30000
+ministerkach 30000
+vibecoding 22000
+vibecodingu 25299
+vibecodingiem 25299
+feminatyw 22000
+feminatywu 30000
+feminatywowi 30000
+feminatywem 30000
+feminatywie 30000
+feminatywy 30000
+feminatywów 30000
+feminatywom 30000
+feminatywami 30000
+feminatywach 30000
+chirurżka 20000
+dziekanka 22000
+dziekanką 30000
+dziekanek 30000
+dziekankom 30000
+dziekankami 30000
+dziekankach 30000
+streaming 18000 !
+streamingowy 20000 !
+streamingowemu 30000
+streamować 20000 !
+streamuje 23000 !
+streamuję 23000
+streamuj 23000
+streamował 23000
+streamowanie 23000
+podcaster 20000
+podcasterka 22000
+fejk 18000 !
+fejkowi 30000
+fejku 30000
+fejków 30000
+fejkom 30000
+fejkami 30000
+fejkach 30000
+fejkowym 30000
+fejkowymi 30000
+fejkową 30000
+fejkowej 30000
+fejkowemu 30000
+fejkowa 30000
+scam 18000
+scamer 20000
+scamera 23000
+scamerzy 23000
+scamerów 23000
+scamerem 23000
+phishing 20000
+smishing 23000
+smishingu 26449
+smishingiem 26449
+spoofing 23000
+spoofingu 26449
+spoofingiem 26449
+malware 22000 !
+ransomware 23000
+powerbank 18000 !
+airfryer 20000
+airfryera 23000
+airfryerze 23000
+airfryerem 23000
+airfryery 23000
+frytkownica 20000 !
+gameplay 20000
+speedrun 22000
+speedruna 25299
+speedruny 25299
+lag 20000 !
+lagować 22000
+laguje 25299
+lagował 25299
+lagowało 25299
+crossfit 20000 !
+crossfitowi 30000
+crossfity 30000
+crossfitów 30000
+crossfitom 30000
+crossfitami 30000
+crossfitach 30000
+pilates 20000 !
+padel 20000
+kimchi 20000 !
+tiramisu 20000 !
+pistacja 20000 !
+pistacjowy 20000 !
+deweloperka 20000 !
+deweloperce 30000
+deweloperkę 30000
+deweloperką 30000
+deweloperek 30000
+deweloperkom 30000
+deweloperkami 30000
+deweloperkach 30000
+patodeweloper 21000
+patodewelopera 24149
+patodeweloperzy 24149
+patodeweloperów 24149
+patodeweloperka 21000
+patodeweloperki 24149
+patodeweloperkę 24149
+patodeweloperce 24149
+patostreamer 21000
+patostreamera 24149
+patostreamerzy 24149
+patostreamerów 24149
+patoinfluencer 22000
+patoinfluencera 25299
+patoinfluencerzy 25299
+patoinfluencerów 25299
+halucynować 22000 !
+halucynuje 25299 !
+halucynują 25299
+halucynuj 30000
+halucynował 30000
+halucynowaniom 30000
+halucynowań 30000
+halucynowaniami 30000
+halucynowania 30000
+halucynowaniu 30000
+halucynowaniem 30000
+halucynowanie 30000
+halucynowaniach 30000
+halucynujemy 30000
+halucynujecie 30000
+halucynuję 30000
+halucynujesz 30000
+halucynujmy 30000
+halucynujcie 30000
+halucynowali 30000
+halucynowały 30000
+halucynowała 30000
+halucynowało 30000
+tokenizacja 23000
+chatbot 15000 !
+chatbota 17250 !
+chatboty 17250
+chatbotów 17250
+chatbotem 17250 !
+chatbotowi 17250
+botoks 20000 !
+paczkomat 12000 !
+paczkomatowi 30000
+paczkomatom 30000
+paczkomatami 30000
+smartwatch 15000 !
+smartwatcha 17250 !
+smartwatche 17250 !
+smartwatchy 17250 !
+smartwatchem 17250 !
+smartwatchu 17250 !
+deepfejki 23000
+clickbait 20000
+clickbaitu 23000
+clickbaity 23000
+clickbaitów 23000
+clickbaitem 23000
+clickbaitowy 22000
+mem 15000 !
+memiczny 22000
+screen 15000 !
+screena 17250 !
+screeny 17250 !
+screenów 17250 !
+screenem 17250 !
+screenshot 18000 !
+screenshota 20700 !
+screenshoty 20700
+screenshotów 20700
+tablet 12000 !
+router 14000 !
+update 15000 !
+hotspot 18000 !
+roaming 18000 !
+roamingi 30000
+roamingów 30000
+roamingom 30000
+roamingami 30000
+roamingach 30000
+samozatrudnienie 20000 !
+samozatrudnień 30000
+samozatrudnieniom 30000
+samozatrudnieniami 30000
+samozatrudnieniach 30000
+współdzielenie 22000 !
+współdzieleń 30000
+współdzieleniom 30000
+współdzieleniami 30000
+współdzieleniach 30000
+hybrydowo 20000
+kaucja 14000 !
+kaucyjny 20000 !
+kaucyjnych 30000
+kaucyjne 30000
+kaucyjnym 30000
+kaucyjnymi 30000
+kaucyjni 30000
+kaucyjną 30000
+kaucyjnego 30000
+kaucyjnemu 30000
+kaucyjna 30000
+recykling 15000 !
+termomodernizacja 22000 !
+termomodernizacjom 30000
+termomodernizacjami 30000
+termomodernizacjach 30000
+fotowoltaiczny 18000 !
+fotowoltaiczni 30000
+dronowy 21000
+antydronowy 23000
+elektromobilność 22000 !
+elektromobilnościom 30000
+elektromobilnościami 30000
+elektromobilnościach 30000
+geopolityka 22000 !
+geopolityką 30000
+geopolityk 30000
+geopolitykom 30000
+geopolitykami 30000
+geopolitykach 30000
+dezinformacja 18000 !
+dezinformacje 30000
+cyberatak 18000 !
+cyberatakowi 30000
+cyberbezpieczeństwo 18000 !
+cyberbezpieczeństw 30000
+cyberbezpieczeństwom 30000
+cyberbezpieczeństwami 30000
+cyberbezpieczeństwach 30000
+cyberprzestępca 20000 !
+prezydentka 20000 !
+prezydentce 30000
+prezydentek 30000
+prezydentkom 30000
+prezydentkami 30000
+prezydentkach 30000
+marszałkini 22000
+marszałkinię 30000
+marszałkinią 30000
+marszałkinie 30000
+marszałkiń 30000
+marszałkiniom 30000
+marszałkiniami 30000
+marszałkiniach 30000
+posłanka 14000 !
+posłankom 30000
+posłankach 30000
+psycholożka 16000 !
+psycholożek 30000
+psycholożkom 30000
+psycholożkami 30000
+psycholożkach 30000
+architektka 20000 !
+architektce 30000
+architektką 30000
+architektkom 30000
+architektkami 30000
+architektkach 30000
+adwokatka 20000 !
+adwokatek 30000
+adwokatkom 30000
+adwokatkami 30000
+adwokatkach 30000
+programistka 20000 !
+programistce 30000
+programistkom 30000
+programistkach 30000
+kierowczyni 20000 !
+kierowczynię 30000
+kierowczynią 30000
+kierowczynie 30000
+kierowczyń 30000
+kierowczyniom 30000
+kierowczyniami 30000
+kierowczyniach 30000
+polityczka 20000 !
+polityczce 30000
+polityczkę 30000
+polityczkom 30000
+polityczkami 30000
+polityczkach 30000
+naukowczyni 20000 !
+naukowczynię 30000
+naukowczyń 30000
+naukowczyniom 30000
+naukowczyniami 30000
+naukowczyniach 30000
+gościni 20000 !
+gościnię 30000
+gościnią 30000
+gościń 30000
+gościniom 30000
+gościniami 30000
+gościniach 30000
+ekspertka 18000 !
+pediatrka 22000
+dietetyczka 18000 !
+dietetyczce 30000
+dietetyczek 30000
+dietetyczkom 30000
+dietetyczkami 30000
+dietetyczkach 30000
+kosmetolożka 20000
+fizjoterapeutka 18000 !
+fizjoterapeutce 30000
+fizjoterapeutek 30000
+fizjoterapeutkom 30000
+fizjoterapeutkami 30000
+fizjoterapeutkach 30000
+logopedka 20000
+logopedki 30000
+logopedce 30000
+logopedkę 30000
+logopedką 30000
+logopedek 30000
+logopedkom 30000
+logopedkami 30000
+logopedkach 30000
+Nawrocki 9000 !
+Nawrockiego 9000 !
+Nawrockiemu 9000 !
+Nawrockim 9000 !
+Nawrocka 20000 !
+Nawrockiej 20000 !
+Nawrocką 20000 !
+Sikorski 12000 !
+Świątka 9000
+Świątkowi 9000
+Świątkiem 9000
+Świątku 9000
+Hurkacz 16000
+Hurkacza 18400
+Hurkaczowi 18400
+Hurkaczem 18400
+Hurkaczu 18400
+Szczęsny 12000 !
+Szczęsnego 12000 !
+Szczęsnemu 12000 !
+Szczęsnym 12000 !
+Hołownia 14000 !
+Hołowni 14000 !
+Hołownię 14000
+Bosak 16000 !
+Bosaka 16000 !
+Bosakowi 16000
+Bosakiem 16000 !
+Bosaku 16000
+Biejat 20000
+Czarzastego 20000
+Czarzastemu 20000
+Czarzastym 20000
+Mentzen 14000
+Mentzena 16099
+Mentzenowi 16099
+Mentzenem 16099
+Mentzenie 16099
+Braun 12000 !
+Brauna 12000 !
+Braunowi 12000
+Braunem 12000 !
+Braunie 12000
+Macron 14000
+Macrona 16099
+Macronowi 16099
+Macronem 16099
+Macronie 16099
+Trzaskowski 12000 !
+Trzaskowskiego 12000 !
+Trzaskowskiemu 12000 !
+Trzaskowskim 12000 !
+Zandberg 20000
+Zandberga 23000
+Zandbergowi 23000
+Zandbergiem 23000
+Zandbergu 23000
+Kosiniak 18000 !
+Kosiniaka 18000 !
+Kosiniakowi 18000 !
+Kosiniakiem 18000 !
+Kosiniaku 18000 !
+Kamysz 18000 !
+Kamysza 18000
+Kamyszowi 18000
+Kamyszem 18000
+Kamyszu 18000
+Czarnek 18000 !
+Czarnka 18000 !
+Czarnkowi 18000 !
+Czarnkiem 18000 !
+Czarnku 18000 !
+Bodnar 18000 !
+Bodnara 18000 !
+Bodnarowi 18000
+Bodnarem 18000
+Bodnarze 18000
+Kierwiński 20000
+Merz 20000
+Merza 23000
+Merzowi 23000
+Merzem 23000
+Vance 20000
+Starmer 20000
+Starmera 23000
+Starmerowi 23000
+Starmerem 23000
+Starmerze 23000
+Meloni 20000
+Zieliński 14000 !
+Zielińskiego 14000 !
+Zielińskiemu 14000 !
+Zielińskim 14000 !
+Lewandowski 9000 !
+Lewandowskiego 9000 !
+Lewandowskiemu 9000 !
+Lewandowskim 9000 !
+Fręch 24000
+Linette 22000 !
+Zmarzlik 22000 !
+Zmarzlika 22000 !
+Zmarzlikowi 22000 !
+Zmarzlikiem 22000 !
+Zmarzliku 22000 !
+Kubica 16000 !
+Kubicy 16000 !
+Kubicę 16000
+Semeniuk 24000
+Semeniuka 24000
+Semeniukowi 24000
+Semeniukiem 24000
+Semeniuku 24000
+Skorupski 24000
+Skorupskiego 24000
+Skorupskiemu 24000
+Skorupskim 24000
+Kiwior 24000
+Kiwiora 24000
+Kiwiorowi 24000
+Kiwiorem 24000
+Kiwiorze 24000
+Zalewski 18000 !
+Zalewskiemu 18000
+Podsiadły 20000
+Podsiadle 20000
+Podsiadłę 20000
+Podsiadłą 20000
+Poznanianin 26000
+Zakopiańczyk 30000 !
+Krakus 26000 !
+Krakusowi 26000
+Krakusem 26000
+Krakusie 26000
+Krakusowie 26000
+Krakusom 26000
+Krakusami 26000
+Krakusach 26000
+KSeF 12000
+KSeFu 16000
+KSeFie 18000
+KSeFem 18000
+glamour 20000 !
+skibidi 22000
+reels 20000
+reelsy 20000
+reelsów 20000
+rolek 14000 !
+rolkach 18000 !
+Bluesky 24000
+Labubu 24000
+DeepSeek 22000
+Perplexity 24000
+Midjourney 24000
+Grok 22000
+Canva 22000
+Canvie 24000
+Figma 24000
+iPhone 8000 !
+iPada 18000 !
+AirPodsy 22000 !
+Pepco 18000 !
+Sinsay 22000
+Decathlon 18000 !
+Decathlonie 20000 !
+Decathlonu 20000 !
+Airbnb 18000
+matchę 20000 !
+Haaland 24000
+Yamal 24000
+Sabalenka 24000
+Sanah 22000
+Bedoes 24000
+BeReal 26000
+Substack 26000
+Pixelu 22000
+Pixelem 22000
+Sikorskiego 12000 !
+Sikorskiemu 12000 !
+Sikorskim 12000 !
+Sikorska 20000 !
+Sikorskiej 20000 !
+Sikorską 20000 !
