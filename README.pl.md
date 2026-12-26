@@ -10,7 +10,7 @@ Od autora launchera [Nivert](https://github.com/k0k0n/nivert).
   <img src="docs/zrzuty/emoji.png" width="41%" alt="Panel emoji z szukaniem">
 </p>
 <p align="center">
-  <img src="docs/zrzuty/ustawienia.png" width="36%" alt="Wygląd i dźwięk w ustawieniach">
+  <img src="docs/zrzuty/ustawienia.png" width="36%" alt="Wygląd, dźwięk i wibracje w ustawieniach">
 </p>
 
 ## Co potrafi

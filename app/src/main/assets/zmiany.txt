@@ -1,3 +1,9 @@
+# 1.2.10 (75)
+- Ustawienia wyglądu i dźwięku nazywają się teraz „Wygląd, dźwięk i wibracje”, żeby siłę wibracji dało się od razu znaleźć.
+
+English:
+* The look and sound settings are now called “Look, sound and vibration”, so vibration strength is easy to find.
+
 # 1.2.9 (74)
 - Nowe: siła wibracji klawiszy w Ustawieniach, „jak w systemie” albo 10 poziomów.
 - Autokorekta dopisuje zgubione „ę” po „ą”: „małą aktualizacje” zmienia się w „małą aktualizację”.

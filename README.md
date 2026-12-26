@@ -10,7 +10,7 @@ From the author of the [Nivert](https://github.com/k0k0n/nivert) launcher.
   <img src="docs/zrzuty/emoji_en.png" width="41%" alt="Emoji panel with search">
 </p>
 <p align="center">
-  <img src="docs/zrzuty/settings.png" width="36%" alt="Look and sound settings">
+  <img src="docs/zrzuty/settings.png" width="36%" alt="Look, sound and vibration settings">
 </p>
 
 ## Privacy by design

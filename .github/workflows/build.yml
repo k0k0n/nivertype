@@ -123,6 +123,8 @@ jobs:
           VN=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           mkdir out
           cp app/build/outputs/apk/release/app-release.apk "out/nivertype-$KB.apk"
+          # Ta sama paczka pod stałą nazwą dla przycisku na stronie. Aktualizator bierze tylko nivertype-N.apk.
+          cp "out/nivertype-$KB.apk" out/Nivertype.apk
           sha256sum out/*.apk
           # Lista zmian jest opisem wydania: klawiatura pokazuje ją przed instalacją.
           grep -m1 '^# ' app/src/main/assets/zmiany.txt | grep -qF "($KB)" || { echo "::error::Brak opisu wersji $KB w zmiany.txt"; exit 1; }

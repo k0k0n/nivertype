@@ -66,4 +66,11 @@ class ReleaseTest {
         assertTrue(Release.verify(a, pkg, emptySet(), pkg, 7, emptySet())!!.startsWith("Podpis"))
         assertTrue(Release.verify(a, pkg, ours, null, null, emptySet()) != null)
     }
+
+    /** Wydanie ma tę samą paczkę także pod stałą nazwą, dla strony. Aktualizator jej nie bierze. */
+    @Test fun theCopyForTheWebsiteIsNotAnUpdate() {
+        assertNull(Release.parse(1, "Nivertype.apk", 1_000))
+        assertNull(Release.parse(1, "nivertype.apk", 1_000))
+    }
+
 }
