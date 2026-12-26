@@ -33,7 +33,11 @@ enum class Lang(
     val soundsLike: Map<String, List<String>> get() = if (this == PL) emptyMap() else EN_SOUNDS
 
     companion object {
-        fun of(code: String?): Lang? = values().firstOrNull { it.code == code }
+        /** Także z krajem i w dowolnym zapisie: „en-US”, „pl_PL”, „EN”. */
+        fun of(code: String?): Lang? {
+            val c = code?.substringBefore('-')?.substringBefore('_')?.lowercase(java.util.Locale.ROOT)
+            return values().firstOrNull { it.code == c }
+        }
 
         private val PL_SINGLE = setOf("a", "i", "o", "u", "w", "z")
         private val EN_SINGLE = setOf("a", "i")

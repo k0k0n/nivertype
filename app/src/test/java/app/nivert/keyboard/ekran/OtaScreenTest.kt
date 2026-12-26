@@ -233,19 +233,22 @@ class OtaScreenTest {
         val pytania = ArrayList<String?>()
         var kod = 0
         var wersja = 999
+        var rozlaczone = 0
         val ota = Ota(app) { adres ->
             object : java.net.HttpURLConnection(java.net.URL(adres)) {
                 private val znak get() = getRequestProperty("If-None-Match")
                 private var zapytano = false
+                private var zamkniete = false
                 override fun getResponseCode(): Int {
                     if (!zapytano) { zapytano = true; pytania += znak }
                     return if (kod != 0) kod else if (znak == "\"$wersja\"") 304 else 200
                 }
-                override fun getHeaderField(n: String?) = if (n == "ETag") "\"$wersja\"" else null
+                // Jak na telefonie: po rozłączeniu nagłówków już nie ma.
+                override fun getHeaderField(n: String?) = if (n == "ETag" && !zamkniete) "\"$wersja\"" else null
                 override fun getInputStream() =
                     """{"body":"# 9.0 ($wersja)\n- Nowe","assets":[{"id":5,"name":"nivertype-$wersja.apk","size":100}]}""".byteInputStream()
                 override fun connect() {}
-                override fun disconnect() {}
+                override fun disconnect() { if (!zamkniete) rozlaczone++; zamkniete = true }
                 override fun usingProxy() = false
             }
         }
@@ -267,11 +270,51 @@ class OtaScreenTest {
         g.kod = 403
         assertTrue(runCatching { g.ota.check() }.isFailure)
         assertEquals(1000L, g.ota.known()!!.asset.code)
+        assertEquals("każde połączenie zamknięte, też po błędzie", g.pytania.size, g.rozlaczone)
         g.kod = 0
         // Po aktualizacji ta sama odpowiedź 304 znaczy już „masz najnowszą”.
         shadowOf(app.packageManager).getInternalMutablePackageInfo(app.packageName).longVersionCode = 1000
         assertNull(g.ota.check())
         assertFalse(Ota.waiting(app))
+    }
+
+    /** Pobieranie zamyka każde połączenie, jakkolwiek by się skończyło. */
+    @Test
+    fun pobieranieZamykaPolaczenia() {
+        val plik = Asset(5, "nivertype-999.apk", 999, 100)
+        val serwer = "https://release-assets.githubusercontent.com/plik"
+        fun pobierz(pierwsza: Int, cel: String? = null, bajty: Int = 100, zerwane: Boolean = false, druga: Int = 200): Triple<Result<File>, Int, Int> {
+            var otwarte = 0
+            var zamkniete = 0
+            val ota = Ota(app) { adres ->
+                otwarte++
+                val pierwsze = otwarte == 1
+                object : java.net.HttpURLConnection(java.net.URL(adres)) {
+                    private var koniec = false
+                    override fun getResponseCode() = if (pierwsze) pierwsza else druga
+                    override fun getHeaderField(n: String?) = if (n == "Location" && !koniec) cel else null
+                    override fun getInputStream(): java.io.InputStream =
+                        if (zerwane) object : java.io.InputStream() { override fun read(): Int = throw java.io.IOException("zerwane") }
+                        else ByteArray(bajty).inputStream()
+                    override fun connect() {}
+                    override fun disconnect() { if (!koniec) zamkniete++; koniec = true }
+                    override fun usingProxy() = false
+                }
+            }
+            return Triple(runCatching { ota.download(plik) }, otwarte, zamkniete)
+        }
+        fun sprawdz(opis: String, w: Triple<Result<File>, Int, Int>, udane: Boolean, polaczen: Int) {
+            assertEquals(opis, udane, w.first.isSuccess)
+            assertEquals(opis, polaczen to polaczen, w.second to w.third)
+        }
+        sprawdz("wprost", pobierz(200), true, 1)
+        sprawdz("przekierowanie", pobierz(302, serwer), true, 2)
+        sprawdz("bez adresu", pobierz(302), false, 1)
+        sprawdz("obcy adres", pobierz(302, "https://example.com/plik"), false, 1)
+        sprawdz("błąd", pobierz(500), false, 1)
+        sprawdz("błąd serwera plików", pobierz(302, serwer, druga = 403), false, 2)
+        sprawdz("za krótki", pobierz(200, bajty = 60), false, 1)
+        sprawdz("zerwane", pobierz(302, serwer, zerwane = true), false, 2)
     }
 
     @Test

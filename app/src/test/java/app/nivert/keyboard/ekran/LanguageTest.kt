@@ -244,5 +244,8 @@ class LanguageTest : ServiceCase() {
         Settings.toggleLang(sp, Lang.EN, false)
         assertEquals("wyłączony nie może być bieżący", Lang.PL, Settings.load(sp).lang)
         assertNull(Lang.of("xx"))
+        for (t in listOf("en", "en-US", "en_GB", "EN", "en-Latn-US")) assertEquals(t, Lang.EN, Lang.of(t))
+        for (t in listOf("pl", "pl_PL", "PL-pl")) assertEquals(t, Lang.PL, Lang.of(t))
+        for (t in listOf(null, "", "-", "english", "plx")) assertNull(t, Lang.of(t))
     }
 }

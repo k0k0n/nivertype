@@ -54,6 +54,51 @@ class MemoryTest : ServiceCase() {
     }
 
     @Test
+    fun kopiaTuzPoStarcie() {
+        val slowa = plik("slowa_uzytkownika.txt")
+        val pary = plik(Lang.PL.learnedPairs)
+        slowa.writeText("krzemulec\t3")
+        pary.writeText("idę\tspać\t2\n")
+        val c = Robolectric.buildService(KeyboardService::class.java)
+        val k = c.get()
+        val dysk = CountDownLatch(1)
+        (k.pole("disk") as ExecutorService).execute { dysk.await() }
+        c.create()
+        val u = k.pole("user") as UserWords
+        val p = k.pole("pack")!!.pole("pairs") as UserPairs
+        u.learn("nowiutki")
+        p.learn("do", "jutra")
+        // Kopia wchodzi, gdy startowy odczyt jeszcze czeka na dysk.
+        slowa.writeText("krzemulec\t3\nklawisz\t5")
+        pary.writeText("idę\tspać\t4\n")
+        Settings.prefs(app).edit().putLong(Settings.RESTORED, 1).commit()
+        ShadowLooper.idleMainLooper()
+        dysk.countDown()
+        czekajAz("kopia") { !k.wczytuje() && u.count("klawisz") == 5 && p.count("idę", "spać") == 4 }
+        assertTrue("ta sama lista", u === k.pole("user") && p === k.pole("pack")!!.pole("pairs"))
+        assertEquals(listOf(3, 1, 1), listOf(u.count("krzemulec"), u.count("nowiutki"), p.count("do", "jutra")))
+        k.onFinishInput()
+        czekajAz("zapis") { "nowiutki" in slowa.readText() && "klawisz\t5" in slowa.readText() && "jutra" in pary.readText() }
+        k.onDestroy()
+    }
+
+    @Test
+    fun wyczyszczoneNieWracaZKopii() {
+        plik("slowa_uzytkownika.txt").writeText("klawisz\t5")
+        val dysk = CountDownLatch(1)
+        (s.pole("disk") as ExecutorService).execute { dysk.await() }
+        Settings.prefs(app).edit().putLong(Settings.RESTORED, 2).commit()
+        ShadowLooper.idleMainLooper()
+        // erase() kasuje plik od razu, więc odtwarzamy go: tak wygląda odczyt, który zdążył tuż przed czyszczeniem.
+        Settings.prefs(app).edit().putLong(Settings.CLEAR_WORDS, 3).commit()
+        ShadowLooper.idleMainLooper()
+        plik("slowa_uzytkownika.txt").writeText("klawisz\t5")
+        dysk.countDown()
+        chwila()
+        assertEquals(0, (s.pole("user") as UserWords).count("klawisz"))
+    }
+
+    @Test
     fun wczytaneDokladaDoNowych() {
         val p = UserPairs()
         p.expect()
@@ -104,11 +149,21 @@ class MemoryTest : ServiceCase() {
         wybierz("pl")
         wybierz("en")
         assertEquals(Lang.EN, pack.pole("lang"))
+        // Nakładki producentów podają tag z krajem albo tylko stary zapis.
+        wybierz("pl-PL")
+        assertEquals(Lang.PL, pack.pole("lang"))
+        @Suppress("DEPRECATION")
+        val stary = InputMethodSubtype.InputMethodSubtypeBuilder().setSubtypeLocale("en_US").setSubtypeMode("keyboard").build()
+        assertEquals("", stary.languageTag)
+        s.wywolaj("onCurrentInputMethodSubtypeChanged", stary)
+        ShadowLooper.idleMainLooper()
+        assertEquals(Lang.EN, pack.pole("lang"))
         // Spacja ma pierwszeństwo, a powtórzony sygnał niczego nie cofa.
         s.onLanguage(1)
         ShadowLooper.idleMainLooper()
         assertEquals(Lang.PL, pack.pole("lang"))
-        wybierz("en")
+        s.wywolaj("onCurrentInputMethodSubtypeChanged", stary)
+        ShadowLooper.idleMainLooper()
         assertEquals(Lang.PL, pack.pole("lang"))
         assertFalse(s.pole("base") == Lang.EN)
     }

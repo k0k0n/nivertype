@@ -84,18 +84,21 @@ class Ota(
     /** Najnowsza wersja z GitHuba, jeśli jest nowsza od zainstalowanej. */
     fun check(): Update? {
         val c = api("${Release.API}/releases/latest")
-        c.setRequestProperty("Accept", "application/vnd.github+json")
-        // Bez zmian od ostatniego razu GitHub odpowiada samym 304 i nie wysyła wszystkiego jeszcze raz.
-        val old = saved()
-        if (old != null) c.setRequestProperty("If-None-Match", old.first)
-        if (old != null && c.responseCode == HttpURLConnection.HTTP_NOT_MODIFIED) {
+        try {
+            c.setRequestProperty("Accept", "application/vnd.github+json")
+            // Bez zmian od ostatniego razu GitHub odpowiada samym 304 i nie wysyła wszystkiego jeszcze raz.
+            val old = saved()
+            if (old != null) c.setRequestProperty("If-None-Match", old.first)
+            if (old != null && c.responseCode == HttpURLConnection.HTTP_NOT_MODIFIED) return read(old.second)
+            val text = readSmall(c)
+            // Przed rozłączeniem: potem nagłówków może już nie być.
+            val tag = c.getHeaderField("ETag")
+            val u = read(text)
+            save(tag, text)
+            return u
+        } finally {
             c.disconnect()
-            return read(old.second)
         }
-        val text = readSmall(c)
-        val u = read(text)
-        save(c.getHeaderField("ETag"), text)
-        return u
     }
 
     /** To samo z ostatniej odpowiedzi GitHuba, bez sieci. */
@@ -145,40 +148,43 @@ class Ota(
 
     /** [onPart] dostaje postęp od 0 do 1 i może przerwać pobieranie wyjątkiem. */
     fun download(a: Asset, onPart: (Float) -> Unit = {}): File {
-        val c = api("${Release.API}/releases/assets/${a.id}")
-        c.setRequestProperty("Accept", "application/octet-stream")
-        val target = when (val code = c.responseCode) {
-            200 -> c
-            in 300..399 -> {
-                // GitHub przekierowuje na swój serwer plików. Sprawdzamy adres, zanim tam pójdziemy.
-                val loc = c.getHeaderField("Location") ?: throw IOException(t(R.string.github_didnt_return_the_file))
-                c.disconnect()
-                if (!Release.allowedDownload(loc)) throw Rejected(t(R.string.unknown_download_address_stopping))
-                plain(loc).also { if (it.responseCode != 200) throw IOException(describe(it.responseCode)) }
-            }
-            else -> throw IOException(describe(code))
-        }
-        val dir = folder().apply { mkdirs() }
-        dir.listFiles()?.forEach { it.delete() }
+        val dir = folder()
         // Pod właściwą nazwą plik pojawia się dopiero cały.
         val f = File(dir, a.name)
         val part = File(dir, "${a.name}.part")
-        target.inputStream.use { input ->
-            part.outputStream().use { out ->
-                val buf = ByteArray(64 * 1024)
-                var total = 0L
-                while (true) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    total += n
-                    if (total > Release.MAX_APK_BYTES) throw IOException(t(R.string.file_too_big_stopping))
-                    out.write(buf, 0, n)
-                    onPart((total.toFloat() / a.size).coerceAtMost(1f))
-                }
-                if (total != a.size) throw IOException(t(R.string.incomplete_file_will_try_later))
+        var c = api("${Release.API}/releases/assets/${a.id}")
+        try {
+            c.setRequestProperty("Accept", "application/octet-stream")
+            var code = c.responseCode
+            if (code in 300..399) {
+                // GitHub przekierowuje na swój serwer plików. Sprawdzamy adres, zanim tam pójdziemy.
+                val loc = c.getHeaderField("Location") ?: throw IOException(t(R.string.github_didnt_return_the_file))
+                if (!Release.allowedDownload(loc)) throw Rejected(t(R.string.unknown_download_address_stopping))
+                c.disconnect()
+                c = plain(loc)
+                code = c.responseCode
             }
+            if (code != 200) throw IOException(describe(code))
+            dir.mkdirs()
+            dir.listFiles()?.forEach { it.delete() }
+            c.inputStream.use { input ->
+                part.outputStream().use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > Release.MAX_APK_BYTES) throw IOException(t(R.string.file_too_big_stopping))
+                        out.write(buf, 0, n)
+                        onPart((total.toFloat() / a.size).coerceAtMost(1f))
+                    }
+                    if (total != a.size) throw IOException(t(R.string.incomplete_file_will_try_later))
+                }
+            }
+        } finally {
+            c.disconnect()
         }
-        target.disconnect()
         if (!part.renameTo(f)) throw IOException(t(R.string.couldnt_save_the_file))
         return f
     }
@@ -252,12 +258,11 @@ class Ota(
         setRequestProperty("User-Agent", "Nivertype")
     }
 
+    /** Rozłącza ten, kto otworzył [c]. */
     private fun readSmall(c: HttpURLConnection): String {
         val code = c.responseCode
         if (code != 200) throw IOException(describe(code))
-        val bytes = c.inputStream.use { it.readNBytesCompat(2 * 1024 * 1024) }
-        c.disconnect()
-        return String(bytes, Charsets.UTF_8)
+        return String(c.inputStream.use { it.readNBytesCompat(2 * 1024 * 1024) }, Charsets.UTF_8)
     }
 
     private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {

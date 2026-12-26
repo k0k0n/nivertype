@@ -1,3 +1,13 @@
+# 1.2.7 (72)
+- Sprawdzanie aktualizacji pewniej pamięta ostatnią odpowiedź, więc nie pobiera jej bez potrzeby jeszcze raz.
+- Zmiana języka z systemowej listy klawiatur działa też na telefonach, które podają język razem z krajem.
+- Po wczytaniu kopii nic nie ginie z nauczonych słów, nawet tuż po starcie klawiatury.
+
+English:
+* Update checks remember the last answer more reliably, so it isn't downloaded again without need.
+* Choosing a language in the system keyboard list also works on phones that report it together with a country.
+* Restoring a backup no longer risks losing learned words, even right after the keyboard starts.
+
 # 1.2.6 (71)
 - Klawiatura sprawdza nowe wersje co kilka godzin zamiast co 15 minut i pobiera przy tym mniej danych. W ustawieniach dalej możesz sprawdzić od razu.
 - Schowana klawiatura oddaje więcej pamięci innym aplikacjom.

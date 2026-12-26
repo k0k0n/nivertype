@@ -161,8 +161,13 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         if (key == Settings.SHORTCUTS_CHANGED) loadShortcuts()
         if (key == Settings.RESTORED) {
             // Ustawienia już połączyły kopię z plikami. Dokładamy to, czego klawiatura nauczyła się od ostatniego zapisu.
-            read(userFile, { t -> UserWords.parse(t) }) { it.merge(user); user = it }
-            for (p in packs.values) read(pairsFile(p.lang), { t -> UserPairs.parse(t) }) { it.merge(p.pairs); p.pairs = it }
+            // Do tych samych list, a nie do nowych: wyczyszczone w tym czasie nie wrócą, a dopisane nie przepadną.
+            val words = user
+            read(userFile, { t -> UserWords.parse(t) }, { loading -= words }) { words.merge(it); refreshSuggestions() }
+            for (p in packs.values) {
+                val pairs = p.pairs
+                read(pairsFile(p.lang), { t -> UserPairs.parse(t) }, { loading -= pairs }) { pairs.merge(it) }
+            }
             loadPins(instead = true)
             loadShortcuts()
         }
@@ -204,7 +209,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         loadPins(instead = false)
         clipManager = getSystemService(ClipboardManager::class.java)
         clipManager?.addPrimaryClipChangedListener(onClipChanged)
-        subtypeTag = getSystemService(InputMethodManager::class.java)?.currentInputMethodSubtype?.languageTag
+        subtypeTag = tagOf(getSystemService(InputMethodManager::class.java)?.currentInputMethodSubtype)
         loadEmoji()
     }
 
@@ -249,10 +254,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     // Podtyp z systemowej listy klawiatur, żeby reagować tylko na prawdziwą zmianę.
     private var subtypeTag: String? = null
 
+    /** Starszy zapis („en_US”) tylko wtedy, gdy system nie podał nowego. */
+    @Suppress("DEPRECATION")
+    private fun tagOf(s: InputMethodSubtype?): String? = s?.languageTag?.ifBlank { null } ?: s?.locale?.ifBlank { null }
+
     /** Język wybrany w systemie. Wyłączonego w ustawieniach nie włączamy. */
     override fun onCurrentInputMethodSubtypeChanged(newSubtype: InputMethodSubtype?) {
         super.onCurrentInputMethodSubtypeChanged(newSubtype)
-        val tag = newSubtype?.languageTag ?: return
+        val tag = tagOf(newSubtype) ?: return
         if (tag == subtypeTag) return
         subtypeTag = tag
         val l = Lang.of(tag) ?: return
