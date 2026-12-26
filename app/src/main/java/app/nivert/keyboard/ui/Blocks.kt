@@ -692,6 +692,12 @@ class Screen(private val act: Activity) {
         return g
     }
 
+    /** Własny widok na całą szerokość, z takim samym odstępem jak grupy. */
+    fun add(v: View) {
+        target.addView(v, LinearLayout.LayoutParams(-1, -2))
+        space(26f)
+    }
+
     /** Główny przycisk strony na całą szerokość: niebieski ([primary]) albo szary. */
     fun button(text: String, primary: Boolean, onClick: () -> Unit): TextView {
         val b = label(text, 17f, if (primary) Tokens.ON_ACCENT else Tokens.TEXT, medium).apply {

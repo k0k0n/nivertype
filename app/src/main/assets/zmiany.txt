@@ -1,3 +1,15 @@
+# 1.2.8 (73)
+- Aktualizacja mieści się w jednej karcie na ekranie aktualizacji, razem z postępem i jedynym przyciskiem, tak jak w Nivert.
+- Okienko w Ustawieniach tylko zaprasza do aktualizacji i prowadzi do tej karty.
+- Lista zmian pokazuje się raz, po aktualizacji, przy pierwszym wejściu w Ustawienia.
+- Na ekranie aktualizacji można zgłosić błąd i zajrzeć do kodu źródłowego.
+
+English:
+* Updating lives in one card on the update screen, with progress and a single button, just like in Nivert.
+* The popup in Settings only invites you to update and takes you to that card.
+* The list of changes appears once, after the update, when you first open Settings.
+* The update screen lets you report a bug and view the source code.
+
 # 1.2.7 (72)
 - Sprawdzanie aktualizacji pewniej pamięta ostatnią odpowiedź, więc nie pobiera jej bez potrzeby jeszcze raz.
 - Zmiana języka z systemowej listy klawiatur działa też na telefonach, które podają język razem z krajem.

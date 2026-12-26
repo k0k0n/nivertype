@@ -18,9 +18,7 @@ import android.widget.TextView
 import android.widget.Toast
 import app.nivert.keyboard.ota.Ota
 import app.nivert.keyboard.ota.OtaActivity
-import app.nivert.keyboard.ota.Stage
 import app.nivert.keyboard.ota.UpdatePopup
-import app.nivert.keyboard.ota.UpdateState
 import app.nivert.keyboard.ui.Glyph
 import app.nivert.keyboard.ui.Rows
 import app.nivert.keyboard.ui.Screen
@@ -57,10 +55,13 @@ class SetupActivity : Activity() {
         page = savedInstanceState?.getString("strona")
         query = savedInstanceState?.getString("szukaj").orEmpty()
         direct = intent.getBooleanExtra(EXTRA_NEWS, false)
+        val updated = savedInstanceState == null && justUpdated()
         if (savedInstanceState == null) when {
             direct -> page = SetupPage.NEWS.name
             intent.getBooleanExtra(EXTRA_MIC, false) -> page = SetupPage.VOICE.name
             intent.getBooleanExtra(EXTRA_SHOTS, false) -> page = SetupPage.CLIPBOARD.name
+            // Lista zmian pokazuje się raz, po aktualizacji. Wstecz prowadzi do głównych Ustawień.
+            updated -> page = SetupPage.NEWS.name
         }
         ready = systemState().let { it.first && it.second }
         // Tylko ustawia zadanie. Sprawdza już osobny proces.
@@ -74,15 +75,23 @@ class SetupActivity : Activity() {
 
     /** Raz na otwarcie ustawień. Resztą zajmuje się ekran aktualizacji, bo internet ma tylko jego proces. */
     private fun offerUpdate() {
-        fun go(run: Boolean) {
-            startActivity(Intent(this, OtaActivity::class.java).putExtra(OtaActivity.EXTRA_CHECK, true).putExtra(OtaActivity.EXTRA_RUN, run))
+        val w = UpdatePopup(this, onOpen = {
+            startActivity(Intent(this, OtaActivity::class.java).putExtra(OtaActivity.EXTRA_CHECK, true))
             popup?.close()
-        }
-        val w = UpdatePopup(this, versionName(), onTap = { go(run = false) }, onButton = { go(run = true) }, onClosed = { popup = null })
+        }, onClosed = { popup = null })
         popup = w
         screen.root.addView(w, android.widget.FrameLayout.LayoutParams(-1, -2))
-        w.show(UpdateState(Stage.AVAILABLE))
-        w.open(calm = false)
+        w.requestApplyInsets()
+        w.open()
+    }
+
+    /** Czy to pierwsze wejście po aktualizacji. Przy okazji zapamiętuje, że tę wersję już widzieliśmy. */
+    private fun justUpdated(): Boolean {
+        val info = packageManager.getPackageInfo(packageName, 0)
+        val seen = getSharedPreferences("nowosci", MODE_PRIVATE)
+        val news = seen.getLong("wersja", 0) < info.longVersionCode && info.lastUpdateTime > info.firstInstallTime
+        seen.edit().putLong("wersja", info.longVersionCode).apply()
+        return news
     }
 
     private fun micAllowed() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED

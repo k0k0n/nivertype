@@ -306,7 +306,7 @@ class Ota(
 
         /** W jednej sieci może być wiele telefonów, a GitHub liczy im zapytania wspólnie. */
         const val PERIOD = 6 * 60 * 60 * 1000L
-        const val PAGE = "https://github.com/${Release.OWNER}/${Release.REPO}/releases"
+        const val PROJECT = "https://github.com/${Release.OWNER}/${Release.REPO}"
         private const val OFF = "bez_sprawdzania"
 
         // Zwykły plik, bo pytają o to dwa procesy, a ustawienia każdy z nich pamięta po swojemu.
