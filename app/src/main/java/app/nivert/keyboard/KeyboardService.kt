@@ -186,6 +186,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         sp = Settings.prefs(this)
         prefs = Settings.load(sp)
         sp.registerOnSharedPreferenceChangeListener(onPrefs)
+        Learned.onForgetWord = { user.forget(it); saveWords() }
+        Learned.onForgetPair = { l, a, b -> packs[l]?.pairs?.forget(a, b); saveWords() }
         Thread { userFile.let { if (it.exists()) user = UserWords.parse(it.readText()) } }.start()
         switchTo(prefs.lang)
         loadShortcuts()
@@ -328,6 +330,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     override fun onDestroy() {
         sp.unregisterOnSharedPreferenceChangeListener(onPrefs)
+        Learned.onForgetWord = null
+        Learned.onForgetPair = null
         endVoice()
         clipManager?.removePrimaryClipChangedListener(onClipChanged)
         main.removeCallbacksAndMessages(null)

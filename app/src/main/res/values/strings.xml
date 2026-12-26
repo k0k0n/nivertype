@@ -112,6 +112,13 @@
     <string name="allowed">Allowed</string>
     <string name="allow_the_microphone">Allow the microphone</string>
     <string name="on_this_phone_only_offline">On this phone only (offline)</string>
+    <string name="nothing_learned_yet">Nothing here yet.</string>
+    <string name="used_once_not_suggested">Used once, not suggested yet</string>
+    <string name="tap_to_delete">Tap an item to delete it.</string>
+    <string name="delete_the_item">Delete “%1$s”?</string>
+    <string name="show_more">Show more (%1$d)</string>
+    <string name="word_will_be_forgotten">The keyboard will forget this word and stop treating it as correct. It can learn it again if you keep typing it.</string>
+    <string name="pair_will_be_forgotten">The keyboard will stop suggesting this pair. It can learn it again if you keep typing it.</string>
     <string name="words">Words</string>
     <string name="only_words_missing_from_the">Only words missing from the dictionary (e.g. names), without sentences or context. Only on this phone, never in passwords. A word shows up in suggestions from its second use.</string>
     <string name="learn_new_words">Learn new words</string>

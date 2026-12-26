@@ -111,6 +111,13 @@
     <string name="allowed">Dozwolony</string>
     <string name="allow_the_microphone">Zezwól na mikrofon</string>
     <string name="on_this_phone_only_offline">Tylko na telefonie (offline)</string>
+    <string name="nothing_learned_yet">Na razie nic tu nie ma.</string>
+    <string name="used_once_not_suggested">Użyte raz, jeszcze się nie podpowiada</string>
+    <string name="tap_to_delete">Stuknij pozycję, żeby ją usunąć.</string>
+    <string name="delete_the_item">Usunąć „%1$s”?</string>
+    <string name="show_more">Pokaż więcej (%1$d)</string>
+    <string name="word_will_be_forgotten">Klawiatura zapomni to słowo i przestanie uznawać je za poprawne. Może nauczyć się go znowu, jeśli dalej będziesz je pisać.</string>
+    <string name="pair_will_be_forgotten">Klawiatura przestanie podpowiadać tę parę. Może nauczyć się jej znowu, jeśli dalej będziesz ją pisać.</string>
     <string name="words">Słowa</string>
     <string name="only_words_missing_from_the">Tylko słowa spoza słownika (np. imiona), bez zdań i kontekstu. Tylko na tym telefonie, nigdy w hasłach. Słowo pojawia się w podpowiedziach od drugiego użycia.</string>
     <string name="learn_new_words">Ucz się nowych słów</string>

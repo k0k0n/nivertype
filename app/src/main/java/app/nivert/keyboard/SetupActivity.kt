@@ -42,6 +42,7 @@ class SetupActivity : Activity() {
     // EDIT + skrót = edycja (pusty skrót = nowy); RESTORE + adres pliku = wczytywanie kopii.
     private var page: String? = null
     private var query = ""
+    private var learnedQuery = ""    // szukajka na liście nauczonych słów albo par
     private var ready = false        // klawiatura włączona i wybrana
     private var updateShown = false
     private var popup: UpdatePopup? = null
@@ -125,6 +126,7 @@ class SetupActivity : Activity() {
     private fun parent(p: String): String? = when {
         p.startsWith(EDIT) -> SetupPage.SHORTCUTS.name
         p.startsWith(RESTORE) -> SetupPage.BACKUP.name
+        p == WORDS || p == PAIRS -> SetupPage.LEARNED.name
         p in Settings.EXTRAS -> SetupPage.KEYS.name
         else -> null
     }
@@ -161,6 +163,8 @@ class SetupActivity : Activity() {
             p.startsWith(RESTORE) -> restorePage(Uri.parse(p.removePrefix(RESTORE)))
             p.startsWith(EDIT) -> editShortcut(p.removePrefix(EDIT))
             p in Settings.EXTRAS -> extraPage(p)
+            p == WORDS -> wordsPage()
+            p == PAIRS -> pairsPage()
             else -> subPage(SetupPage.valueOf(p))
         }
     }
@@ -494,13 +498,14 @@ class SetupActivity : Activity() {
 
     private fun learnedPage() {
         val p = Settings.load(sp)
+        learnedQuery = ""
         lateinit var count: TextView
         screen.group(
             t(R.string.words),
             t(R.string.only_words_missing_from_the),
         ) {
             toggle(t(R.string.learn_new_words), p.learning) { put(Settings.LEARNING, it) }
-            count = info(t(R.string.learned_words), learnedCount().toString())
+            count = nav(t(R.string.learned_words), learnedCount().toString()) { open(WORDS) }
             action(t(R.string.delete_learned_words), danger = true) {
                 screen.confirm(t(R.string.delete_all_learned_words), t(R.string.this_cant_be_undone), t(R.string.delete_words)) {
                     File(noBackupFilesDir, Settings.WORDS_FILE).delete()
@@ -515,7 +520,7 @@ class SetupActivity : Activity() {
             t(R.string.which_word_you_usually_type),
         ) {
             toggle(t(R.string.learn_word_pairs), p.learnPairs) { put(Settings.LEARN_PAIRS, it) }
-            pairs = info(t(R.string.learned_pairs), learnedPairs().toString())
+            pairs = nav(t(R.string.learned_pairs), learnedPairs().toString()) { open(PAIRS) }
             action(t(R.string.delete_learned_pairs), danger = true) {
                 screen.confirm(t(R.string.delete_all_learned_pairs), t(R.string.this_cant_be_undone), t(R.string.delete_pairs)) {
                     for (l in Lang.values()) File(noBackupFilesDir, l.learnedPairs).delete()
@@ -524,6 +529,80 @@ class SetupActivity : Activity() {
                 }
             }
         }
+    }
+
+    /** Nauczone słowo albo para na liście. */
+    private class Item(val text: String, val subtitle: String?, val forget: () -> Unit)
+
+    private fun wordsPage() = learnedList(t(R.string.learned_words), t(R.string.word_will_be_forgotten)) {
+        UserWords.parse(read(Settings.WORDS_FILE)).all().map { (w, n) ->
+            Item(w, if (n < UserWords.MIN_USES) t(R.string.used_once_not_suggested) else null) {
+                val words = UserWords.parse(read(Settings.WORDS_FILE))
+                words.forget(w)
+                write(Settings.WORDS_FILE, words.serialize())
+                Learned.onForgetWord?.invoke(w)
+            }
+        }
+    }
+
+    private fun pairsPage() = learnedList(t(R.string.learned_pairs), t(R.string.pair_will_be_forgotten)) {
+        Lang.values().flatMap { l ->
+            UserPairs.parse(read(l.learnedPairs)).all().map { (a, b, n) ->
+                Item("$a $b", if (n < UserPairs.MIN_USES) t(R.string.used_once_not_suggested) else null) {
+                    val pairs = UserPairs.parse(read(l.learnedPairs))
+                    pairs.forget(a, b)
+                    write(l.learnedPairs, pairs.serialize())
+                    Learned.onForgetPair?.invoke(l, a, b)
+                }
+            }
+        }
+    }
+
+    /** Lista od A do Z z szukajką. Stuknięcie pyta o usunięcie. */
+    private fun learnedList(title: String, warning: String, load: () -> List<Item>) {
+        screen.backBar(title) { back() }
+        val order = java.text.Collator.getInstance(java.util.Locale("pl"))
+        fun sorted() = load().sortedWith { x, y -> order.compare(x.text, y.text) }
+        var items = sorted()
+        if (items.isEmpty()) return screen.note(t(R.string.nothing_learned_yet))
+        var limit = LIST_STEP
+        lateinit var list: android.widget.LinearLayout
+        fun rows() {
+            val q = SetupPage.fold(learnedQuery)
+            val found = if (q.isEmpty()) items else items.filter { q in SetupPage.fold(it.text) }
+            if (found.isEmpty()) {
+                screen.note(if (items.isEmpty()) t(R.string.nothing_learned_yet) else t(R.string.no_results_for, learnedQuery.trim()))
+                return
+            }
+            screen.group(footer = t(R.string.tap_to_delete)) {
+                for (i in found.take(limit)) removable(i.text, i.subtitle) {
+                    screen.confirm(t(R.string.delete_the_item, i.text), warning, t(R.string.delete)) {
+                        try {
+                            i.forget()
+                        } catch (e: IOException) {
+                            message(t(R.string.couldnt_save), t(R.string.your_phone_is_probably_out))
+                        }
+                        items = sorted()
+                        screen.into(list) { rows() }
+                    }
+                }
+                if (found.size > limit) action(t(R.string.show_more, found.size - limit)) {
+                    limit += LIST_STEP
+                    screen.into(list) { rows() }
+                }
+            }
+        }
+        screen.search(learnedQuery) {
+            learnedQuery = it
+            limit = LIST_STEP
+            screen.into(list) { rows() }
+        }.apply {
+            // Szukane słowo ma zostać, jak je wpiszesz, i nie może się tu na nowo nauczyć.
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+        }
+        list = screen.container()
+        screen.into(list) { rows() }
     }
 
     private fun Rows.setupRows() {
@@ -892,6 +971,9 @@ class SetupActivity : Activity() {
         /** Prośba o folder ze zrzutami (z karty w schowku). */
         const val EXTRA_SHOTS = "zrzuty"
         private const val EDIT = "skrot:"
+        private const val WORDS = "slowa"
+        private const val PAIRS = "pary"
+        private const val LIST_STEP = 100
         /** Otwiera od razu „Co nowego” (z powiadomienia po aktualizacji). */
         const val EXTRA_NEWS = "nowosci"
         private const val RESTORE = "wczytaj:"

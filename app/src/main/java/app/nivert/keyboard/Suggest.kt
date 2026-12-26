@@ -1045,6 +1045,9 @@ class UserWords(private val maxWords: Int = 5000) {
         dirty = false
     }
 
+    /** Wszystkie słowa z licznikiem użyć. */
+    fun all(): List<Pair<String, Int>> = counts.map { it.key to it.value }
+
     /** Słowa użyte co najmniej dwa razy, z rangą: im częściej, tym wyżej w podpowiedziach. */
     fun forEachReady(block: (String, Int) -> Unit) {
         for ((w, n) in counts) if (n >= MIN_USES) block(w, rank(n))
@@ -1260,6 +1263,17 @@ class UserPairs(private val maxPairs: Int = 5000) {
     }
 
     fun count(prev: String, word: String) = counts[prev.lowercase()]?.get(word.lowercase()) ?: 0
+
+    /** Wszystkie pary z licznikiem użyć. */
+    fun all(): List<Triple<String, String, Int>> = counts.flatMap { (a, m) -> m.map { Triple(a, it.key, it.value) } }
+
+    fun forget(prev: String, word: String) {
+        val m = counts[prev] ?: return
+        if (m.remove(word) == null) return
+        if (m.isEmpty()) counts.remove(prev)
+        total--
+        dirty = true
+    }
 
     /** Następne słowa użyte co najmniej dwa razy, od najczęstszego. */
     fun next(prev: String): List<String> =

@@ -1,3 +1,9 @@
+# 1.2.5 (70)
+- Ustawienia → Nauczone słowa: lista nauczonych słów i par, z szukajką. Stuknij pozycję, żeby ją usunąć. Wcześniej widać było tylko ich liczbę.
+
+English:
+* Settings → Learned words: a searchable list of learned words and pairs. Tap an item to delete it. Before, you could only see how many there were.
+
 # 1.2.4 (69)
 - Nowość w Ustawienia → Podpowiedzi i autokorekta: „Dlaczego nie poprawiło?”. Pokazuje ostatnie słowa i powód, dla którego autokorekta je zostawiła. Lista jest tylko w pamięci telefonu.
 - Gdy stukasz słowo, a następne piszesz gestem, literówka też się poprawia. Wcześniej zostawała.

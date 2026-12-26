@@ -22,6 +22,8 @@ import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowChoreographer
 import app.nivert.keyboard.SetupActivity
+import app.nivert.keyboard.Lang
+import app.nivert.keyboard.Learned
 import app.nivert.keyboard.SetupPage
 import app.nivert.keyboard.ui.SwitchRow
 import app.nivert.keyboard.ui.Tokens
@@ -83,6 +85,42 @@ class SettingsScreenTest {
             a.uloz()
             assertEquals(root, a.teksty())
         }
+    }
+
+    /** Zgłoszone z telefonu: widać liczbę nauczonych słów, ale nie da się w nią wejść. */
+    @Test
+    fun nauczoneSlowa() {
+        val plik = java.io.File(app.noBackupFilesDir, "slowa_uzytkownika.txt")
+        val pary = java.io.File(app.noBackupFilesDir, Lang.PL.learnedPairs)
+        plik.writeText((listOf("hestem\t20", "żabka\t1", "nivert\t9") + (1..150).map { "x" + "abcdefghij"[it / 100] + "abcdefghij"[it / 10 % 10] + "abcdefghij"[it % 10] + "\t2" }).joinToString("\n"))
+        pary.writeText("dzień\tdobry\t3\n")
+        val zapomniane = mutableListOf<String>()
+        Learned.onForgetWord = { zapomniane += it }
+        val a = start()
+        a.kliknij("Nauczone słowa"); ms(600); a.uloz()
+        assertTrue("153" in a.teksty())
+        a.kliknij("Zapamiętane słowa"); ms(600); a.uloz()
+        a.zapisz("ustawienia_nauczone_slowa")
+        assertTrue("hestem" in a.teksty() && "żabka" !in a.teksty())
+        a.kliknij("Pokaż więcej (53)"); a.uloz()
+        assertTrue("żabka" in a.teksty() && "Użyte raz, jeszcze się nie podpowiada" in a.teksty())
+        a.pierwszePole().setText("hes"); a.uloz()
+        assertTrue("hestem" in a.teksty() && "nivert" !in a.teksty())
+        a.kliknij("hestem"); ms(600); a.uloz()
+        assertTrue("Usunąć „hestem”?" in a.teksty())
+        a.kliknij("Usuń"); ms(600); a.uloz()
+        assertTrue("Brak wyników dla „hes”" in a.teksty())
+        assertEquals(listOf("hestem"), zapomniane)
+        assertTrue(plik.readText().let { "hestem" !in it && "nivert\t9" in it })
+        a.onBackPressed(); ms(600); a.uloz()
+        assertTrue("152" in a.teksty())
+        a.kliknij("Zapamiętane pary"); ms(600); a.uloz()
+        a.kliknij("dzień dobry"); ms(600); a.uloz()
+        a.kliknij("Usuń"); ms(600); a.uloz()
+        assertTrue("Na razie nic tu nie ma." in a.teksty())
+        assertEquals("", pary.readText())
+        Learned.onForgetWord = null
+        plik.delete(); pary.delete()
     }
 
     @Test

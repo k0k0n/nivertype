@@ -28,6 +28,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
+import app.nivert.keyboard.Learned
 import app.nivert.keyboard.Hand
 import app.nivert.keyboard.KeyboardFrame
 import app.nivert.keyboard.Page
@@ -244,6 +245,24 @@ class ServiceTest : ServiceCase() {
         val plik = File(app.noBackupFilesDir, "slowa_uzytkownika.txt")
         czekajAz("zapis nauczonych słów") { plik.exists() }
         assertTrue(plik.readText().contains("krzemulec"))
+    }
+
+    /** Klawiatura trzyma słowa w pamięci: usunięte w ustawieniach nie może wrócić na dysk. */
+    @Test
+    fun usunieteSlowoNieWraca() {
+        val plik = File(app.noBackupFilesDir, "slowa_uzytkownika.txt")
+        plik.delete()
+        val u = s.pole("user") as UserWords
+        u.learn("krzemulec")
+        u.learn("bramulec")
+        s.onFinishInput()
+        czekajAz("zapis") { plik.exists() && "krzemulec" in plik.readText() }
+        Learned.onForgetWord!!("krzemulec")
+        czekajAz("usunięcie") { "krzemulec" !in plik.readText() }
+        u.learn("bramulec")
+        s.onFinishInput()
+        czekajAz("drugi zapis") { "bramulec\t2" in plik.readText() }
+        assertFalse("krzemulec" in plik.readText())
     }
 
     @Test

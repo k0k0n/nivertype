@@ -870,6 +870,13 @@ class Rows(private val ctx: Context, private val g: Group) {
         labels(row(onClick), text, subtitle, if (danger) Tokens.DANGER else Tokens.ACCENT)
     }
 
+    /** Pozycja, którą można usunąć: tekst i mały krzyżyk. */
+    fun removable(text: String, subtitle: String?, onClick: () -> Unit) {
+        val r = row(onClick)
+        labels(r, text, subtitle)
+        r.addView(IconView(ctx, Glyph.CLOSE, 13f, Tokens.SECONDARY), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = ctx.dpi(12f) })
+    }
+
     fun info(text: String, value: String): TextView {
         val r = row(null)
         labels(r, text, null)
