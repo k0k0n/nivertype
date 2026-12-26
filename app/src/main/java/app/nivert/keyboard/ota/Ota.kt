@@ -30,7 +30,10 @@ class Rejected(message: String) : IOException(message)
  * i działa wyłącznie w osobnym procesie ":ota". Proces klawiatury nie ma tu wstępu,
  * a ten proces nie widzi tego, co piszesz. Wysyłamy tylko prośbę o najnowsze wydanie, bez konta i bez żadnych danych.
  */
-class Ota(private val ctx: Context) {
+class Ota(
+    private val ctx: Context,
+    private val connect: (String) -> HttpURLConnection = { URL(it).openConnection() as HttpURLConnection },
+) {
 
     private val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -44,7 +47,7 @@ class Ota(private val ctx: Context) {
         get() = prefs.getBoolean("pobieraj", true)
         set(v) = prefs.edit().putBoolean("pobieraj", v).apply()
 
-    /** Wersja, o której już było powiadomienie: jedno na wersję, nie co kwadrans. */
+    /** Wersja, o której już było powiadomienie: jedno na wersję, a nie przy każdym sprawdzeniu. */
     var announced: Long
         get() = prefs.getLong("powiadomiono", 0)
         set(v) = prefs.edit().putLong("powiadomiono", v).apply()
@@ -82,7 +85,42 @@ class Ota(private val ctx: Context) {
     fun check(): Update? {
         val c = api("${Release.API}/releases/latest")
         c.setRequestProperty("Accept", "application/vnd.github+json")
-        val json = JSONObject(readSmall(c))
+        // Bez zmian od ostatniego razu GitHub odpowiada samym 304 i nie wysyła wszystkiego jeszcze raz.
+        val old = saved()
+        if (old != null) c.setRequestProperty("If-None-Match", old.first)
+        if (old != null && c.responseCode == HttpURLConnection.HTTP_NOT_MODIFIED) {
+            c.disconnect()
+            return read(old.second)
+        }
+        val text = readSmall(c)
+        val u = read(text)
+        save(c.getHeaderField("ETag"), text)
+        return u
+    }
+
+    /** To samo z ostatniej odpowiedzi GitHuba, bez sieci. */
+    fun known(): Update? = saved()?.let { read(it.second) }
+
+    private val answer get() = File(ctx.noBackupFilesDir, ANSWER)
+
+    /** Znacznik i treść w jednym pliku, żeby zawsze do siebie pasowały. Uszkodzonej odpowiedzi nie używamy. */
+    private fun saved(): Pair<String, String>? = try {
+        val (tag, text) = answer.readText().split('\n', limit = 2)
+        JSONObject(text).getJSONArray("assets")
+        tag to text
+    } catch (e: Exception) { null }
+
+    private fun save(tag: String?, text: String) {
+        try {
+            if (tag.isNullOrEmpty()) { answer.delete(); return }
+            val part = File(answer.path + ".part")
+            part.writeText("$tag\n$text")
+            part.renameTo(answer)
+        } catch (e: IOException) { /* następnym razem zapytamy o całość */ }
+    }
+
+    private fun read(text: String): Update? {
+        val json = JSONObject(text)
         val arr = json.getJSONArray("assets")
         val assets = (0 until arr.length()).mapNotNull {
             val a = arr.getJSONObject(it)
@@ -206,7 +244,7 @@ class Ota(private val ctx: Context) {
         }
     }
 
-    private fun plain(url: String) = (URL(url).openConnection() as HttpURLConnection).apply {
+    private fun plain(url: String) = connect(url).apply {
         instanceFollowRedirects = false
         connectTimeout = TIMEOUT
         readTimeout = TIMEOUT
@@ -246,6 +284,12 @@ class Ota(private val ctx: Context) {
         private const val TIMEOUT = 20_000
         private const val JOB_ID = 7001
         private const val WAITING = "nowa_wersja.txt"
+        private const val ANSWER = "ostatnie_wydanie.txt"
+
+        /** Osobne zadanie dla znalezionej już wersji. Nie pyta GitHuba. */
+        const val FOUND_JOB = 7002
+        private const val LOOK_AGAIN = 15 * 60 * 1000L
+        private const val RETRY = 30 * 60 * 1000L
 
         /** Czy ostatnie sprawdzenie znalazło wersję nowszą niż zainstalowana. Bez sieci. */
         fun waiting(ctx: Context): Boolean {
@@ -255,8 +299,8 @@ class Ota(private val ctx: Context) {
             return code > ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode
         }
 
-        /** Częściej się nie da: to najkrótszy odstęp zadań w tle, a GitHub liczy zapytania. */
-        const val PERIOD = 15 * 60 * 1000L
+        /** W jednej sieci może być wiele telefonów, a GitHub liczy im zapytania wspólnie. */
+        const val PERIOD = 6 * 60 * 60 * 1000L
         const val PAGE = "https://github.com/${Release.OWNER}/${Release.REPO}/releases"
         private const val OFF = "bez_sprawdzania"
 
@@ -277,18 +321,30 @@ class Ota(private val ctx: Context) {
             return sigs.orEmpty().map { s -> md.digest(s.toByteArray()).joinToString("") { "%02X".format(it) } }.toSet()
         }
 
-        /** Ustawia sprawdzanie co 15 minut (uśpiony telefon Android budzi rzadziej) albo je wyłącza. Bez sieci. */
+        /** Znaleziona wersja czeka na Wi-Fi ([wifi]) albo na zgaszony ekran. */
+        fun lookAgain(ctx: Context, wifi: Boolean) {
+            if (!checksAlone(ctx)) return
+            val job = JobInfo.Builder(FOUND_JOB, ComponentName(ctx, OtaJob::class.java))
+            if (wifi) job.setRequiredNetworkType(JobInfo.NETWORK_TYPE_UNMETERED)
+            job.setMinimumLatency(LOOK_AGAIN)
+            ctx.getSystemService(JobScheduler::class.java)?.schedule(job.build())
+        }
+
+        /** Ustawia sprawdzanie co 6 godzin (uśpiony telefon Android budzi rzadziej) albo je wyłącza. Bez sieci. */
         fun schedule(ctx: Context) {
             val js = ctx.getSystemService(JobScheduler::class.java) ?: return
             if (!checksAlone(ctx)) {
                 js.cancel(JOB_ID)
+                js.cancel(FOUND_JOB)
                 return
             }
-            // Zadanie ze starej wersji (co 6 h albo co 20 minut) zastępujemy.
+            // Zadanie ze starej wersji (np. co 15 minut) zastępujemy.
             if (js.getPendingJob(JOB_ID)?.let { it.intervalMillis == PERIOD && !it.isRequireDeviceIdle } == true) return
             js.schedule(
                 JobInfo.Builder(JOB_ID, ComponentName(ctx, OtaJob::class.java))
                     .setPeriodic(PERIOD)
+                    // Nieudane sprawdzenie, np. bez sieci, nie czeka na następne pełnych 6 godzin.
+                    .setBackoffCriteria(RETRY, JobInfo.BACKOFF_POLICY_LINEAR)
                     .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                     .setPersisted(true)
                     .build(),

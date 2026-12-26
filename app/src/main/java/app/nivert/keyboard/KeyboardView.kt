@@ -42,6 +42,8 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         fun onSuggestion(word: String)
         /** Wybrane emoji (z siatki albo z wyników szukania). */
         fun onEmoji(emoji: String)
+        /** Otwarto panel emoji: szukanie mogło być zwolnione z pamięci. */
+        fun onEmojiOpen() {}
         /** Gest po literach: ślad palca, środki klawiszy liter, szerokość klawisza, wielka litera. */
         fun onSwipe(path: List<Pt>, keys: Map<Char, Pt>, keyW: Float, capital: Boolean)
         /** Przesunięcie po spacji: następny (1) albo poprzedni (-1) z włączonych języków. */
@@ -489,6 +491,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     }
 
     val clipsOpen get() = clipMode
+    val emojiOpen get() = emojiMode || searchMode
 
     fun openClips() {
         cancelAll()
@@ -513,8 +516,10 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         swipeOn = on
     }
 
-    fun setEmojiSearch(s: EmojiSearch) {
+    /** Null zwalnia pamięć. Gdy ktoś już szuka, wyniki pojawiają się same. */
+    fun setEmojiSearch(s: EmojiSearch?) {
         finder = s
+        if (s != null && searchMode) updateResults()
     }
 
     fun setAutoShift(on: Boolean) {
@@ -1105,6 +1110,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         emojiMode = true
         emojiScroll = emojiScroll.coerceIn(0f, maxScroll())
         rebuild()
+        if (finder == null) out.onEmojiOpen()
     }
 
     private fun currentCategoryIcon(): String =
@@ -1993,7 +1999,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             val raw = wordInSlot(slot)
             val alpha = wordAlpha(slot, raw)
             if (raw == null) continue
-            val word = if (slot == 0 && keepWord != null) "„$raw”" else raw
+            val word = if (slot == 0 && keepWord != null) (if (keysLang == Lang.PL) "„$raw”" else "“$raw”") else raw
             val l = stripL + slot * w
             // Kapsułka: słowo pod palcem albo poprawka, która wejdzie po spacji.
             val touched = slot == stripSlot

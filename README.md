@@ -1,104 +1,85 @@
 # Nivertype
 
-Polska i angielska klawiatura na Androida: autokorekta, podpowiedzi i pisanie gestem działają **na telefonie**, bez wysyłania tego, co piszesz.
-Od autora launchera [Nivert](https://github.com/k0k0n/nivert).
+[Polski](README.pl.md)
 
-*Nivertype is a Polish and English keyboard for Android with on-device autocorrect, suggestions and swipe typing. The interface is in English and Polish.*
+A Polish and English keyboard for Android. Autocorrect, suggestions and swipe typing all run **on your phone**, and what you type is never sent anywhere by the keyboard.
+From the author of the [Nivert](https://github.com/k0k0n/nivert) launcher.
 
 <p align="center">
-  <img src="docs/zrzuty/klawiatura.png" width="48%" alt="Klawiatura z podpowiedziami, ciemny motyw">
-  <img src="docs/zrzuty/emoji.png" width="41%" alt="Panel emoji z szukaniem">
+  <img src="docs/zrzuty/keyboard.png" width="48%" alt="Keyboard with suggestions, dark theme">
+  <img src="docs/zrzuty/emoji_en.png" width="41%" alt="Emoji panel with search">
 </p>
 <p align="center">
-  <img src="docs/zrzuty/ustawienia.png" width="36%" alt="Wygląd i dźwięk w ustawieniach">
+  <img src="docs/zrzuty/settings.png" width="36%" alt="Look and sound settings">
 </p>
 
-## Co potrafi
-- Autokorekta po polsku: ogonki, literówki, zgubione spacje i poprawki z sąsiednich słów
-- Pisanie po angielsku z własnym słownikiem i autokorektą; język zmienia przesunięcie palcem po spacji
-- Pisanie gestem i podpowiadanie następnego słowa
-- Emoji z szukaniem po polsku i angielsku
-- Historia schowka i przypięte teksty
-- Zamiana skrótów na całe zdania
-- Tryb jednej ręki, rząd cyfr, własne klawisze obok spacji, regulowana wysokość
-- Pisanie głosem, domyślnie rozpoznawane na telefonie
-- Aplikacja po polsku i angielsku, razem z językiem telefonu
-- Kopia nauczonych słów do pliku zaszyfrowanego hasłem
+## Privacy by design
+- **No external libraries.** The app contains its own code and the Kotlin standard library, nothing else.
+- **Network code in one place.** Internet access is used only for updates. That code lives in the `ota` package and runs in a separate process, away from what you type. A release build fails if network code shows up anywhere else.
+- **Checked on every release build:** the exact list of 7 permissions, no logging calls, no debug mode, and the SHA-256 fingerprint of the signing certificate.
+- **Signed updates only.** Before installing, the keyboard compares the signature of the new file with its own.
+- **Dictionaries, autocorrect and swipe typing work offline.** Learned words stay on the phone and you can view and delete them.
+- **Passwords:** no key pop-ups, no suggestions, no learning in password fields.
 
-## Instalacja
-Android 10 lub nowszy.
+Voice typing is the one exception to know about: speech is handled by the system's speech service. It runs on the phone by default, but if you turn off "On this phone only (offline)", that service may send the recording to its own server.
 
-1. Pobierz plik `nivertype-….apk` z [ostatniego wydania](https://github.com/k0k0n/nivertype/releases/latest).
-2. Otwórz go i pozwól przeglądarce albo menedżerowi plików instalować aplikacje.
-3. Otwórz **Nivertype** i przejdź „Pierwsze kroki”: włącz klawiaturę i wybierz ją.
+Details: [PRIVACY.md](PRIVACY.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
-Kolejne wersje znajdziesz w **Ustawienia → Aktualizacje**. Klawiatura sprawdza je sama, na Wi-Fi od razu pobiera i mówi o nich powiadomieniem. Każdą z tych rzeczy możesz wyłączyć.
+## Features
+- Polish autocorrect: diacritics, typos, missing spaces and fixes based on neighbouring words
+- English typing with its own dictionary and autocorrect; swipe along the space bar to switch
+- Swipe typing and next-word suggestions
+- Emoji search in Polish and English
+- Clipboard history and pinned texts
+- Text shortcuts that expand to whole sentences
+- One-handed mode, number row, custom keys next to the space bar, adjustable height
+- Voice typing, recognized on the phone by default
+- The app is in English and Polish and follows the phone's language
+- Password-encrypted backup of learned words
 
-## Prywatność i bezpieczeństwo
-- Internet służy tylko do aktualizacji. Kod sieciowy jest w jednym pakiecie (`ota`) i działa w osobnym procesie, a budowanie się nie uda, jeśli pojawi się gdzie indziej.
-- Aktualizacja instaluje się tylko z podpisem takim samym jak zainstalowana klawiatura.
-- Aplikacja niczego nie loguje, a lista jej uprawnień jest sprawdzana przy każdym budowaniu.
-- W polach haseł nie ma dymków, podpowiedzi ani uczenia się.
-- W aplikacji nie ma zewnętrznych bibliotek poza standardową biblioteką Kotlina.
+## Installation
+Android 10 or newer.
 
-Szczegóły: [PRIVACY.md](PRIVACY.md). Lukę w zabezpieczeniach zgłoś prywatnie, tak jak opisuje [SECURITY.md](SECURITY.md).
+1. Download `nivertype-….apk` from the [latest release](https://github.com/k0k0n/nivertype/releases/latest).
+2. Open it and allow your browser or file manager to install apps.
+3. Open **Nivertype** and follow the first steps: turn the keyboard on and select it.
 
-## Zgłaszanie błędów
-Załóż [zgłoszenie](https://github.com/k0k0n/nivertype/issues/new/choose) i podaj model telefonu, wersję Androida i wersję Nivertype.
-Zgłoszenia są publiczne, więc zasłoń na zrzutach prywatne rzeczy.
+Later versions appear in the app's update settings. The keyboard checks every few hours, downloads on Wi-Fi and shows a notification. You can turn each of these off.
 
-## Dla programistów
-Kotlin bez Compose, rysowanie na `Canvas`, `minSdk 29`, `targetSdk 35`, Java 17.
+## Reporting bugs
+Open an [issue](https://github.com/k0k0n/nivertype/issues/new/choose) in English or Polish with your phone model, Android version and Nivertype version.
+Issues are public, so cover anything private in screenshots.
+
+## For developers
+Kotlin without Compose, drawn on `Canvas`, `minSdk 29`, `targetSdk 35`, Java 17.
 
 ```bash
-./gradlew :app:testDebugUnitTest   # logika i klikanie po klawiaturze bez telefonu
-./gradlew :app:assembleDebug       # APK do testów
+./gradlew :app:testDebugUnitTest   # logic and key presses, no phone needed
+./gradlew :app:lintRelease         # lint errors stop the build
+./gradlew :app:assembleDebug       # test APK
 ```
 
-- `Layout.kt`: układ klawiszy, polskie znaki, logika tekstu
-- `KeyboardView.kt`: wygląd, dotyk, kolory (`Theme`)
-- `KeyboardService.kt`: połączenie z systemem i polem tekstowym
-- `Suggest.kt`, `Neighbors.kt`, `Swipe.kt`: podpowiedzi, autokorekta i pisanie gestem
-- `Lang.kt`: różnice między językami pisania
-- `SetupActivity.kt` i `ui/`: ustawienia
-- `res/values` i `res/values-pl`: teksty po angielsku i polsku, w kodzie przez `t()`
-- `ota/`: aktualizacje, jedyny kod łączący się z internetem
+- `Layout.kt`: key layout, Polish letters, text logic
+- `KeyboardView.kt`: look, touch, colors (`Theme`)
+- `KeyboardService.kt`: connection to the system and the text field
+- `Suggest.kt`, `Neighbors.kt`, `Swipe.kt`: suggestions, autocorrect and swipe typing
+- `Lang.kt`: differences between typing languages
+- `SetupActivity.kt` and `ui/`: settings
+- `res/values` and `res/values-pl`: English and Polish texts, read with `t()`
+- `ota/`: updates, the only code that uses the internet
 
-Zrzuty ekranów z testów trafiają do `app/build/obrazy`.
+Test screenshots are written to `app/build/obrazy`. Code comments are in Polish.
 
-## Słownik
-`app/src/main/assets/slowa.txt` (ok. 482 tys. słów) powstaje skryptem `tools/slownik.py` z listy
-`pl_full.txt` (słowa występujące co najmniej 30 razy, a od 5 razy te, które zna
-[Morfeusz/SGJP](http://morfeusz.sgjp.pl), licencja BSD, tekst: `licencje/MORFEUSZ-SGJP.txt`, stąd też brakujące odmiany) z
-[FrequencyWords](https://github.com/hermitdave/FrequencyWords) (Hermit Dave, OpenSubtitles 2018),
-licencja CC BY-SA 4.0. Plik wynikowy jest na tej samej licencji. Część nazwisk, nazw i słów angielskich
-(`tools/dopisane.txt`) wybrana z list [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer, CC BY-SA 4.0).
-Nowsze słowa, imiona, miasta i nazwy dokłada `tools/nowe_slowa.py`: częstości z
-[OPUS](https://opus.nlpl.eu) (OpenSubtitles v2024 i NLLB v1, same liczby słów), odmiana i pisownia z
-Morfeusza/SGJP oraz ręczna lista `tools/nowe_slowa.txt`. Błędy usuwa `tools/bledy.py`.
-Wielkie litery i odmianę nazwisk odświeża `tools/aktualizacja.py`. Po każdej zmianie słownika puść `tools/zgoda.py`: z niego wie, przy których słowach reguły odmiany się mylą.
-Poprawki z sąsiednich słów (`kontekst.bin`) buduje `tools/kontekst.py` z liczb par słów z tych samych
-zbiorów OPUS; w pliku są same odciski i liczby.
+## Data sources
+Word lists are built by the scripts in `tools/`. The files contain words, hashes and counts, not the source texts. A step-by-step description is in the [Polish README](README.pl.md#słownik).
 
-### Angielski
-`app/src/main/assets/slowa_en.txt` (ok. 169 tys. słów, od najczęstszych) powstaje skryptem `tools/slownik_en.py`. Które słowa
-istnieją i jak się je pisze, mówi [SCOWL](http://wordlist.aspell.net) (Kevin Atkinson, tekst licencji: `licencje/SCOWL.txt`),
-a jak często padają: `en_full.txt` z FrequencyWords i lista angielska z wordfreq, obie CC BY-SA 4.0.
+| Files | Built from |
+|---|---|
+| `slowa.txt` (Polish, about 482,000 words) | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (Hermit Dave, OpenSubtitles 2018, CC BY-SA 4.0), [Morfeusz/SGJP](http://morfeusz.sgjp.pl) (BSD, `licencje/MORFEUSZ-SGJP.txt`), [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer, CC BY-SA 4.0), word counts from [OPUS](https://opus.nlpl.eu) |
+| `slowa_en.txt` (English, about 169,000 words) | [SCOWL](http://wordlist.aspell.net) (Kevin Atkinson, `licencje/SCOWL.txt`), FrequencyWords and wordfreq (CC BY-SA 4.0) |
+| `pary*.txt`, `kontekst*.bin` (next words and context) | word-pair counts from OPUS: OpenSubtitles v2024 (P. Lison, J. Tiedemann, *OpenSubtitles2016: Extracting Large Parallel Corpora from Movie and TV Subtitles*, LREC 2016) and NLLB v1 |
+| `emoji_pl.txt`, `emoji_en.txt` | [Unicode CLDR](https://github.com/unicode-org/cldr) (Unicode License v3, `licencje/UNICODE-LICENSE.txt`), flag names added by hand |
 
-## Następne słowo
-`app/src/main/assets/pary.txt` (ok. 154 tys. słów, do 20 najczęstszych następnych; pasek pokazuje 3, reszta pomaga gestom) powstaje
-skryptem `tools/pary.py` z liczb, które `tools/licz_pary.cpp` zbiera strumieniem z polskich korpusów
-[OPUS](https://opus.nlpl.eu): OpenSubtitles v2024 (P. Lison, J. Tiedemann, *OpenSubtitles2016: Extracting Large Parallel
-Corpora from Movie and TV Subtitles*, LREC 2016) i NLLB v1 (teksty z internetu, waga 0,3). Ponad 2 mld par, tylko słowa ze
-słownika, bez wulgaryzmów; samego tekstu nie zapisujemy.
-
-Angielskie `pary_en.txt` i `kontekst_en.bin` powstają tak samo z angielskich części tych korpusów (z NLLB pierwsze 9 GB).
-
-## Emoji
-`app/src/main/assets/emoji_pl.txt` i `emoji_en.txt` (nazwy i słowa kluczowe do szukania emoji) powstają
-skryptem `tools/emoji.py` z `common/annotations/pl.xml` i `en.xml` z [Unicode CLDR](https://github.com/unicode-org/cldr),
-licencja Unicode License v3 (tekst: `licencje/UNICODE-LICENSE.txt`). Nazwy flag dopisane ręcznie.
-
-## Licencja
-Kod: [GPL-3.0](LICENSE). Listy słów (`slowa*.txt`, `pary*.txt`, `kontekst*.bin` i pliki `.txt` w `tools/`): [CC BY-SA 4.0](licencje/CC-BY-SA-4.0.txt).
-Pozostałe teksty licencji są w katalogu [`licencje`](licencje).
+## License
+Code: [GPL-3.0](LICENSE). Word lists (`slowa*.txt`, `pary*.txt`, `kontekst*.bin` and the `.txt` files in `tools/`): [CC BY-SA 4.0](licencje/CC-BY-SA-4.0.txt).
+Other license texts are in [`licencje`](licencje).

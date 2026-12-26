@@ -1,3 +1,17 @@
+# 1.2.6 (71)
+- Klawiatura sprawdza nowe wersje co kilka godzin zamiast co 15 minut i pobiera przy tym mniej danych. W ustawieniach dalej możesz sprawdzić od razu.
+- Schowana klawiatura oddaje więcej pamięci innym aplikacjom.
+- Klawiatura szybciej się uruchamia, a słowa napisane tuż po starcie nie giną z nauczonych.
+- W ustawieniach telefonu jest też angielski układ klawiatury. Jeśli masz włączony angielski w Nivertype, wybranie go tam zmienia język pisania.
+- Przy pisaniu po angielsku słowo w pasku podpowiedzi ma angielskie cudzysłowy.
+
+English:
+* The keyboard checks for new versions every few hours instead of every 15 minutes, and uses less data to do it. You can still check right away in the settings.
+* When hidden, the keyboard frees more memory for other apps.
+* The keyboard starts faster, and words typed right after the start are no longer lost from the learned ones.
+* The phone settings now list an English layout too. If English is turned on in Nivertype, choosing it there switches the typing language.
+* When typing in English, the word in the suggestion bar has English quotation marks.
+
 # 1.2.5 (70)
 - Ustawienia → Nauczone słowa: lista nauczonych słów i par, z szukajką. Stuknij pozycję, żeby ją usunąć. Wcześniej widać było tylko ich liczbę.
 

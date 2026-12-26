@@ -230,8 +230,9 @@ class AnimationTest : KeyboardCase() {
         log.clear()
         tap(220f, d)
         tap(200f, 300f)
-        assertEquals(1, log.size)
-        assertTrue(log[0].startsWith("onEmoji"))
+        assertEquals("panel prosi o szukanie, potem samo emoji", 2, log.size)
+        assertTrue(log[0].startsWith("onEmojiOpen"))
+        assertTrue(log[1].startsWith("onEmoji["))
     }
 
     @Test

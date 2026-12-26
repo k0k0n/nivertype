@@ -207,19 +207,79 @@ class OtaScreenTest {
         val js = app.getSystemService(JobScheduler::class.java)
         val cn = ComponentName(app, "app.nivert.keyboard.ota.OtaJob")
         js.schedule(
-            JobInfo.Builder(7001, cn).setPeriodic(6 * 3600_000L).setRequiresDeviceIdle(true).build()
+            JobInfo.Builder(7001, cn).setPeriodic(15 * 60_000L).build()
         )
         Ota.schedule(app)
         val j = js.getPendingJob(7001)!!
-        assertEquals(15 * 60_000L, j.intervalMillis)
+        assertEquals("zadanie ze starej wersji zastąpione", 6 * 3600_000L, j.intervalMillis)
         assertFalse(j.isRequireDeviceIdle)
+        assertEquals("po błędzie szybciej", 30 * 60_000L, j.initialBackoffMillis)
+        Ota.lookAgain(app, wifi = true)
+        assertEquals(JobInfo.NETWORK_TYPE_UNMETERED, js.getPendingJob(Ota.FOUND_JOB)!!.networkType)
+        Ota.lookAgain(app, wifi = false)
+        assertEquals("zgaszony ekran nie wymaga sieci", JobInfo.NETWORK_TYPE_NONE, js.getPendingJob(Ota.FOUND_JOB)!!.networkType)
         Ota.setChecksAlone(app, false)
         assertNull(js.getPendingJob(7001))
+        assertNull(js.getPendingJob(Ota.FOUND_JOB))
         // Otwarcie ustawień nie włącza tego z powrotem.
         otworz<SetupActivity>()
         assertNull(js.getPendingJob(7001))
         Ota.setChecksAlone(app, true)
         assertTrue(js.getPendingJob(7001) != null)
+    }
+
+    /** GitHub na niby: zna znacznik „jeden” i liczy, ile razy wysłał całość. */
+    private inner class GitHub {
+        val pytania = ArrayList<String?>()
+        var kod = 0
+        var wersja = 999
+        val ota = Ota(app) { adres ->
+            object : java.net.HttpURLConnection(java.net.URL(adres)) {
+                private val znak get() = getRequestProperty("If-None-Match")
+                private var zapytano = false
+                override fun getResponseCode(): Int {
+                    if (!zapytano) { zapytano = true; pytania += znak }
+                    return if (kod != 0) kod else if (znak == "\"$wersja\"") 304 else 200
+                }
+                override fun getHeaderField(n: String?) = if (n == "ETag") "\"$wersja\"" else null
+                override fun getInputStream() =
+                    """{"body":"# 9.0 ($wersja)\n- Nowe","assets":[{"id":5,"name":"nivertype-$wersja.apk","size":100}]}""".byteInputStream()
+                override fun connect() {}
+                override fun disconnect() {}
+                override fun usingProxy() = false
+            }
+        }
+    }
+
+    @Test
+    fun bezZmianNiePobieraDrugiRaz() {
+        val g = GitHub()
+        assertNull("nic jeszcze nie wiemy", g.ota.known())
+        assertEquals(999L, g.ota.check()!!.asset.code)
+        val drugi = g.ota.check()!!
+        assertEquals(listOf(null, "\"999\""), g.pytania)
+        assertEquals("9.0", drugi.version)
+        assertEquals("nivertype-999.apk", g.ota.known()!!.asset.name)
+        assertEquals("bez pytania", 2, g.pytania.size)
+        g.wersja = 1000
+        assertEquals("nowe wydanie", 1000L, g.ota.check()!!.asset.code)
+        // Błąd nie psuje tego, co już wiemy.
+        g.kod = 403
+        assertTrue(runCatching { g.ota.check() }.isFailure)
+        assertEquals(1000L, g.ota.known()!!.asset.code)
+        g.kod = 0
+        // Po aktualizacji ta sama odpowiedź 304 znaczy już „masz najnowszą”.
+        shadowOf(app.packageManager).getInternalMutablePackageInfo(app.packageName).longVersionCode = 1000
+        assertNull(g.ota.check())
+        assertFalse(Ota.waiting(app))
+    }
+
+    @Test
+    fun uszkodzonaOdpowiedzPytaOCalosc() {
+        File(app.noBackupFilesDir, "ostatnie_wydanie.txt").writeText("\"999\"\n{")
+        val g = GitHub()
+        assertEquals(999L, g.ota.check()!!.asset.code)
+        assertEquals(listOf<String?>(null), g.pytania)
     }
 
     @Test

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="language">pl</string>
+    <string name="subtype_en">Angielski (QWERTY)</string>
     <string name="subtype_pl">Polski (QWERTY)</string>
     <string name="settings">Ustawienia</string>
     <string name="no_results_for">Brak wyników dla „%1$s”</string>
@@ -319,7 +320,7 @@
     <string name="downloading_in_the_background">Pobieram w tle…</string>
     <string name="downloaded_waiting_to_be_installed">Pobrana, czeka na instalację</string>
     <string name="installed_version">Zainstalowana wersja %1$s</string>
-    <string name="checks_about_every_15_minutes">Sprawdzanie co ok. 15 minut, a w uśpionym telefonie rzadziej. O nowej wersji mówi powiadomienie.</string>
+    <string name="checks_every_few_hours">Sprawdzanie co kilka godzin, a w uśpionym telefonie rzadziej. O nowej wersji mówi powiadomienie.</string>
     <string name="check_in_the_background">Sprawdzaj w tle</string>
     <string name="download_over_wifi">Pobieraj przez Wi-Fi</string>
     <string name="only_on_unmetered_networks">tylko w sieci bez limitu danych</string>

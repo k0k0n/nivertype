@@ -1,29 +1,32 @@
-# Prywatność
+# Privacy
 
-Nivertype nie ma konta, reklam ani narzędzi śledzących. Autor nie prowadzi serwera i nie dostaje z aplikacji żadnych danych.
-**To, co piszesz, nie opuszcza telefonu przez Nivertype.** Wyjątek może dotyczyć tylko pisania głosem i jest opisany niżej.
+[Polski](PRIVACY.pl.md)
 
-## Z czym łączy się aplikacja
-| Adres | Po co | Co jest wysyłane |
+Nivertype has no accounts, ads or trackers. The author runs no server and receives no data from the app.
+**Nivertype never sends what you type off your phone.** The only possible exception is voice typing, described below.
+
+## Connections
+| Address | Purpose | What is sent |
 |---|---|---|
-| `api.github.com` i serwery plików GitHuba | aktualizacje | samo pytanie o najnowsze wydanie i pobranie pliku |
+| `api.github.com` and GitHub's file servers | updates | a request for the latest release and the file download |
 
-GitHub widzi też adres IP, jak przy zwykłym otwarciu strony. Klawiatura sprawdza aktualizacje w tle co ok. 15 minut
-i gdy o to poprosisz. Sprawdzanie w tle wyłączysz w **Ustawienia → Aktualizacje**.
+GitHub also sees your IP address, as when you open any web page. The keyboard checks for updates in the background every few hours
+and whenever you ask it to. You can turn background checks off in the update settings.
 
-## Zgody
-| Zgoda | Do czego |
+## Permissions
+| Permission | Used for |
 |---|---|
-| Mikrofon | pisanie głosem, dopiero po dotknięciu klawisza |
-| Powiadomienia | informacja o nowej wersji |
-| Instalowanie aplikacji | aktualizacje Nivertype |
-| Folder ze zrzutami ekranu | zrzuty w schowku; tylko odczyt folderu, który wskażesz |
+| Microphone | voice typing, only after you tap the key |
+| Notifications | news about a new version |
+| Installing apps | Nivertype updates |
+| Screenshots folder | screenshots in the clipboard; read-only access to the folder you choose |
 
-Mowę rozpoznaje usługa systemu, domyślnie na telefonie. Jeśli wyłączysz „Tylko na telefonie”, usługa (np. Google) może wysłać nagranie na swój serwer.
+Speech is recognized by a system service, on the phone by default. If you turn off "On this phone only (offline)", the service (for example Google's) may send the recording to its server.
 
-## Co klawiatura zapisuje na telefonie
-- Nauczone słowa i pary słów, Twoje skróty, przypięte teksty i ostatnie emoji. Usuniesz je w ustawieniach, a uczenie się można wyłączyć.
-- Historia schowka jest w pamięci, a kopie obrazów w prywatnym katalogu aplikacji. Wszystko znika po godzinie.
-- W polach haseł klawiatura niczego się nie uczy.
-- Android nie dołącza tych danych do swojej kopii zapasowej. Plik kopii powstaje tylko na Twoje polecenie i jest szyfrowany hasłem (AES-256).
-- Odinstalowanie Nivertype usuwa wszystkie dane z telefonu poza kopiami, zapisanymi przez Ciebie do pliku.
+## What the keyboard stores on your phone
+- Learned words and word pairs, your shortcuts, pinned texts and recent emoji. You can delete them in the settings and turn learning off.
+- The last answer from GitHub about the latest release, so it isn't downloaded again without need.
+- Clipboard history is kept in memory, and copies of images in the app's private folder. All of it disappears after an hour.
+- The keyboard learns nothing in password fields.
+- Android doesn't include this data in its own backup. A backup file is created only when you ask for it, and it is encrypted with your password (AES-256).
+- Uninstalling Nivertype removes all of its data from the phone, except backups you saved to a file.

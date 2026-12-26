@@ -5,25 +5,30 @@ import android.app.job.JobService
 import android.os.PowerManager
 import app.nivert.keyboard.R
 import app.nivert.keyboard.t
+import java.io.IOException
 
 /** Sprawdzanie w tle: szuka nowej wersji, na Wi-Fi ją pobiera i mówi o niej powiadomieniem. */
 class OtaJob : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
-        Updates.background(this) { ota, error ->
+        val found = params.jobId == Ota.FOUND_JOB
+        Updates.background(this, ask = !found) { ota, error ->
             if (error is Rejected) report(ota, error.message.orEmpty())
-            announce(ota)
-            jobFinished(params, false)
+            val again = announce(ota)
+            jobFinished(params, !found && error is IOException && error !is Rejected)
             Ota.schedule(this)
+            if (again != null && error !is Rejected) Ota.lookAgain(this, wifi = again == Stage.AVAILABLE)
         }
         return true
     }
 
-    private fun announce(ota: Ota) {
+    /** Zwraca, na jakim etapie wersja czeka na Wi-Fi albo zgaszony ekran. Null, gdy nie ma na co czekać. */
+    private fun announce(ota: Ota): Stage? {
         val s = Updates.state
-        val u = s.update ?: return
+        val u = s.update ?: return null
         // Ktoś właśnie na to patrzy.
-        if (OtaActivity.visible) return
+        if (OtaActivity.visible) return null
+        val waits = ota.auto && inUse() && ota.attempted != u.asset.code
         when (s.stage) {
             Stage.READY -> {
                 // Raz na wersję: nieudanej instalacji nie powtarzamy w kółko, tylko czeka na palec.
@@ -40,6 +45,11 @@ class OtaJob : JobService() {
                 InstallReceiver.newVersion(this, u.version, ready = false)
             }
             else -> Unit
+        }
+        return when (s.stage) {
+            Stage.READY -> s.stage.takeIf { waits }
+            Stage.AVAILABLE -> s.stage.takeIf { ota.wifiDownload || ota.auto }
+            else -> null
         }
     }
 

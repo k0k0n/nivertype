@@ -1,0 +1,38 @@
+name: Bug / Błąd
+description: Something doesn't work or looks wrong / Coś nie działa albo wygląda źle
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Issues are public. Cover messages, passwords and other private things in screenshots. English or Polish is fine.\n\nZgłoszenia są publiczne. Zasłoń na zrzutach wiadomości, hasła i inne prywatne rzeczy."
+  - type: textarea
+    id: co
+    attributes:
+      label: What happens? / Co się dzieje?
+      description: How to see it and what you expected. / Co zrobić, żeby to zobaczyć, i jak powinno być.
+    validations:
+      required: true
+  - type: input
+    id: telefon
+    attributes:
+      label: Phone and Android version / Telefon i wersja Androida
+      placeholder: Galaxy S23, Android 16
+    validations:
+      required: true
+  - type: input
+    id: wersja
+    attributes:
+      label: Nivertype version / Wersja Nivertype
+      description: Below the name at the top of the settings / Pod nazwą, na górze ustawień
+      placeholder: "1.2.6"
+    validations:
+      required: true
+  - type: input
+    id: aplikacja
+    attributes:
+      label: In which app? / W jakiej aplikacji?
+      placeholder: Messages, Chrome
+  - type: textarea
+    id: obraz
+    attributes:
+      label: Screenshot or recording / Zrzut ekranu albo nagranie

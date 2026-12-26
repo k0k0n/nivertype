@@ -70,7 +70,7 @@ class OtaActivity : Activity() {
             },
         )
 
-        s.group(footer = t(R.string.checks_about_every_15_minutes)) {
+        s.group(footer = t(R.string.checks_every_few_hours)) {
             toggle(t(R.string.check_in_the_background), Ota.checksAlone(this@OtaActivity)) { Ota.setChecksAlone(this@OtaActivity, it) }
             toggle(t(R.string.download_over_wifi), ota.wifiDownload, t(R.string.only_on_unmetered_networks)) { ota.wifiDownload = it }
             toggle(t(R.string.install_while_the_screen_is), ota.auto, t(R.string.without_asking_when_youre_not)) { ota.auto = it }

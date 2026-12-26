@@ -31,6 +31,7 @@ import android.view.inputmethod.InputContentInfo
 import android.view.inputmethod.InlineSuggestionsRequest
 import android.view.inputmethod.InlineSuggestionsResponse
 import android.view.inputmethod.InputMethodManager
+import android.view.inputmethod.InputMethodSubtype
 import java.io.File
 import java.util.EnumMap
 import java.util.concurrent.Executors
@@ -87,7 +88,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         @Volatile var fixer: ContextFixer? = null
         /** Następne słowo: pary z korpusu napisów i pary nauczone (za zgodą, samo „słowo -> słowo”). */
         @Volatile var next: NextWords? = null
-        @Volatile var pairs = UserPairs()
+        var pairs = UserPairs()
     }
 
     // Raz wczytany język zostaje w pamięci, żeby powrót do niego był natychmiastowy.
@@ -102,14 +103,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private val fixer get() = pack.fixer
     private val next get() = pack.next
     private val pairs get() = pack.pairs
-    @Volatile private var user = UserWords()
+    private var user = UserWords()
     private val userFile get() = File(noBackupFilesDir, Settings.WORDS_FILE)
     private fun pairsFile(l: Lang) = File(noBackupFilesDir, l.learnedPairs)
     // Emoji: szukanie (dane z CLDR) i ostatnio użyte (za zgodą, same emoji).
     @Volatile private var emojiSearch: EmojiSearch? = null
-    @Volatile private var emojiLoaded = false
+    private var emojiLoading = false
     private var emojiLanguage = ""
-    @Volatile private var recent = RecentEmoji()
+    private var recent = RecentEmoji()
     private val recentFile get() = File(noBackupFilesDir, Settings.RECENT_FILE)
     // Zamiana tekstu: skróty wpisane przez użytkownika w ustawieniach.
     @Volatile private var shortcuts = Shortcuts()
@@ -148,6 +149,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             for (l in Lang.values()) erase(pairsFile(l))
         }
         if (key == Settings.CLEAR_PINS) {
+            pinsRound++
             clips.clearPins()
             erase(pinsFile)
             showClips()
@@ -158,11 +160,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         }
         if (key == Settings.SHORTCUTS_CHANGED) loadShortcuts()
         if (key == Settings.RESTORED) {
-            userFile.let { if (it.exists()) user = UserWords.parse(it.readText()) }
-            for (p in packs.values) pairsFile(p.lang).let { if (it.exists()) p.pairs = UserPairs.parse(it.readText()) }
-            clips.clearPins()
-            pinsFile.let { if (it.exists()) clips.loadPins(it.readText()) }
-            showClips()
+            // Ustawienia już połączyły kopię z plikami. Dokładamy to, czego klawiatura nauczyła się od ostatniego zapisu.
+            read(userFile, { t -> UserWords.parse(t) }) { it.merge(user); user = it }
+            for (p in packs.values) read(pairsFile(p.lang), { t -> UserPairs.parse(t) }) { it.merge(p.pairs); p.pairs = it }
+            loadPins(instead = true)
             loadShortcuts()
         }
         if (key == Settings.CLEAR_EMOJI) {
@@ -188,15 +189,98 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         sp.registerOnSharedPreferenceChangeListener(onPrefs)
         Learned.onForgetWord = { user.forget(it); saveWords() }
         Learned.onForgetPair = { l, a, b -> packs[l]?.pairs?.forget(a, b); saveWords() }
-        Thread { userFile.let { if (it.exists()) user = UserWords.parse(it.readText()) } }.start()
+        val words = user
+        words.expect()
+        bring(words, userFile, { UserWords.parse(it) }) { words.restore(it); refreshSuggestions() }
+        val emoji = recent
+        bring(emoji, recentFile, { RecentEmoji.parse(it) }) {
+            emoji.restore(it)
+            view?.setRecentEmoji(if (prefs.recentEmoji) recent.items else emptyList())
+        }
         switchTo(prefs.lang)
         loadShortcuts()
         // Obrazy z poprzedniego uruchomienia nie mają już wpisu w historii.
-        ClipProvider.dir(this).deleteRecursively()
-        pinsFile.let { if (it.exists()) clips.loadPins(it.readText()) }
+        images.execute { ClipProvider.dir(this).deleteRecursively() }
+        loadPins(instead = false)
         clipManager = getSystemService(ClipboardManager::class.java)
         clipManager?.addPrimaryClipChangedListener(onClipChanged)
+        subtypeTag = getSystemService(InputMethodManager::class.java)?.currentInputMethodSubtype?.languageTag
         loadEmoji()
+    }
+
+    // Magazyny, na których plik jeszcze czekamy. Zapis przed wczytaniem skasowałby to, co było w pliku.
+    private val loading = HashSet<Any>()
+
+    /** Czyta plik poza głównym wątkiem, w kolejce z zapisami. [put] dostaje wynik w głównym wątku. */
+    private fun <T> read(f: File, parse: (String) -> T, done: () -> Unit = {}, put: (T) -> Unit) {
+        if (disk.isShutdown) return
+        disk.execute {
+            try {
+                val got = if (f.exists()) parse(f.readText()) else null
+                main.post { done(); got?.let(put) }
+            } catch (e: java.io.IOException) {
+                // Pliku nie da się przeczytać, więc go też nie nadpisujemy.
+            }
+        }
+    }
+
+    private fun <T> bring(store: Any, f: File, parse: (String) -> T, put: (T) -> Unit) {
+        loading += store
+        read(f, parse, { loading -= store }, put)
+    }
+
+    // Rośnie przy kasowaniu przypiętych: spóźniony odczyt ich nie przywróci.
+    private var pinsRound = 0
+
+    /** [instead]: przypięte z pliku zastępują te w pamięci (po wczytaniu kopii). */
+    private fun loadPins(instead: Boolean) {
+        val round = pinsRound
+        read(pinsFile, { it }) {
+            if (round != pinsRound) return@read
+            if (instead) clips.clearPins()
+            val before = clips.pins
+            clips.loadPins(it)
+            // Ktoś przypiął coś, zanim plik się wczytał, i zapisał samo to jedno.
+            if (before > 0) savePins()
+            showClips()
+        }
+    }
+
+    // Podtyp z systemowej listy klawiatur, żeby reagować tylko na prawdziwą zmianę.
+    private var subtypeTag: String? = null
+
+    /** Język wybrany w systemie. Wyłączonego w ustawieniach nie włączamy. */
+    override fun onCurrentInputMethodSubtypeChanged(newSubtype: InputMethodSubtype?) {
+        super.onCurrentInputMethodSubtypeChanged(newSubtype)
+        val tag = newSubtype?.languageTag ?: return
+        if (tag == subtypeTag) return
+        subtypeTag = tag
+        val l = Lang.of(tag) ?: return
+        if (l in prefs.langs && l != prefs.lang) Settings.setLang(sp, l)
+    }
+
+    /** Miniatury zwolnione z pamięci wracają przy następnym otwarciu klawiatury. */
+    private var asleep = false
+
+    /**
+     * System prosi o pamięć. Od Androida 14 przychodzą tylko dwa sygnały: klawiatura schowana i aplikacja w tle.
+     * Włączone języki zostają do tego drugiego, bo inaczej każda zmiana języka spacją czekałaby na słownik.
+     */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level < TRIM_MEMORY_RUNNING_LOW) return
+        val hard = level >= TRIM_MEMORY_BACKGROUND || level == TRIM_MEMORY_RUNNING_CRITICAL
+        if (view?.emojiOpen != true || !isInputViewShown) {
+            emojiSearch = null
+            view?.setEmojiSearch(null)
+        }
+        saveWords()
+        packs.values.removeAll { it !== pack && it !== second && it.lang != base && it.pairs !in loading && (hard || it.lang !in prefs.langs) }
+        if (level >= TRIM_MEMORY_BACKGROUND && !isInputViewShown) {
+            asleep = true
+            thumbs.clear()
+            view?.setClips(emptyList())
+        }
     }
 
     /** Rozpoczyna wczytywanie języka, jeśli jeszcze go nie ma. */
@@ -208,8 +292,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         Thread(near).start()
         Thread {
             p.next = NextWords.parse(open(l.next).use { it.readBytes() })
-            pairsFile(l).let { if (it.exists()) p.pairs = UserPairs.parse(it.readText()) }
         }.start()
+        // W kolejce z zapisami, bo pary zwolnione przed chwilą z pamięci mogą się jeszcze zapisywać.
+        val learned = p.pairs
+        learned.expect()
+        bring(learned, pairsFile(l), { UserPairs.parse(it) }) { learned.restore(it) }
         Thread {
             val d = Dictionary.parse(open(l.words).bufferedReader().use { it.readText() }, l)
             p.dict = d
@@ -249,15 +336,20 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         fun read(name: String) = assets.open(name).bufferedReader().use { it.readText() }
         // Szukać można w języku aplikacji i w każdym, w którym się pisze.
         val files = (listOf(lang) + prefs.langs.map { it.code }).distinct()
+        emojiLoading = true
         Thread {
             val s = EmojiSearch.parse(files.joinToString("\n") { read("emoji_$it.txt") }, files.joinToString("\n") { read("emoji_hasla_$it.txt") })
-            val r = recentFile.let { if (it.exists()) RecentEmoji.parse(it.readText()) else RecentEmoji() }
-            emojiSearch = s
-            if (!emojiLoaded) recent = r
-            emojiLoaded = true
-            view?.post { view?.setEmojiSearch(s); view?.setRecentEmoji(recent.items) }
+            main.post {
+                // Język mógł się zmienić w trakcie: wtedy czekamy na nowsze wczytanie.
+                if (files != (listOf(emojiLanguage) + emojiLangs.map { it.code }).distinct()) return@post
+                emojiLoading = false
+                emojiSearch = s
+                view?.setEmojiSearch(s)
+            }
         }.start()
     }
+
+    override fun onEmojiOpen() { if (emojiSearch == null && !emojiLoading) loadEmoji() }
 
     override fun onCreateInputView(): View {
         // Zmiana języka telefonu buduje widok od nowa.
@@ -312,6 +404,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         checkClip()
         readClip()
         readShots(force = false)
+        asleep = false
         showClips()
         if (newField) {
             val cls = inputType and InputType.TYPE_MASK_CLASS
@@ -816,6 +909,25 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         return BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = sample })
     }
 
+    /** Miniatury zwolnione z pamięci czytamy jeszcze raz z kopii obrazów. */
+    private fun wakeThumbs() {
+        for (f in clips.items.mapNotNull { it.image }) {
+            if (f.name in thumbs || images.isShutdown || !waking.add(f.name)) continue
+            images.execute {
+                val b = try { thumbnail(f) } catch (e: OutOfMemoryError) { null }
+                main.post {
+                    // Nieczytelny plik zostaje na liście, żeby nie próbować w kółko.
+                    if (b == null || clips.items.none { it.image == f }) return@post
+                    waking -= f.name
+                    thumbs[f.name] = b
+                    showClips()
+                }
+            }
+        }
+    }
+
+    private val waking = HashSet<String>()
+
     /** Odświeża karty w widoku i pilnuje, żeby stare znikały także bez pisania. */
     private fun showClips() {
         val now = System.currentTimeMillis()
@@ -823,7 +935,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val hint = if (prefs.clipboard && prefs.shots == null && prefs.shotsHint) {
             listOf(KeyboardView.ClipCard(SHOTS_CARD, t(R.string.screenshots_in_the_clipboard_tap), null, action = true))
         } else emptyList()
-        view?.setClips(hint + clips.items.map { KeyboardView.ClipCard(it.id, it.text, it.image?.let { f -> thumbs[f.name] }, it.pinned, clips.canPin(it)) })
+        if (!asleep) {
+            wakeThumbs()
+            view?.setClips(hint + clips.items.map { KeyboardView.ClipCard(it.id, it.text, it.image?.let { f -> thumbs[f.name] }, it.pinned, clips.canPin(it)) })
+        }
         main.removeCallbacks(expireClips)
         clips.items.filter { !it.pinned }.minOfOrNull { it.time }?.let {
             main.postDelayed(expireClips, (it + 60 * 60 * 1000L - now).coerceAtLeast(1000))
@@ -1591,10 +1706,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     private fun saveWords() {
         val r = recent
-        if (r.dirty) save(recentFile, r.serialize(), r::notSaved)
-        for (k in packs.values) k.pairs.let { if (it.dirty) save(pairsFile(k.lang), it.serialize(), it::notSaved) }
+        if (r.dirty && r !in loading) save(recentFile, r.serialize(), r::notSaved)
+        for (k in packs.values) k.pairs.let { if (it.dirty && it !in loading) save(pairsFile(k.lang), it.serialize(), it::notSaved) }
         val u = user
-        if (u.dirty) save(userFile, u.serialize(), u::notSaved)
+        if (u.dirty && u !in loading) save(userFile, u.serialize(), u::notSaved)
     }
 
     /** Tekst jest czytany tylko na chwilę, żeby znaleźć bieżące słowo. Nic nie jest zapisywane. */

@@ -201,6 +201,11 @@ class RecentEmoji(private val max: Int = 32) {
         dirty = true
     }
 
+    /** Dokłada emoji z pliku za tymi, których użyto od startu. */
+    fun restore(from: RecentEmoji) {
+        for (e in from.list) if (list.size < max && e !in list) list += e
+    }
+
     fun clear() {
         list.clear()
         dirty = false

@@ -8,4 +8,9 @@
         android:imeSubtypeMode="keyboard"
         android:label="@string/subtype_pl"
         android:languageTag="pl" />
+    <subtype
+        android:imeSubtypeLocale="en_US"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_en"
+        android:languageTag="en" />
 </input-method>

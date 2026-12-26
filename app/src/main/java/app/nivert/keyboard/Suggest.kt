@@ -1035,7 +1035,22 @@ class UserWords(private val maxWords: Int = 5000) {
 
     /** Zapomina słowo: ktoś wybrał zamiast niego poprawkę. */
     fun forget(word: String) {
-        if (counts.remove(word.lowercase()) != null) dirty = true
+        val w = word.lowercase()
+        if (gone?.add(w) == true) dirty = true
+        if (counts.remove(w) != null) dirty = true
+    }
+
+    /** Słowa zapomniane, zanim wczytał się plik. Null, gdy na nic nie czekamy. */
+    private var gone: HashSet<String>? = null
+
+    /** Zaraz przyjdą słowa z pliku ([restore]), a uczyć się można już teraz. */
+    fun expect() { gone = HashSet() }
+
+    /** Dokłada słowa z pliku do tych, których użyto od startu. */
+    fun restore(from: UserWords) {
+        for ((w, n) in from.counts) if (gone?.contains(w) != true) counts[w] = (counts[w] ?: 0) + n
+        gone = null
+        if (counts.size > maxWords) prune()
     }
 
     fun count(word: String) = counts[word.lowercase()] ?: 0
@@ -1267,7 +1282,26 @@ class UserPairs(private val maxPairs: Int = 5000) {
     /** Wszystkie pary z licznikiem użyć. */
     fun all(): List<Triple<String, String, Int>> = counts.flatMap { (a, m) -> m.map { Triple(a, it.key, it.value) } }
 
+    /** Pary zapomniane, zanim wczytał się plik. Null, gdy na nic nie czekamy. */
+    private var gone: HashSet<Pair<String, String>>? = null
+
+    /** Zaraz przyjdą pary z pliku ([restore]), a uczyć się można już teraz. */
+    fun expect() { gone = HashSet() }
+
+    /** Dokłada pary z pliku do tych, których użyto od startu. */
+    fun restore(from: UserPairs) {
+        for ((a, m) in from.counts) for ((b, n) in m) {
+            if (gone?.contains(a to b) == true) continue
+            val mine = counts.getOrPut(a) { HashMap() }
+            if (b !in mine) total++
+            mine[b] = (mine[b] ?: 0) + n
+        }
+        gone = null
+        if (total > maxPairs) prune()
+    }
+
     fun forget(prev: String, word: String) {
+        if (gone?.add(prev to word) == true) dirty = true
         val m = counts[prev] ?: return
         if (m.remove(word) == null) return
         if (m.isEmpty()) counts.remove(prev)

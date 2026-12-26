@@ -11,8 +11,8 @@ android {
         applicationId = "app.nivert.keyboard"
         minSdk = 29
         targetSdk = 35
-        versionCode = 70
-        versionName = "1.2.5"
+        versionCode = 71
+        versionName = "1.2.6"
     }
 
     // Klucz podpisu wydań jest tylko w GitHub Secrets, nigdy w repo. CI zapisuje go do pliku
@@ -35,6 +35,7 @@ android {
         // Wydanie: bez trybu debugowania (adb nie zajrzy do danych aplikacji).
         // Bez klucza (lokalnie) podpisujemy kluczem debug z komputera, takiego APK telefon nie przyjmie jako aktualizacji.
         getByName("release") {
+            // Bez skracania kodu: każdy może porównać APK z tym repozytorium.
             isMinifyEnabled = false
             signingConfig = if (hasKey) signingConfigs.getByName("wydanie") else signingConfigs.getByName("debug")
         }
@@ -45,6 +46,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+
+    // Błąd linta (np. brakujące tłumaczenie albo funkcja nowsza niż minSdk) zatrzymuje budowanie.
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+        checkDependencies = false
+    }
 
     testOptions.unitTests {
         // Robolectric ma dostać prawdziwy manifest, motywy i pliki z assets.

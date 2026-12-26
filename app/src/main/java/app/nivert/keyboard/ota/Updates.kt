@@ -85,14 +85,14 @@ object Updates {
         if (state.update != null) set(state.to(Stage.READY, note = note))
     }
 
-    /** Okresowe zadanie: sprawdza i w sieci bez limitu od razu pobiera. [then] dostaje to, co się znalazło. */
-    fun background(ctx: Context, then: (Ota, Throwable?) -> Unit) {
+    /** Okresowe zadanie: sprawdza i w sieci bez limitu od razu pobiera. Bez [ask] bierze ostatnią znaną odpowiedź. [then] dostaje to, co się znalazło. */
+    fun background(ctx: Context, ask: Boolean = true, then: (Ota, Throwable?) -> Unit) {
         val app = ctx.applicationContext
         queue.execute {
             val ota = Ota(app)
             val error = try {
                 if (!state.busy) {
-                    val u = ota.check()
+                    val u = if (ask) ota.check() else ota.known()
                     val known = state
                     if (u != null) {
                         set(found(ota, u))

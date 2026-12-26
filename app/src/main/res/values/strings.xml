@@ -2,6 +2,7 @@
 <resources>
     <string name="language">en</string>
     <string name="app_name" translatable="false">Nivertype</string>
+    <string name="subtype_en">English (QWERTY)</string>
     <string name="subtype_pl">Polish (QWERTY)</string>
     <string name="settings">Settings</string>
     <string name="no_results_for">No results for “%1$s”</string>
@@ -320,7 +321,7 @@
     <string name="downloading_in_the_background">Downloading in the background…</string>
     <string name="downloaded_waiting_to_be_installed">Downloaded, waiting to be installed</string>
     <string name="installed_version">Installed version %1$s</string>
-    <string name="checks_about_every_15_minutes">Checks about every 15 minutes, less often when the phone is asleep. A notification tells you about a new version.</string>
+    <string name="checks_every_few_hours">Checks every few hours, less often when the phone is asleep. A notification tells you about a new version.</string>
     <string name="check_in_the_background">Check in the background</string>
     <string name="download_over_wifi">Download over Wi-Fi</string>
     <string name="only_on_unmetered_networks">only on unmetered networks</string>
