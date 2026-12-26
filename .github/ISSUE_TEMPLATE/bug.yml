@@ -24,7 +24,7 @@ body:
     attributes:
       label: Nivertype version / Wersja Nivertype
       description: Below the name at the top of the settings / Pod nazwą, na górze ustawień
-      placeholder: "1.2.8"
+      placeholder: "1.2.9"
     validations:
       required: true
   - type: input

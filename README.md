@@ -16,7 +16,7 @@ From the author of the [Nivert](https://github.com/k0k0n/nivert) launcher.
 ## Privacy by design
 - **No external libraries.** The app contains its own code and the Kotlin standard library, nothing else.
 - **Network code in one place.** Internet access is used only for updates. That code lives in the `ota` package and runs in a separate process, away from what you type. A release build fails if network code shows up anywhere else.
-- **Checked on every release build:** the exact list of 7 permissions, no logging calls, no debug mode, and the SHA-256 fingerprint of the signing certificate.
+- **Checked on every release build:** the exact list of 8 permissions, no logging calls, no debug mode, and the SHA-256 fingerprint of the signing certificate.
 - **Signed updates only.** Before installing, the keyboard compares the signature of the new file with its own.
 - **Dictionaries, autocorrect and swipe typing work offline.** Learned words stay on the phone and you can view and delete them.
 - **Passwords:** no key pop-ups, no suggestions, no learning in password fields.

@@ -14,6 +14,8 @@
     <!-- Sprawdzanie w tle ma przetrwać restart telefonu. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Własna siła drgania klawiszy; zwykłe uprawnienie, system o nie nie pyta. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Pisanie głosem. Dźwięk przetwarza systemowa usługa
          rozpoznawania mowy, domyślnie tylko na telefonie; klawiatura go nie zapisuje. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />

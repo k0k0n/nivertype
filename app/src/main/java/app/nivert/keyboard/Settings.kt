@@ -23,6 +23,8 @@ data class Prefs(
     val suggestions: Boolean = true,
     val heightPct: Int = 115,
     val vibrate: Boolean = true,
+    /** 0: drganie jak w systemie. 1..[Haptics.MAX]: własna siła. */
+    val vibratePower: Int = 0,
     val previews: Boolean = true,
     val autoCaps: Boolean = true,
     val doubleSpacePeriod: Boolean = true,
@@ -69,6 +71,7 @@ object Settings {
     const val SUGGESTIONS = "podpowiedzi"
     const val HEIGHT = "wysokosc"
     const val VIBRATE = "wibracja"
+    const val VIBRATE_POWER = "wibracja_sila"
     const val PREVIEWS = "dymki"
     const val AUTO_CAPS = "wielka_litera"
     const val DOUBLE_SPACE = "kropka_po_spacji"
@@ -173,6 +176,7 @@ object Settings {
             suggestions = sp.getBoolean(SUGGESTIONS, d.suggestions),
             heightPct = sp.getInt(HEIGHT, d.heightPct).coerceIn(MIN_HEIGHT, MAX_HEIGHT),
             vibrate = sp.getBoolean(VIBRATE, d.vibrate),
+            vibratePower = sp.getInt(VIBRATE_POWER, d.vibratePower).coerceIn(0, Haptics.MAX),
             previews = sp.getBoolean(PREVIEWS, d.previews),
             autoCaps = sp.getBoolean(AUTO_CAPS, d.autoCaps),
             doubleSpacePeriod = sp.getBoolean(DOUBLE_SPACE, d.doubleSpacePeriod),

@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.Settings as AndroidSettings
+import android.view.HapticFeedbackConstants
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import android.widget.Toast
@@ -360,7 +361,17 @@ class SetupActivity : Activity() {
         }
         screen.group(t(R.string.key_press)) {
             toggle(t(R.string.letter_bubble), p.previews) { put(Settings.PREVIEWS, it) }
-            toggle(t(R.string.vibration), p.vibrate) { put(Settings.VIBRATE, it) }
+            toggle(t(R.string.vibration), p.vibrate) {
+                put(Settings.VIBRATE, it)
+                fill()
+            }
+            if (p.vibrate) {
+                slider(t(R.string.vibration_strength), 0, Haptics.MAX, 1, p.vibratePower, { if (it == 0) t(R.string.as_in_the_system) else "$it" }) {
+                    sp.edit().putInt(Settings.VIBRATE_POWER, it).apply()
+                    // Próbka, żeby od razu było czuć wybraną siłę.
+                    window.decorView.let { v -> Haptics.buzz(v, HapticFeedbackConstants.KEYBOARD_TAP, it) }
+                }
+            }
             toggle(t(R.string.key_sound), p.sound) { put(Settings.SOUND, it) }
         }
         tryIt()

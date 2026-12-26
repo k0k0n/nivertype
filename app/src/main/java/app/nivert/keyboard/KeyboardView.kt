@@ -405,7 +405,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     }
 
     private fun buzz(type: Int) {
-        if (prefs.vibrate) performHapticFeedback(type)
+        if (prefs.vibrate) Haptics.buzz(this, type, prefs.vibratePower)
     }
 
     private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager

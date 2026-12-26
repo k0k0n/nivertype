@@ -57,6 +57,11 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
                 return a to s + if (before == "z" || before == "ze" || before in WITH && lean > -EVEN || before in BEING || lean > SURE) "ą" else "ę"
             }
         }
+        // „małą aktualizacje” -> „małą aktualizację”: przymiotnik na „-ą” nie łączy się z liczbą mnogą.
+        if (!keepB && b.length > 3 && b.endsWith("e") && a.endsWith("ą") && a !in LINKS && adjective(a.dropLast(1) + "a") && noun(b.dropLast(1) + "a")) {
+            val s = b.dropLast(1)
+            return a to s + if (before == "z" || before == "ze" || before in BEING) "ą" else "ę"
+        }
         // „bramkę zabezpieczająca” -> „bramkę zabezpieczającą”.
         if (!keepB && b.length > 5 && b.endsWith("ąca") && a.length > 3 && (a.endsWith("ę") || a.endsWith("ą")) && noun(a.dropLast(1) + "a") && adjective(b)) return a to b.dropLast(1) + "ą"
         if (keepA) return null

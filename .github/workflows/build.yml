@@ -99,7 +99,8 @@ jobs:
             android.permission.RECEIVE_BOOT_COMPLETED \
             android.permission.RECORD_AUDIO \
             android.permission.REQUEST_INSTALL_PACKAGES \
-            android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION | sort)
+            android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION \
+            android.permission.VIBRATE | sort)
           if [ "$GOT" != "$WANT" ]; then
             echo "APK ma inne uprawnienia niż oczekiwane:"; diff <(echo "$WANT") <(echo "$GOT"); exit 1
           fi

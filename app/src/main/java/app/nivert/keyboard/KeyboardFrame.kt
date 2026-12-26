@@ -27,6 +27,7 @@ class KeyboardFrame(ctx: Context, val keyboard: KeyboardView, private val onHand
     private val portrait = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
     private var hand = Hand.OFF
     private var vibrate = true
+    private var power = 0
     private var roundTop = false
     private val shape = Path()
     private val swap = SideButton(ctx)
@@ -62,12 +63,13 @@ class KeyboardFrame(ctx: Context, val keyboard: KeyboardView, private val onHand
     }
 
     private fun press(h: Hand) {
-        if (vibrate) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        if (vibrate) Haptics.buzz(this, HapticFeedbackConstants.KEYBOARD_TAP, power)
         onHand(h)
     }
 
     fun applySettings(p: Prefs) {
         vibrate = p.vibrate
+        power = p.vibratePower
         keyboard.applySettings(p)
         // Poziomo klawiatura bywa na całym ekranie, więc tam rogi zostają proste.
         if (roundTop != (p.roundTop && portrait)) {

@@ -57,6 +57,8 @@
     <string name="key_press">Key press</string>
     <string name="letter_bubble">Letter bubble</string>
     <string name="vibration">Vibration</string>
+    <string name="vibration_strength">Vibration strength</string>
+    <string name="as_in_the_system">As in the system</string>
     <string name="key_sound">Key sound</string>
     <string name="the_space_bar_takes_the">The space bar takes the room other keys don’t need.</string>
     <string name="left">Left</string>

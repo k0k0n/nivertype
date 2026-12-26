@@ -56,6 +56,8 @@
     <string name="key_press">Naciśnięcie klawisza</string>
     <string name="letter_bubble">Dymek z literą</string>
     <string name="vibration">Wibracja</string>
+    <string name="vibration_strength">Siła wibracji</string>
+    <string name="as_in_the_system">Jak w systemie</string>
     <string name="key_sound">Dźwięk klawiszy</string>
     <string name="the_space_bar_takes_the">Spacja zajmie miejsce, którego nie potrzebują inne klawisze.</string>
     <string name="left">Po lewej</string>

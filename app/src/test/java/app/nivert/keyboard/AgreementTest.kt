@@ -28,6 +28,8 @@ class AgreementTest {
     fun poprawia() {
         for ((typed, good) in listOf(
             "z moja aplikacja" to "z moją aplikacją",
+            "zróbmy małą aktualizacje" to "zróbmy małą aktualizację",
+            "masz taką aktualizacje" to "masz taką aktualizację",
             "z nowa aktualizacja" to "z nową aktualizacją",
             "pod kropla wody" to "pod kroplą wody",
             "środek jest za mgła" to "środek jest za mgłą",
