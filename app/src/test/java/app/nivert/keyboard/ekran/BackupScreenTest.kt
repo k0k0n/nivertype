@@ -117,7 +117,10 @@ class BackupScreenTest {
         a.zapisz("kopia_wczytana")
         assertEquals("inny\nDługa 5\\nKraków", plik("przypiete.txt").readText())
         assertEquals("zw\tzaraz wracam", plik("skroty.txt").readText())
-        // Działająca klawiatura widzi je od razu.
+        // Działająca klawiatura wczytuje je sama, bez restartu.
+        czekajAz("kopia w klawiaturze") {
+            (usluga.pole("clips") as Clips).items.size == 2 && (usluga.pole("user") as UserWords).count("klawisz") == 5
+        }
         assertEquals(
             listOf("inny", "Długa 5\nKraków"),
             (usluga.pole("clips") as Clips).items.map { it.text },

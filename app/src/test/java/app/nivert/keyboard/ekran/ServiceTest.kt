@@ -236,10 +236,9 @@ class ServiceTest : ServiceCase() {
         val u = s.pole("user") as UserWords
         u.learn("krzemulec")
         s.onFinishInput()
-        chwila()
+        czekajAz("spróbuje znowu") { u.dirty || padl != null }
         Thread.setDefaultUncaughtExceptionHandler(dawny)
         assertNull(padl)
-        assertTrue("spróbuje znowu", u.dirty)
         d.deleteRecursively()
         s.onFinishInput()
         val plik = File(app.noBackupFilesDir, "slowa_uzytkownika.txt")

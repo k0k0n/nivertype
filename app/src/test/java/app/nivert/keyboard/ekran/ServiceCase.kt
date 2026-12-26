@@ -64,6 +64,7 @@ abstract class ServiceCase {
         s = Robolectric.buildService(KeyboardService::class.java).create().get()
         // Usługa wczytuje słowniki w tle. Czekamy, żeby jej wątek nie podmienił ich w środku testu.
         czekajAz("słowniki") { pack.pole("fixer") != null && pack.pole("next") != null }
+        czekajAz("nauczone słowa") { (s.pole("loading") as Set<*>).isEmpty() }
         pack.ustaw("next", null)
         pack.ustaw("fixer", null)
         pack.ustaw("dict", dict)

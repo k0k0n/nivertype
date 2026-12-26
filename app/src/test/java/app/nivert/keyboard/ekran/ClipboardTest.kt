@@ -85,6 +85,8 @@ class ClipboardTest : ServiceCase() {
         assertEquals(1, clips().size)
         chwila()
         val nowa = Robolectric.buildService(KeyboardService::class.java).create()
+        // Plik czyta się w tle.
+        czekajAz("przypięte z pliku") { (nowa.get().pole("clips") as Clips).items.isNotEmpty() }
         assertEquals("Długa 5\nKraków", (nowa.get().pole("clips") as Clips).items.single().text)
         ustawienie(Settings.CLIPBOARD, false)
         assertEquals(1, clips().size)

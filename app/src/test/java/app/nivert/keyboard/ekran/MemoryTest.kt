@@ -45,7 +45,7 @@ class MemoryTest : ServiceCase() {
         // Zapis przed wczytaniem nie może zostawić w pliku samych nowych słów.
         k.onFinishInput()
         dysk.countDown()
-        czekajAz("pliki") { ShadowLooper.idleMainLooper(); !k.wczytuje() }
+        czekajAz("pliki") { !k.wczytuje() && (k.pole("clips") as app.nivert.keyboard.Clips).items.isNotEmpty() }
         assertEquals(listOf(4, 1, 0), listOf("krzemulec", "nowiutki", "zbedne").map(u::count))
         assertEquals(listOf("stary tekst"), (k.pole("clips") as app.nivert.keyboard.Clips).items.map { it.text })
         k.onFinishInput()
