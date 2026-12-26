@@ -36,6 +36,27 @@ class TypingTest : ServiceCase() {
     }
 
     @Test
+    fun cyfraWSrodkuSlowa() {
+        type("p9biera ")
+        assertEquals("pobiera ", t())
+        s.onBackspace(false)
+        assertEquals("p9biera", t())
+        type(" ")
+        assertEquals("p9biera ", t())
+        field(zwykle)
+        type("zr9bi3my ")
+        assertEquals("zr9bi3my ", t())
+        for (zostaje in listOf("mp3 ", "3d ", "b2b ", "covid19 ", "www.p9biera ", "jan@p9biera ", "a1b ")) {
+            field(zwykle)
+            type(zostaje)
+            assertEquals(zostaje, t())
+        }
+        field(zwykle)
+        type("Dzi3ń ")
+        assertEquals("Dzień ", t())
+    }
+
+    @Test
     fun spacje() {
         s.onSuggestion("island")
         type(",")

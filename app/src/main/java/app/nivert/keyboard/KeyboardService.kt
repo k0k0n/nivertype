@@ -1417,11 +1417,24 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val before = ic.getTextBeforeCursor(48, 0)
         val typed = Words.currentWord(before)
         follow(ic.getTextBeforeCursor(96, 0), typed)
+        // Przed adresami: cyfra przed końcówką słowa wygląda jak kawałek nazwy.
+        digitFix(before)?.let { return it }
         if (Words.inAddress(before, typed)) return null
         // Skrót ma pierwszeństwo i działa także przy wyłączonej autokorekcie.
         shortcut(typed)?.let { return typed to it }
         if (!correctOn() || typed == swipedWord) return null
         val fixed = correctWord(typed, before, deep = true) ?: return null
+        return typed to fixed
+    }
+
+    /** „p9biera” -> „pobiera”. Tylko gdy z literą spod cyfry wychodzi prawdziwe słowo, czasem po dodaniu ogonków. */
+    private fun digitFix(before: CharSequence?): Pair<String, String>? {
+        if (!correctOn()) return null
+        val (typed, meant) = Words.digitSlip(before) ?: return null
+        if (typed.lowercase() in kept) return null
+        val d = dict ?: return null
+        val accented = correctWord(meant, before, deep = false)?.takeIf { Words.fold(Words.lower(it)) == Words.fold(Words.lower(meant)) }
+        val fixed = accented ?: meant.takeIf { d.contains(it) || otherPack()?.dict?.contains(it) == true } ?: return null
         return typed to fixed
     }
 

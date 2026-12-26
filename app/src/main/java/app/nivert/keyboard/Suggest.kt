@@ -40,6 +40,23 @@ object Words {
         return before.subSequence(i, before.length).toString()
     }
 
+    /**
+     * „p9biera”: w środku słowa siedzi jedna cyfra z górnego rzędu, bo palec przytrzymał klawisz albo trafił wyżej.
+     * Zwraca (wpisane, to samo z literą spod cyfry). Cyfra na początku albo końcu („mp3”, „3d”) to nie pomyłka.
+     */
+    fun digitSlip(before: CharSequence?): Pair<String, String>? {
+        val tail = currentWord(before)
+        if (before == null || tail.isEmpty()) return null
+        val at = before.length - tail.length - 1
+        if (at < 1 || before[at] !in '0'..'9') return null
+        val head = currentWord(before.subSequence(0, at))
+        if (head.isEmpty() || head.length + tail.length < 3) return null
+        val start = at - head.length
+        if (start > 0 && !before[start - 1].isWhitespace() && before[start - 1] !in "(„\"«[") return null
+        val under = "qwertyuiop"[(before[at] - '1' + 10) % 10]
+        return "$head${before[at]}$tail" to "$head$under$tail"
+    }
+
     /** Reszta słowa za kursorem: "wo, i dalej" -> "wo". */
     fun wordAfter(after: CharSequence?): String {
         if (after == null) return ""

@@ -1,3 +1,9 @@
+# 1.2.11 (76)
+- Autokorekta poprawia cyfrę, która wpadła w środek słowa: „p9biera” zmienia się w „pobiera”.
+
+English:
+* Autocorrect fixes a digit typed inside a word: “p9biera” becomes “pobiera”.
+
 # 1.2.10 (75)
 - Ustawienia wyglądu i dźwięku nazywają się teraz „Wygląd, dźwięk i wibracje”, żeby siłę wibracji dało się od razu znaleźć.
 

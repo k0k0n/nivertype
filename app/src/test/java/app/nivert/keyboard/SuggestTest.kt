@@ -470,4 +470,13 @@ class SuggestTest {
         for (w in listOf("max", "śląskiego", "love", "brief", "content", "gamer")) assertNull(w, d.correct(w))
         assertEquals("VAT", d.correct("vat"))
     }
+
+    @Test
+    fun literaSpodCyfry() {
+        assertEquals("p9biera" to "pobiera", Words.digitSlip("strona p9biera"))
+        assertEquals("zu0a" to "zupa", Words.digitSlip("zu0a"))
+        assertEquals("ko4a" to "kora", Words.digitSlip("(ko4a"))
+        for (nie in listOf("mp3", "3d", "p99biera", "a.p9biera", "#p9ta", "p9a", "", "9")) assertNull(nie, Words.digitSlip(nie))
+    }
+
 }
