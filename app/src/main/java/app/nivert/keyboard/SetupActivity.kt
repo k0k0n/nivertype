@@ -45,7 +45,7 @@ class SetupActivity : Activity() {
     private var ready = false        // klawiatura włączona i wybrana
     private var updateShown = false
     private var popup: UpdatePopup? = null
-    private var direct = false       // otwarte od razu na podstronie (np. z ekranu aktualizacji)
+    private var direct: String? = null   // podstrona otwarta od razu (z aktualizacji albo przewodnika): Wstecz zamyka
     private var shownPage: String? = null
     private var busy = false
 
@@ -55,10 +55,11 @@ class SetupActivity : Activity() {
         screen = Screen(this)
         page = savedInstanceState?.getString("strona")
         query = savedInstanceState?.getString("szukaj").orEmpty()
-        direct = intent.getBooleanExtra(EXTRA_NEWS, false)
+        direct = if (intent.getBooleanExtra(EXTRA_NEWS, false)) SetupPage.NEWS.name
+        else intent.getStringExtra(EXTRA_PAGE)?.takeIf { name -> SetupPage.values().any { it.name == name } }
         val updated = savedInstanceState == null && justUpdated()
         if (savedInstanceState == null) when {
-            direct -> page = SetupPage.NEWS.name
+            direct != null -> page = direct
             intent.getBooleanExtra(EXTRA_MIC, false) -> page = SetupPage.VOICE.name
             intent.getBooleanExtra(EXTRA_SHOTS, false) -> page = SetupPage.CLIPBOARD.name
             // Lista zmian pokazuje się raz, po aktualizacji. Wstecz prowadzi do głównych Ustawień.
@@ -72,7 +73,12 @@ class SetupActivity : Activity() {
         // Klawiatura nie może sama zapytać o mikrofon: otwiera ten ekran z prośbą.
         if (intent.getBooleanExtra(EXTRA_MIC, false) && savedInstanceState == null) askMic()
         if (intent.getBooleanExtra(EXTRA_SHOTS, false) && savedInstanceState == null) askShots()
+        // Po świeżej instalacji na wierzch idzie przewodnik; lista ustawień czeka pod nim.
+        if (savedInstanceState == null && page == null) Guide.pending(this)?.let { openGuide(it) }
     }
+
+    private fun openGuide(from: GuideStep) =
+        startActivity(Intent(this, GuideActivity::class.java).putExtra(GuideActivity.EXTRA_STEP, from.name))
 
     /** Raz na otwarcie ustawień. Resztą zajmuje się ekran aktualizacji, bo internet ma tylko jego proces. */
     private fun offerUpdate() {
@@ -142,15 +148,17 @@ class SetupActivity : Activity() {
     }
 
     private fun back() {
-        if (direct && page == SetupPage.NEWS.name) return finish()
+        if (page != null && page == direct) return finish()
         page = parent(page ?: return)
         show()
     }
 
     private fun open(p: String) { page = p; show() }
 
-    private fun open(p: SetupPage) {
-        if (p == SetupPage.UPDATES) startActivity(Intent(this, OtaActivity::class.java)) else open(p.name)
+    private fun open(p: SetupPage) = when (p) {
+        SetupPage.UPDATES -> startActivity(Intent(this, OtaActivity::class.java))
+        SetupPage.GUIDE -> openGuide(GuideStep.WELCOME)
+        else -> open(p.name)
     }
 
     private fun depth(p: String?): Int = if (p == null) 0 else 1 + depth(parent(p))
@@ -196,7 +204,7 @@ class SetupActivity : Activity() {
             SetupPage.SETUP -> setupPage()
             SetupPage.ABOUT -> aboutPage()
             SetupPage.NEWS -> newsPage()
-            SetupPage.UPDATES -> Unit   // osobny ekran, patrz open()
+            SetupPage.GUIDE, SetupPage.UPDATES -> Unit   // osobne ekrany, patrz open()
         }
     }
 
@@ -257,6 +265,7 @@ class SetupActivity : Activity() {
         }
         screen.group(icons = true) {
             if (ready) pageRow(SetupPage.SETUP, t(R.string.selected))
+            pageRow(SetupPage.GUIDE)
             pageRow(SetupPage.ABOUT)
         }
         screen.note(t(R.string.nivertype_private_keyboard_never_sends))
@@ -275,6 +284,7 @@ class SetupActivity : Activity() {
         SetupPage.LEARNED -> Glyph.BOOK
         SetupPage.BACKUP -> Glyph.BACKUP
         SetupPage.SETUP -> Glyph.KEYBOARD
+        SetupPage.GUIDE -> Glyph.FLAG
         SetupPage.ABOUT -> Glyph.INFO
         SetupPage.NEWS -> Glyph.SPARK
         SetupPage.UPDATES -> Glyph.UPDATE
@@ -985,8 +995,10 @@ class SetupActivity : Activity() {
     }
 
     companion object {
-        private const val NOTIFY = "android.permission.POST_NOTIFICATIONS"
-        private const val NOTIFY_ASKED = "pytano_o_powiadomienia"
+        const val NOTIFY = "android.permission.POST_NOTIFICATIONS"
+        const val NOTIFY_ASKED = "pytano_o_powiadomienia"
+        /** Nazwa [SetupPage], którą otworzyć od razu (z przewodnika). */
+        const val EXTRA_PAGE = "strona_start"
         const val EXTRA_MIC = "mikrofon"
         /** Prośba o folder ze zrzutami (z karty w schowku). */
         const val EXTRA_SHOTS = "zrzuty"

@@ -17,6 +17,7 @@ enum class SetupPage(private val titleId: Int, private val keywordsId: Int) {
     LEARNED(R.string.learned_words_2, R.string.learn_new_words_pairs_remembered),
     BACKUP(R.string.data_backup, R.string.backup_password_save_load_file),
     SETUP(R.string.system_keyboard, R.string.turn_on_enable_select_default),
+    GUIDE(R.string.guide_title, R.string.guide_keywords),
     ABOUT(R.string.about, R.string.privacy_licenses_dictionary_default_settings),
     NEWS(R.string.whats_new, R.string.changes_list_version_news_changelog),
     UPDATES(R.string.updates, R.string.ota_version_update_install_github);

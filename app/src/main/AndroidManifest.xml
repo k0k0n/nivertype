@@ -25,6 +25,8 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <!-- Przewodnik nie proponuje Nivert komuś, kto go już ma. -->
+        <package android:name="app.nivert.launcher" />
     </queries>
 
     <application
@@ -45,6 +47,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".GuideActivity"
+            android:exported="false"
+            android:label="@string/guide_title"
+            android:theme="@style/Przewodnik"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
 
         <service
             android:name=".KeyboardService"

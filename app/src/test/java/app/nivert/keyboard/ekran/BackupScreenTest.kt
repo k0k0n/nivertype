@@ -16,6 +16,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import org.robolectric.shadows.ShadowLooper
 import app.nivert.keyboard.Clips
+import app.nivert.keyboard.Guide
 import app.nivert.keyboard.KeyboardService
 import app.nivert.keyboard.SetupActivity
 import app.nivert.keyboard.UserWords
@@ -75,6 +76,7 @@ class BackupScreenTest {
         r.registerOutputStream(uri, zapisane)
         r.registerInputStreamSupplier(uri) { zapisane.toByteArray().inputStream() }
         val usluga = Robolectric.buildService(KeyboardService::class.java).create().get()
+        Guide.done(app)   // inaczej pierwszym otwartym ekranem byłby przewodnik
         a = otworz()
         a.kliknij("Kopia danych")
 

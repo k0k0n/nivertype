@@ -53,7 +53,8 @@ class SettingsScreenTest {
         a.zapisz("ustawienia_lista")
         val root = a.teksty()
         for (p in SetupPage.values()) {
-            if (p == SetupPage.UPDATES || p == SetupPage.NEWS || p == SetupPage.SETUP) continue
+            // Aktualizacje i przewodnik to osobne ekrany.
+            if (p == SetupPage.UPDATES || p == SetupPage.NEWS || p == SetupPage.SETUP || p == SetupPage.GUIDE) continue
             a.kliknij(p.title)
             ms(600)
             a.uloz()

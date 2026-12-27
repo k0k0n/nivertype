@@ -11,4 +11,15 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
+    <!-- Przewodnik: zawsze ciemny, jak w Nivert. -->
+    <style name="Przewodnik" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0B1020</item>
+        <item name="android:colorAccent">#8BE9FF</item>
+        <item name="android:colorControlActivated">#8BE9FF</item>
+        <item name="android:textColorHighlight">#558BE9FF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
 </resources>

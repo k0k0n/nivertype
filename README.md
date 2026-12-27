@@ -42,7 +42,7 @@ Android 10 or newer.
 
 1. Download `nivertype-….apk` from the [latest release](https://github.com/k0k0n/nivertype/releases/latest).
 2. Open it and allow your browser or file manager to install apps.
-3. Open **Nivertype** and follow the first steps: turn the keyboard on and select it.
+3. Open **Nivertype**. A short guide walks you through turning the keyboard on, selecting it and trying it out. You can open it again in Settings → Guide.
 
 Later versions appear in the app's update settings. The keyboard checks every few hours, downloads on Wi-Fi and shows a notification. You can turn each of these off.
 

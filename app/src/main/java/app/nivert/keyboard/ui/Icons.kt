@@ -32,6 +32,10 @@ enum class Glyph(internal val draw: Path.() -> Unit) {
     UPDATE({ arc(4f, 4f, 20f, 20f, -60f, 300f); line(12f, 8f, 12f, 15.5f, 9f, 12.5f); line(12f, 15.5f, 15f, 12.5f) }),
     SEARCH({ circle(10.5f, 10.5f, 6.5f); line(15.3f, 15.3f, 20.5f, 20.5f) }),
     CLOSE({ line(5f, 5f, 19f, 19f); line(19f, 5f, 5f, 19f) }),
+    CHECK({ line(5f, 12.5f, 10f, 17.5f, 19f, 7.5f) }),
+    LOCK({ box(5.5f, 10.5f, 18.5f, 20.5f, 3f); line(8.5f, 10.5f, 8.5f, 8f); arc(8.5f, 4f, 15.5f, 12f, 180f, 180f); line(15.5f, 8f, 15.5f, 10.5f) }),
+    FLAG({ line(6f, 21f, 6f, 4.5f); line(6f, 4.5f, 18.5f, 4.5f, 15f, 9f, 18.5f, 13.5f, 6f, 13.5f) }),
+    HOME({ line(3.5f, 11.5f, 12f, 4f, 20.5f, 11.5f); line(6f, 10f, 6f, 20f, 18f, 20f); line(18f, 20f, 18f, 10f) }),
 }
 
 private fun Path.line(vararg p: Float) {

@@ -1,3 +1,9 @@
+# 1.2.12 (77)
+- Nowe: przewodnik na start. Prowadzi przez włączenie i wybranie klawiatury, pozwala ją wypróbować i ustawić po swojemu. Wrócisz do niego w Ustawieniach → Przewodnik.
+
+English:
+* New: a getting started guide. It walks you through turning the keyboard on and selecting it, lets you try it out and set it up. Open it again in Settings → Guide.
+
 # 1.2.11 (76)
 - Autokorekta poprawia cyfrę, która wpadła w środek słowa: „p9biera” zmienia się w „pobiera”.
 
