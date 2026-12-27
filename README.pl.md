@@ -28,7 +28,7 @@ Od autora launchera [Nivert](https://github.com/k0k0n/nivert).
 ## Instalacja
 Android 10 lub nowszy.
 
-1. Pobierz plik `nivertype-….apk` z [ostatniego wydania](https://github.com/k0k0n/nivertype/releases/latest).
+1. Pobierz plik `Nivertype.apk` z [ostatniego wydania](https://github.com/k0k0n/nivertype/releases/latest).
 2. Otwórz go i pozwól przeglądarce albo menedżerowi plików instalować aplikacje.
 3. Otwórz **Nivertype** i przejdź „Pierwsze kroki”: włącz klawiaturę i wybierz ją.
 
@@ -48,7 +48,7 @@ Załóż [zgłoszenie](https://github.com/k0k0n/nivertype/issues/new/choose) i p
 Zgłoszenia są publiczne, więc zasłoń na zrzutach prywatne rzeczy.
 
 ## Dla programistów
-Kotlin bez Compose, rysowanie na `Canvas`, `minSdk 29`, `targetSdk 35`, Java 17.
+Kotlin bez Compose, rysowanie na `Canvas`, `minSdk 29`, `targetSdk 36`, Java 17.
 
 ```bash
 ./gradlew :app:testDebugUnitTest   # logika i klikanie po klawiaturze bez telefonu

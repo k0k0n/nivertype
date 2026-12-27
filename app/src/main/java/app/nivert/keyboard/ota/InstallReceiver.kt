@@ -22,8 +22,13 @@ class InstallReceiver : BroadcastReceiver() {
                 @Suppress("DEPRECATION")
                 val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                if (OtaActivity.visible) ctx.startActivity(confirm)
-                else notify(ctx, t(R.string.new_keyboard_version, v), t(R.string.tap_to_install), confirm)
+                val shown = OtaActivity.visible && try {
+                    ctx.startActivity(confirm)
+                    true
+                } catch (e: Exception) {
+                    false   // System nie pozwolił otworzyć okna: zostaje powiadomienie.
+                }
+                if (!shown) notify(ctx, t(R.string.new_keyboard_version, v), t(R.string.tap_to_install), confirm)
             }
             PackageInstaller.STATUS_SUCCESS -> {
                 Ota.schedule(ctx)

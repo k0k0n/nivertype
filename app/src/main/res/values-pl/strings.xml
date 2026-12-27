@@ -469,4 +469,5 @@
     <string name="lesson_end">To już wszystko</string>
     <string name="lesson_end_text">Ćwiczenia powtórzysz w każdej chwili w ustawieniach klawiatury, pod „%1$s”.</string>
     <string name="guide_practice">Pokaż mi, jak to działa</string>
+    <string name="could_not_open_this_screen">Tego ekranu nie da się otworzyć na tym telefonie</string>
 </resources>

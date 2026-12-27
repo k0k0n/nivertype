@@ -423,7 +423,7 @@ class SetupActivity : Activity() {
             toggle(t(R.string.remember_recent_emoji), p.recentEmoji) { put(Settings.RECENT_EMOJI, it) }
             action(t(R.string.clear_recent_emoji), danger = true) {
                 screen.confirm(t(R.string.clear_recent_emoji_2), null, t(R.string.clear)) {
-                    File(noBackupFilesDir, Settings.RECENT_FILE).delete()
+                    DataFiles.delete(File(noBackupFilesDir, Settings.RECENT_FILE))
                     sp.edit().putLong(Settings.CLEAR_EMOJI, System.currentTimeMillis()).apply()
                 }
             }
@@ -463,7 +463,7 @@ class SetupActivity : Activity() {
             pins = info(t(R.string.pinned_texts), pinnedCount().toString())
             action(t(R.string.delete_pinned_texts), danger = true) {
                 screen.confirm(t(R.string.delete_all_pinned_texts), t(R.string.this_cant_be_undone), t(R.string.delete_texts)) {
-                    File(noBackupFilesDir, Settings.PINS_FILE).delete()
+                    DataFiles.delete(File(noBackupFilesDir, Settings.PINS_FILE))
                     sp.edit().putLong(Settings.CLEAR_PINS, System.currentTimeMillis()).apply()
                     pins.text = "0"
                 }
@@ -545,7 +545,7 @@ class SetupActivity : Activity() {
             count = nav(t(R.string.learned_words), learnedCount().toString()) { open(WORDS) }
             action(t(R.string.delete_learned_words), danger = true) {
                 screen.confirm(t(R.string.delete_all_learned_words), t(R.string.this_cant_be_undone), t(R.string.delete_words)) {
-                    File(noBackupFilesDir, Settings.WORDS_FILE).delete()
+                    DataFiles.delete(File(noBackupFilesDir, Settings.WORDS_FILE))
                     sp.edit().putLong(Settings.CLEAR_WORDS, System.currentTimeMillis()).apply()
                     count.text = "0"
                 }
@@ -560,7 +560,7 @@ class SetupActivity : Activity() {
             pairs = nav(t(R.string.learned_pairs), learnedPairs().toString()) { open(PAIRS) }
             action(t(R.string.delete_learned_pairs), danger = true) {
                 screen.confirm(t(R.string.delete_all_learned_pairs), t(R.string.this_cant_be_undone), t(R.string.delete_pairs)) {
-                    for (l in Lang.values()) File(noBackupFilesDir, l.learnedPairs).delete()
+                    for (l in Lang.values()) DataFiles.delete(File(noBackupFilesDir, l.learnedPairs))
                     sp.edit().putLong(Settings.CLEAR_PAIRS, System.currentTimeMillis()).apply()
                     pairs.text = "0"
                 }
@@ -574,9 +574,7 @@ class SetupActivity : Activity() {
     private fun wordsPage() = learnedList(t(R.string.learned_words), t(R.string.word_will_be_forgotten)) {
         UserWords.parse(read(Settings.WORDS_FILE)).all().map { (w, n) ->
             Item(w, if (n < UserWords.MIN_USES) t(R.string.used_once_not_suggested) else null) {
-                val words = UserWords.parse(read(Settings.WORDS_FILE))
-                words.forget(w)
-                write(Settings.WORDS_FILE, words.serialize())
+                DataFiles.change(File(noBackupFilesDir, Settings.WORDS_FILE)) { UserWords.parse(it).apply { forget(w) }.serialize() }
                 Learned.onForgetWord?.invoke(w)
             }
         }
@@ -586,9 +584,7 @@ class SetupActivity : Activity() {
         Lang.values().flatMap { l ->
             UserPairs.parse(read(l.learnedPairs)).all().map { (a, b, n) ->
                 Item("$a $b", if (n < UserPairs.MIN_USES) t(R.string.used_once_not_suggested) else null) {
-                    val pairs = UserPairs.parse(read(l.learnedPairs))
-                    pairs.forget(a, b)
-                    write(l.learnedPairs, pairs.serialize())
+                    DataFiles.change(File(noBackupFilesDir, l.learnedPairs)) { UserPairs.parse(it).apply { forget(a, b) }.serialize() }
                     Learned.onForgetPair?.invoke(l, a, b)
                 }
             }
@@ -643,7 +639,7 @@ class SetupActivity : Activity() {
     }
 
     private fun Rows.setupRows() {
-        enabledValue = nav(t(R.string.turn_on_the_keyboard)) { startActivity(Intent(AndroidSettings.ACTION_INPUT_METHOD_SETTINGS)) }
+        enabledValue = nav(t(R.string.turn_on_the_keyboard)) { openScreen(Intent(AndroidSettings.ACTION_INPUT_METHOD_SETTINGS)) }
         selectedValue = nav(t(R.string.select_the_keyboard)) {
             getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
         }
@@ -790,10 +786,7 @@ class SetupActivity : Activity() {
     private fun read(name: String) = File(noBackupFilesDir, name).let { if (it.exists()) it.readText() else "" }
 
     private fun write(name: String, text: String) {
-        val f = File(noBackupFilesDir, name)
-        val tmp = File(f.path + ".tmp")
-        tmp.writeText(text)
-        if (!tmp.renameTo(f)) throw IOException()
+        DataFiles.write(File(noBackupFilesDir, name), text)
     }
 
     private fun currentData() = BackupData(
@@ -915,10 +908,9 @@ class SetupActivity : Activity() {
         }
     }
 
-    private fun restore(uri: Uri, password: String) = work(t(R.string.decrypting), {
-        Backup.decrypt(readLimited(uri), password)
-    }) { r ->
-        val saved = r.mapCatching { from ->
+    /** Dokłada kopię do plików i mówi klawiaturze, żeby je przeczytała. Zwraca, ile czego doszło. */
+    private fun mergeIn(from: BackupData): List<Int> = DataFiles.restore {
+        try {
             val before = currentData()
             val after = before.merge(from)
             write(Settings.WORDS_FILE, after.words)
@@ -926,9 +918,16 @@ class SetupActivity : Activity() {
             write(Lang.EN.learnedPairs, after.pairsEn)
             write(Settings.SHORTCUTS_FILE, after.shortcuts)
             write(Settings.PINS_FILE, after.pins)
-            sp.edit().putLong(Settings.RESTORED, System.currentTimeMillis()).apply()
             after.counts().zip(before.counts()) { a, b -> maxOf(0, a - b) }
+        } finally {
+            // Także po błędzie: bez tego klawiatura czekałaby z zapisem na wieść o kopii.
+            sp.edit().putLong(Settings.RESTORED, System.currentTimeMillis()).apply()
         }
+    }
+
+    private fun restore(uri: Uri, password: String) = work(t(R.string.decrypting), {
+        mergeIn(Backup.decrypt(readLimited(uri), password))
+    }) { saved ->
         saved.onSuccess { (words, pairs, shortcuts, pins) ->
             page = SetupPage.BACKUP.name
             show()

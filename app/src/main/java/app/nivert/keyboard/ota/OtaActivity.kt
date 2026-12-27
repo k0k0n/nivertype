@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.provider.Settings
 import app.nivert.keyboard.R
 import app.nivert.keyboard.SetupActivity
+import app.nivert.keyboard.openScreen
 import app.nivert.keyboard.t
 import app.nivert.keyboard.ui.Screen
 
@@ -70,7 +71,7 @@ class OtaActivity : Activity() {
         if (!notifies || !installs) s.group {
             if (!notifies) action(t(R.string.turn_on_update_notifications)) { askNotify() }
             if (!installs) action(t(R.string.allow_installing_updates)) {
-                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+                openScreen(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
             }
         }
 
@@ -101,7 +102,7 @@ class OtaActivity : Activity() {
         val asked = ota.notifyOffered
         ota.notifyOffered = true
         if (missing && (!asked || shouldShowRequestPermissionRationale(NOTIFY))) requestPermissions(arrayOf(NOTIFY), 1)
-        else startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        else openScreen(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

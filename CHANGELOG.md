@@ -7,10 +7,18 @@ Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsk
 ## 1.2.17 (82)
 
 - Updates on Android 10: the keyboard no longer rejects a good file because of its signature. From 1.2.16 and older, update there once by hand, with the file from the website.
+- Data backup: loading it while you type no longer loses words or pinned texts.
+- Settings in landscape no longer slide under the camera.
+- Update downloads handle several redirects, and if the install window can’t open, a notification stays.
+- If your phone does not have a settings screen, the app tells you instead of closing.
 
 **Polski**
 
 - Aktualizacje na Androidzie 10: klawiatura nie odrzuca już dobrego pliku z powodu podpisu. Z wersji 1.2.16 i starszych trzeba tam zaktualizować się raz ręcznie, plikiem ze strony.
+- Kopia danych: wczytanie jej podczas pisania nie zgubi już słów ani przypiętych tekstów.
+- Ustawienia w poziomie nie wchodzą pod aparat.
+- Pobieranie aktualizacji radzi sobie z kilkoma przekierowaniami, a gdy okno instalacji się nie otworzy, zostaje powiadomienie.
+- Gdy telefon nie ma jakiegoś ekranu ustawień, aplikacja o tym mówi, zamiast się zamknąć.
 
 ## 1.2.16 (81) – 2026-12-27
 

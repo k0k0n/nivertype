@@ -156,9 +156,11 @@ class Ota(
         try {
             c.setRequestProperty("Accept", "application/octet-stream")
             var code = c.responseCode
-            if (code in 300..399) {
-                // GitHub przekierowuje na swój serwer plików. Sprawdzamy adres, zanim tam pójdziemy.
-                val loc = c.getHeaderField("Location") ?: throw IOException(t(R.string.github_didnt_return_the_file))
+            var hops = 0
+            while (code in 300..399 && hops++ < MAX_HOPS) {
+                // GitHub przekierowuje na swój serwer plików. Sprawdzamy każdy adres, zanim tam pójdziemy.
+                val next = c.getHeaderField("Location") ?: throw IOException(t(R.string.github_didnt_return_the_file))
+                val loc = URL(c.url, next).toString()
                 if (!Release.allowedDownload(loc)) throw Rejected(t(R.string.unknown_download_address_stopping))
                 c.disconnect()
                 c = plain(loc)
@@ -287,6 +289,7 @@ class Ota(
     companion object {
         const val PREFS = "ota"
         private const val TIMEOUT = 20_000
+        private const val MAX_HOPS = 5
         private const val JOB_ID = 7001
         private const val WAITING = "nowa_wersja.txt"
         private const val ANSWER = "ostatnie_wydanie.txt"

@@ -2,6 +2,7 @@ package app.nivert.keyboard.ekran
 
 import android.content.ComponentCallbacks2
 import android.view.inputmethod.InputMethodSubtype
+import app.nivert.keyboard.DataFiles
 import app.nivert.keyboard.KeyboardService
 import app.nivert.keyboard.Lang
 import app.nivert.keyboard.RecentEmoji
@@ -80,6 +81,46 @@ class MemoryTest : ServiceCase() {
         k.onFinishInput()
         czekajAz("zapis") { "nowiutki" in slowa.readText() && "klawisz\t5" in slowa.readText() && "jutra" in pary.readText() }
         k.onDestroy()
+    }
+
+    /** Kopia zapisana w tle, a klawiatura jeszcze o niej nie wie i właśnie coś zapisuje. */
+    @Test
+    fun zapisNieNadpisujeKopii() {
+        val slowa = plik("slowa_uzytkownika.txt")
+        val przypiete = plik(Settings.PINS_FILE)
+        val u = s.pole("user") as UserWords
+        val clips = s.pole("clips") as app.nivert.keyboard.Clips
+        czekajAz("start") { !s.wczytuje() }
+        u.learn("nowiutki")
+        DataFiles.restore {
+            DataFiles.write(slowa, "klawisz\t5")
+            DataFiles.write(przypiete, "z kopii")
+        }
+        s.onFinishInput()
+        clips.loadPins("świeżo przypięte")
+        s.wywolaj("savePins")
+        chwila()
+        assertEquals("klawisz\t5", slowa.readText())
+        assertEquals("z kopii", przypiete.readText())
+        Settings.prefs(app).edit().putLong(Settings.RESTORED, 7).commit()
+        czekajAz("kopia") { !s.wczytuje() && u.count("klawisz") == 5 && clips.items.size == 2 }
+        assertEquals(1, u.count("nowiutki"))
+        s.onFinishInput()
+        czekajAz("zapis") { "nowiutki" in slowa.readText() && "klawisz\t5" in slowa.readText() && przypiete.readText() == "świeżo przypięte\nz kopii" }
+    }
+
+    /** Usługa i ustawienia piszą naraz: w pliku jest zawsze jedna cała wersja. */
+    @Test
+    fun dwaWatkiNiePsujaPliku() {
+        val f = plik("wyscig.txt")
+        val wersje = listOf("a", "b").map { it.repeat(20_000) }
+        val bledy = java.util.concurrent.atomic.AtomicInteger()
+        wersje.map { w ->
+            kotlin.concurrent.thread {
+                repeat(200) { if (runCatching { DataFiles.write(f, w) }.isFailure || f.readText() !in wersje) bledy.incrementAndGet() }
+            }
+        }.forEach { it.join() }
+        assertEquals(0, bledy.get())
     }
 
     @Test

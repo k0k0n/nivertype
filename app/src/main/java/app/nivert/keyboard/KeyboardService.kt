@@ -166,11 +166,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         if (key == Settings.RESTORED) {
             // Ustawienia już połączyły kopię z plikami. Dokładamy to, czego klawiatura nauczyła się od ostatniego zapisu.
             // Do tych samych list, a nie do nowych: wyczyszczone w tym czasie nie wrócą, a dopisane nie przepadną.
+            known = DataFiles.round
             val words = user
-            read(userFile, { t -> UserWords.parse(t) }, { loading -= words }) { words.merge(it); refreshSuggestions() }
+            bring(words, userFile, { t -> UserWords.parse(t) }) { words.merge(it); refreshSuggestions() }
             for (p in packs.values) {
                 val pairs = p.pairs
-                read(pairsFile(p.lang), { t -> UserPairs.parse(t) }, { loading -= pairs }) { pairs.merge(it) }
+                bring(pairs, pairsFile(p.lang), { t -> UserPairs.parse(t) }) { pairs.merge(it) }
             }
             loadPins(instead = true)
             loadShortcuts()
@@ -196,6 +197,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         sp = Settings.prefs(this)
         prefs = Settings.load(sp)
         sp.registerOnSharedPreferenceChangeListener(onPrefs)
+        // Dopiero teraz: o każdej późniejszej kopii powie już nasłuch.
+        known = DataFiles.round
         Learned.onForgetWord = { user.forget(it); saveWords() }
         Learned.onForgetPair = { l, a, b -> packs[l]?.pairs?.forget(a, b); saveWords() }
         val words = user
@@ -219,6 +222,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     // Magazyny, na których plik jeszcze czekamy. Zapis przed wczytaniem skasowałby to, co było w pliku.
     private val loading = HashSet<Any>()
+    // Po jednym wpisie na odczyt: kopia wczytana tuż po starcie czeka na ten sam magazyn drugi raz.
+    private val waiting = ArrayList<Any>()
+
+    /** Ostatnia kopia, o której wiemy, patrz [DataFiles.round]. */
+    private var known = 0
 
     /** Czyta plik poza głównym wątkiem, w kolejce z zapisami. [put] dostaje wynik w głównym wątku. */
     private fun <T> read(f: File, parse: (String) -> T, done: () -> Unit = {}, put: (T) -> Unit) {
@@ -235,18 +243,23 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     private fun <T> bring(store: Any, f: File, parse: (String) -> T, put: (T) -> Unit) {
         loading += store
-        read(f, parse, { loading -= store }, put)
+        waiting += store
+        read(f, parse, { waiting.remove(store); if (store !in waiting) loading -= store }, put)
     }
 
     // Rośnie przy kasowaniu przypiętych: spóźniony odczyt ich nie przywróci.
     private var pinsRound = 0
+
+    /** Zapis przypiętych minął się z kopią: są tylko w pamięci i nie wolno ich zastąpić plikiem. */
+    private var pinsUnsaved = false
 
     /** [instead]: przypięte z pliku zastępują te w pamięci (po wczytaniu kopii). */
     private fun loadPins(instead: Boolean) {
         val round = pinsRound
         read(pinsFile, { it }) {
             if (round != pinsRound) return@read
-            if (instead) clips.clearPins()
+            if (instead && !pinsUnsaved) clips.clearPins()
+            pinsUnsaved = false
             val before = clips.pins
             clips.loadPins(it)
             // Ktoś przypiął coś, zanim plik się wczytał, i zapisał samo to jedno.
@@ -981,7 +994,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private fun savePins() {
         if (clips.pins == 0) { erase(pinsFile); return }
         // Brak miejsca: tekst zostaje przypięty do zamknięcia klawiatury.
-        save(pinsFile, clips.serializePins()) {}
+        save(pinsFile, clips.serializePins()) { pinsUnsaved = true }
     }
 
     override fun onClipClear() { clips.clear(); showClips() }
@@ -1712,17 +1725,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         view?.setRecentEmoji(recent.items)
     }
 
-    // Zapisy po kolei: dwa naraz mogłyby pisać do tego samego pliku tymczasowego.
+    // Zapisy po kolei: późniejszy ma wygrać z wcześniejszym.
     private val disk = Executors.newSingleThreadExecutor()
 
-    /** Najpierw do pliku tymczasowego, żeby przerwany zapis nie zepsuł listy. */
     private fun save(f: File, text: String, failed: () -> Unit) {
         if (disk.isShutdown) return
+        val seen = known
         disk.execute {
             try {
-                val tmp = File(f.path + ".tmp")
-                tmp.writeText(text)
-                if (!tmp.renameTo(f)) main.post(failed)
+                if (!DataFiles.write(f, text, seen)) main.post(failed)
             } catch (e: java.io.IOException) {
                 main.post(failed)   // np. brak miejsca: spróbujemy przy następnym polu
             }
@@ -1731,8 +1742,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     /** Kasowanie też w kolejce: wcześniej zlecony zapis nie może przywrócić wyczyszczonej listy. */
     private fun erase(f: File) {
-        f.delete()
-        if (!disk.isShutdown) disk.execute { f.delete() }
+        val seen = known
+        DataFiles.delete(f, seen)
+        if (!disk.isShutdown) disk.execute { DataFiles.delete(f, seen) }
     }
 
     private fun saveWords() {

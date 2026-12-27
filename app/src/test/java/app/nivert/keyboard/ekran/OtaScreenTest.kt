@@ -335,6 +335,83 @@ class OtaScreenTest {
         sprawdz("zerwane", pobierz(302, serwer, zerwane = true), false, 2)
     }
 
+    /** Kilka przekierowań po kolei, także względnych, i każdy adres sprawdzony. */
+    @Test
+    fun lancuchPrzekierowan() {
+        val a = "https://objects.githubusercontent.com/jeden"
+        val koniec = "https://release-assets.githubusercontent.com/plik"
+        fun idz(vararg cele: String): Pair<Boolean, List<String>> {
+            val adresy = ArrayList<String>()
+            val ota = Ota(app) { adres ->
+                val cel = cele.getOrNull(adresy.size)
+                adresy += adres
+                object : java.net.HttpURLConnection(java.net.URL(adres)) {
+                    override fun getResponseCode() = if (cel != null) 302 else 200
+                    override fun getHeaderField(n: String?) = if (n == "Location") cel else null
+                    override fun getInputStream() = ByteArray(100).inputStream()
+                    override fun connect() {}
+                    override fun disconnect() {}
+                    override fun usingProxy() = false
+                }
+            }
+            val udane = runCatching { ota.download(Asset(5, "nivertype-999.apk", 999, 100)) }.isSuccess
+            return udane to adresy.drop(1)
+        }
+        assertEquals(true to listOf(a, "https://objects.githubusercontent.com/dwa", koniec), idz(a, "/dwa", koniec))
+        assertEquals("obcy adres w środku", false to listOf(a), idz(a, "https://example.com/plik", koniec))
+        assertEquals("bez szyfrowania", false to listOf(a), idz(a, "http://objects.githubusercontent.com/plik"))
+        val (udane, adresy) = idz(*Array(20) { a })
+        assertFalse(udane)
+        assertEquals("bez końca", 5, adresy.size)
+    }
+
+    /** Okno instalacji się nie otworzyło: zostaje powiadomienie. */
+    @Test
+    fun zablokowaneOknoZostawiaPowiadomienie() {
+        val nm = shadowOf(app.getSystemService(NotificationManager::class.java))
+        val pytanie = Intent().putExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_PENDING_USER_ACTION)
+            .putExtra(InstallReceiver.EXTRA_VERSION, 999L).putExtra(Intent.EXTRA_INTENT, Intent("potwierdz"))
+        karta(Stage.INSTALLING)
+        assertTrue(OtaActivity.visible)
+        InstallReceiver().onReceive(app, pytanie)
+        assertEquals("okno wystarcza", 0, nm.size())
+        InstallReceiver().onReceive(object : android.content.ContextWrapper(app) {
+            override fun startActivity(i: Intent) = throw SecurityException()
+        }, pytanie)
+        assertEquals(1, nm.size())
+        assertEquals("potwierdz", shadowOf(nm.allNotifications[0].contentIntent).savedIntent.action)
+    }
+
+    @Test
+    fun brakEkranuSystemuNieZamykaAplikacji() {
+        shadowOf(app.packageManager).setCanRequestPackageInstalls(false)
+        val a = karta(Stage.AVAILABLE)
+        shadowOf(app).checkActivities(true)
+        a.kliknij("Zezwól na instalowanie aktualizacji")
+        assertEquals(app.getString(R.string.could_not_open_this_screen), org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+    }
+
+    /** W poziomie aparat jest z boku: treść i przyciski zostają obok niego. */
+    @Test
+    @Config(qualifiers = POZIOMO)
+    fun wPoziomieObokAparatu() {
+        val a = karta(Stage.AVAILABLE)
+        val okno = a.window.decorView
+        okno.uloz(2340, 1080)
+        fun zAparatem(lewo: Int): Int {
+            okno.dispatchApplyWindowInsets(
+                android.view.WindowInsets.Builder()
+                    .setInsets(android.view.WindowInsets.Type.displayCutout(), android.graphics.Insets.of(lewo, 0, 0, 0)).build(),
+            )
+            okno.uloz(2340, 1080)
+            val gdzie = IntArray(2)
+            okno.wszystkie().first { it.contentDescription == app.getString(R.string.back) }.getLocationInWindow(gdzie)
+            return gdzie[0]
+        }
+        val bez = zAparatem(0)
+        assertEquals(bez + 120, zAparatem(120))
+    }
+
     @Test
     fun uszkodzonaOdpowiedzPytaOCalosc() {
         File(app.noBackupFilesDir, "ostatnie_wydanie.txt").writeText("\"999\"\n{")

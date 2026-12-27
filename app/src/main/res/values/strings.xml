@@ -470,4 +470,5 @@
     <string name="lesson_end">That’s all</string>
     <string name="lesson_end_text">You can repeat these exercises at any time in the keyboard settings, under “%1$s”.</string>
     <string name="guide_practice">Show me how it works</string>
+    <string name="could_not_open_this_screen">This screen can’t be opened on this phone</string>
 </resources>

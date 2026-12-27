@@ -379,15 +379,16 @@ class Screen(private val act: Activity) {
         root.addView(all, FrameLayout.LayoutParams(-1, -1))
         root.setOnApplyWindowInsetsListener { _, ins ->
             var keyboard = 0
-            val (top, bottom) = if (Build.VERSION.SDK_INT >= 30) {
+            val (left, top, right, bottom) = if (Build.VERSION.SDK_INT >= 30) {
                 keyboard = ins.getInsets(WindowInsets.Type.ime()).bottom
-                val b = ins.getInsets(WindowInsets.Type.systemBars())
-                b.top to b.bottom
+                // Z wycięciem na aparat: w poziomie jest z boku.
+                val b = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                intArrayOf(b.left, b.top, b.right, b.bottom)
             } else {
                 @Suppress("DEPRECATION")
-                ins.systemWindowInsetTop to ins.systemWindowInsetBottom
+                intArrayOf(ins.systemWindowInsetLeft, ins.systemWindowInsetTop, ins.systemWindowInsetRight, ins.systemWindowInsetBottom)
             }
-            all.setPadding(0, top, 0, keyboard)
+            all.setPadding(left, top, right, keyboard)
             column.setPadding(side, act.dpi(4f), side, act.dpi(24f) + if (keyboard > 0) 0 else bottom)
             ins
         }

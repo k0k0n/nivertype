@@ -92,6 +92,12 @@ class SkyView(ctx: Context) : View(ctx) {
         c.restore()
     }
 
+    override fun onDetachedFromWindow() {
+        anim?.cancel()
+        anim = null
+        super.onDetachedFromWindow()
+    }
+
     fun move(on: Boolean) {
         if (!on) {
             anim?.cancel()
@@ -133,6 +139,12 @@ class StepBar(ctx: Context) : View(ctx) {
             start()
         }
         invalidate()
+    }
+
+    override fun onDetachedFromWindow() {
+        anim?.cancel()
+        anim = null
+        super.onDetachedFromWindow()
     }
 
     override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), context.dpi(4f))
