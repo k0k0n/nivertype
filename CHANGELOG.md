@@ -4,7 +4,15 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.2.16 (81)
+## 1.2.17 (82)
+
+- Updates on Android 10: the keyboard no longer rejects a good file because of its signature. From 1.2.16 and older, update there once by hand, with the file from the website.
+
+**Polski**
+
+- Aktualizacje na Androidzie 10: klawiatura nie odrzuca już dobrego pliku z powodu podpisu. Z wersji 1.2.16 i starszych trzeba tam zaktualizować się raz ręcznie, plikiem ze strony.
+
+## 1.2.16 (81) – 2026-12-27
 
 - The keyboard can now update from a file with a fixed name, Nivertype.apk.
 

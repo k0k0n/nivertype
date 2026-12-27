@@ -1,3 +1,9 @@
+# 1.2.17 (82)
+- Aktualizacje na Androidzie 10: klawiatura nie odrzuca już dobrego pliku z powodu podpisu. Z wersji 1.2.16 i starszych trzeba tam zaktualizować się raz ręcznie, plikiem ze strony.
+
+English:
+* Updates on Android 10: the keyboard no longer rejects a good file because of its signature. From 1.2.16 and older, update there once by hand, with the file from the website.
+
 # 1.2.16 (81)
 - Klawiatura umie już aktualizować się z pliku o stałej nazwie, Nivertype.apk.
 

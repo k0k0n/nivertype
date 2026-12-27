@@ -193,9 +193,9 @@ class Ota(
     fun verify(f: File, a: Asset): String? {
         val pm = ctx.packageManager
         @Suppress("DEPRECATION")
-        val file = pm.getPackageArchiveInfo(f.path, PackageManager.GET_SIGNING_CERTIFICATES)
+        val file = pm.getPackageArchiveInfo(f.path, SIGNATURES)
         @Suppress("DEPRECATION")
-        val ours = pm.getPackageInfo(ctx.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+        val ours = pm.getPackageInfo(ctx.packageName, SIGNATURES)
         return Release.verify(
             a, ctx.packageName, signers(ours),
             file?.packageName, file?.longVersionCode, file?.let(::signers) ?: emptySet(),
@@ -318,6 +318,13 @@ class Ota(
             if (on) f.delete() else f.writeText("")
             schedule(ctx)
         }
+
+        /**
+         * Android 10 czyta podpis z pliku tylko przy starej fladze. Z samą nową oddawał go pustego
+         * i klawiatura odrzucała tam każdą aktualizację.
+         */
+        @Suppress("DEPRECATION")
+        private const val SIGNATURES = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
 
         private fun signers(p: PackageInfo): Set<String> {
             val info = p.signingInfo ?: return emptySet()
