@@ -158,3 +158,25 @@ jobs:
           gh release create "$TAG" out/*.apk --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "Nivertype ${TAG%-b*}" --latest \
             --notes-file out/zmiany.txt
+
+  # Po każdym wydaniu zostaje 5 najnowszych. Tagi i CHANGELOG.md zostają, więc kod i historia nie giną.
+  porzadki:
+    needs: release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: porzadki
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ZOSTAW: 5
+      USUN: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: bash tools/sprzataj-wydania.sh
+      - run: bash tools/skroc-opisy.sh
