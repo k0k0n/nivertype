@@ -36,8 +36,10 @@ class InstallReceiver : BroadcastReceiver() {
             }
             else -> {
                 val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: t(R.string.unknown_error)
-                val byHand = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, 0) == PackageInstaller.STATUS_FAILURE_ABORTED
-                Updates.notInstalled(if (byHand) t(R.string.installation_cancelled_you_can_try) else t(R.string.failed, msg))
+                val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+                val byHand = status == PackageInstaller.STATUS_FAILURE_ABORTED
+                val why = if (byHand) t(R.string.installation_cancelled_you_can_try) else t(R.string.failed, msg)
+                Updates.notInstalled(if (status == PackageInstaller.STATUS_FAILURE_STORAGE) why else Updates.withBlockerHint(why))
                 if (!OtaActivity.visible && !byHand) notify(ctx, t(R.string.update_failed), msg, null)
             }
         }

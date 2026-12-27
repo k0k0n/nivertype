@@ -2,6 +2,7 @@ package app.nivert.keyboard.ota
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import app.nivert.keyboard.R
@@ -38,7 +39,7 @@ object Updates {
 
     /** Rośnie przy anulowaniu: trwające pobieranie widzi, że nikt już na nie nie czeka. */
     @Volatile private var round = 0
-    private val stuck = Runnable { if (state.stage == Stage.INSTALLING) set(state.to(Stage.READY)) }
+    private val stuck = Runnable { if (state.stage == Stage.INSTALLING) set(state.to(Stage.READY, note = withBlockerHint(""))) }
 
     internal fun set(s: UpdateState) {
         state = s
@@ -83,6 +84,13 @@ object Updates {
     fun notInstalled(note: String) {
         main.removeCallbacks(stuck)
         if (state.update != null) set(state.to(Stage.READY, note = note))
+    }
+
+    /** Automatyczna blokada Samsunga zatrzymuje instalację, a system nie mówi tego wprost: dopisujemy, gdzie ją sprawdzić. */
+    internal fun withBlockerHint(why: String) = when {
+        !Build.MANUFACTURER.equals("samsung", ignoreCase = true) -> why
+        why.isEmpty() -> t(R.string.samsung_auto_blocker)
+        else -> why + "\n" + t(R.string.samsung_auto_blocker)
     }
 
     /** Okresowe zadanie: sprawdza i w sieci bez limitu od razu pobiera. Bez [ask] bierze ostatnią znaną odpowiedź. [then] dostaje to, co się znalazło. */

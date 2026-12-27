@@ -5,6 +5,7 @@ import android.app.job.JobScheduler
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.view.View
 import java.io.File
 import org.junit.After
@@ -21,6 +22,7 @@ import org.robolectric.shadows.ShadowLooper
 import app.nivert.keyboard.Changes
 import app.nivert.keyboard.SetupActivity
 import app.nivert.keyboard.ota.Asset
+import app.nivert.keyboard.R
 import app.nivert.keyboard.ota.InstallReceiver
 import app.nivert.keyboard.ota.Ota
 import app.nivert.keyboard.ota.OtaActivity
@@ -118,6 +120,23 @@ class OtaScreenTest {
     }
 
     /** Zaproszenie w Ustawieniach samo odjeżdża, a palcem w górę od razu. */
+    @Test
+    fun samsungPodpowiadaBlokade() {
+        val hint = app.getString(R.string.samsung_auto_blocker)
+        fun wynik(status: Int): List<String> {
+            val a = karta(Stage.INSTALLING)
+            InstallReceiver().onReceive(app, Intent().putExtra(PackageInstaller.EXTRA_STATUS, status))
+            klatki(600)
+            if (status == PackageInstaller.STATUS_FAILURE_BLOCKED) a.zapisz("ota_samsung")
+            return a.teksty()
+        }
+        assertTrue("inny telefon", wynik(PackageInstaller.STATUS_FAILURE_ABORTED).none { hint in it })
+        org.robolectric.shadows.ShadowBuild.setManufacturer("samsung")
+        assertTrue(wynik(PackageInstaller.STATUS_FAILURE_ABORTED).any { hint in it })
+        assertTrue(wynik(PackageInstaller.STATUS_FAILURE_BLOCKED).any { hint in it })
+        assertTrue("brak miejsca", wynik(PackageInstaller.STATUS_FAILURE_STORAGE).none { hint in it })
+    }
+
     @Test
     fun zaproszenieZnika() {
         File(app.noBackupFilesDir, "nowa_wersja.txt").writeText("99")

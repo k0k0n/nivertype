@@ -440,4 +440,5 @@
     <string name="guide_nivert">No Nivert yet?</string>
     <string name="guide_nivert_what">A home screen in the same style</string>
     <string name="guide_see">See it</string>
+    <string name="samsung_auto_blocker">If your phone stopped the installation, turn off Auto Blocker for a moment: Settings → Security and privacy. Turn it back on after the update.</string>
 </resources>

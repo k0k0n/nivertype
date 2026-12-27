@@ -439,4 +439,5 @@
     <string name="guide_nivert">Nie masz jeszcze Nivert?</string>
     <string name="guide_nivert_what">Ekran główny w tym samym stylu</string>
     <string name="guide_see">Zobacz</string>
+    <string name="samsung_auto_blocker">Jeśli instalację zatrzymał telefon, wyłącz na chwilę Automatyczną blokadę: Ustawienia → Bezpieczeństwo i prywatność. Po aktualizacji włącz ją ponownie.</string>
 </resources>
