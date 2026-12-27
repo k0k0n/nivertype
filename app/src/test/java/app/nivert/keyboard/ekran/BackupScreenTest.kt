@@ -145,9 +145,9 @@ class BackupScreenTest {
         odpowiedz(prosba(), Activity.RESULT_OK)
         wczytaj("cokolwiek")
         napis("To nie jest kopia Nivertype")
-        a.onBackPressed()
+        a.wstecz()
         assertTrue("Wybierz plik" in a.teksty())
-        a.onBackPressed()
+        a.wstecz()
         assertTrue("Kopia danych" in a.teksty())
     }
 }

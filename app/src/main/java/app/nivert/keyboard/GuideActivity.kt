@@ -59,6 +59,7 @@ class GuideActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         firstRun = Guide.pending(this) != null
+        BackGate(this) { stepBack() }.set(true)
         val name = savedInstanceState?.getString(STATE) ?: intent.getStringExtra(EXTRA_STEP)
         step = GuideStep.values().firstOrNull { it.name == name } ?: GuideStep.WELCOME
         build()
@@ -93,8 +94,11 @@ class GuideActivity : Activity() {
         refresh()
     }
 
+    /** Tylko do Androida 15, dalej działa [BackGate]. */
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
+    override fun onBackPressed() = stepBack()
+
+    private fun stepBack() {
         if (step == GuideStep.WELCOME) close() else go(GuideStep.values()[step.ordinal - 1])
     }
 
@@ -126,7 +130,7 @@ class GuideActivity : Activity() {
         primary = guideButton(this)
         back = guideLink(this).apply {
             text = t(R.string.back)
-            setOnClickListener { onBackPressed() }
+            setOnClickListener { stepBack() }
         }
         later = guideLink(this)
         val row = LinearLayout(this).apply {

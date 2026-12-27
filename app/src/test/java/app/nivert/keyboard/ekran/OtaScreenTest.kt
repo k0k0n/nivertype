@@ -172,7 +172,7 @@ class OtaScreenTest {
         app.getSharedPreferences("nowosci", 0).edit().clear().commit()
         val a = otworz<SetupActivity>()
         assertTrue("${a.teksty()}", tytulNowosci(a))
-        @Suppress("DEPRECATION") a.onBackPressed()
+        a.wstecz()
         klatki(500)
         assertFalse(tytulNowosci(a))
         assertFalse(tytulNowosci(otworz<SetupActivity>()))

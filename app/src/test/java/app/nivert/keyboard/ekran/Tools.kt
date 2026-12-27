@@ -11,12 +11,14 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
+import android.window.OnBackInvokedCallback
 import java.io.File
 import java.lang.reflect.Field
 import java.lang.reflect.Proxy
@@ -71,6 +73,22 @@ fun chwila() =
         Thread.sleep(75)
         ShadowLooper.idleMainLooper()
     }
+
+/**
+ * Gest „Wstecz” tak, jak robi to system: od Androida 16 woła najważniejsze zgłoszone działanie
+ * (albo sam zamyka ekran), a wcześniej onBackPressed.
+ */
+@Suppress("DEPRECATION")
+fun Activity.wstecz() {
+    if (Build.VERSION.SDK_INT < 36) return onBackPressed()
+    val prawdziwy = onBackInvokedDispatcher.pole("mActualDispatcher")
+        ?: throw AssertionError("Okno nie jest jeszcze na ekranie")
+    val gora = generateSequence<Class<*>>(prawdziwy.javaClass) { it.superclass }
+        .firstNotNullOf { k -> k.declaredMethods.firstOrNull { it.name == "getTopCallback" } }
+        .apply { isAccessible = true }
+        .invoke(prawdziwy)
+    (gora as OnBackInvokedCallback).onBackInvoked()
+}
 
 // ---------- Prywatne pola i metody ----------
 

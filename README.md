@@ -51,7 +51,7 @@ Open an [issue](https://github.com/k0k0n/nivertype/issues/new/choose) in English
 Issues are public, so cover anything private in screenshots.
 
 ## For developers
-Kotlin without Compose, drawn on `Canvas`, `minSdk 29`, `targetSdk 35`, Java 17.
+Kotlin without Compose, drawn on `Canvas`, `minSdk 29`, `targetSdk 36`, Java 17.
 
 ```bash
 ./gradlew :app:testDebugUnitTest   # logic and key presses, no phone needed

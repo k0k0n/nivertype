@@ -1,3 +1,9 @@
+# 1.2.14 (79)
+- Klawiatura działa teraz według zasad Androida 16. Nadal obsługuje Androida 10 i nowsze.
+
+English:
+* The keyboard now follows the rules of Android 16. It still runs on Android 10 and later.
+
 # 1.2.13 (78)
 - Aktualizacje na telefonach Samsung: gdy instalacja się nie uda, karta podpowiada, gdzie sprawdzić Automatyczną blokadę.
 

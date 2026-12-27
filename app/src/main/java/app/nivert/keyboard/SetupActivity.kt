@@ -40,7 +40,10 @@ class SetupActivity : Activity() {
     // null = strona główna; nazwa z SetupPage = podstrona; LEFT/RIGHT = wybór klawisza obok spacji;
     // EDIT + skrót = edycja (pusty skrót = nowy); RESTORE + adres pliku = wczytywanie kopii.
     private var page: String? = null
+        set(value) { field = value; watchBack() }
     private var query = ""
+        set(value) { field = value; watchBack() }
+    private val backGate = BackGate(this) { stepBack() }
     private var learnedQuery = ""    // szukajka na liście nauczonych słów albo par
     private var ready = false        // klawiatura włączona i wybrana
     private var updateShown = false
@@ -130,13 +133,14 @@ class SetupActivity : Activity() {
         if (!Ota.waiting(this)) popup?.close()
     }
 
+    private fun watchBack() = backGate.set(page != null || query.isNotEmpty())
+
+    private fun stepBack() = if (page != null) back() else { query = ""; fill() }
+
+    /** Tylko do Androida 15, dalej działa [backGate]. */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        when {
-            page != null -> back()
-            query.isNotEmpty() -> { query = ""; fill() }
-            else -> @Suppress("DEPRECATION") super.onBackPressed()
-        }
+        if (page != null || query.isNotEmpty()) stepBack() else @Suppress("DEPRECATION") super.onBackPressed()
     }
 
     private fun parent(p: String): String? = when {

@@ -42,7 +42,7 @@ class SettingsScreenTest {
         val a = otworz<SetupActivity>(Intent().putExtra(SetupActivity.EXTRA_NEWS, true))
         assertTrue(a.teksty().toString(), "WERSJA $wersja · ZAINSTALOWANA" in a.teksty())
         a.zapisz("ustawienia_co_nowego")
-        a.onBackPressed()
+        a.wstecz()
         ms(1000)
         assertTrue(a.isFinishing)
     }
@@ -81,7 +81,7 @@ class SettingsScreenTest {
                 "szukanie: $l -> ${SetupPage.search(l)}",
                 SetupPage.search(l).contains(p),
             )
-            a.onBackPressed()
+            a.wstecz()
             ms(600)
             a.uloz()
             assertEquals(root, a.teksty())
@@ -113,7 +113,7 @@ class SettingsScreenTest {
         assertTrue("Brak wyników dla „hes”" in a.teksty())
         assertEquals(listOf("hestem"), zapomniane)
         assertTrue(plik.readText().let { "hestem" !in it && "nivert\t9" in it })
-        a.onBackPressed(); ms(600); a.uloz()
+        a.wstecz(); ms(600); a.uloz()
         assertTrue("152" in a.teksty())
         a.kliknij("Zapamiętane pary"); ms(600); a.uloz()
         a.kliknij("dzień dobry"); ms(600); a.uloz()
@@ -135,10 +135,10 @@ class SettingsScreenTest {
         assertTrue(e.isAttachedToWindow)
         a.kliknij("Wygląd, dźwięk i wibracje")
         ms(600)
-        a.onBackPressed()
+        a.wstecz()
         ms(600)
         assertEquals("wysok", a.pierwszePole().text.toString())
-        a.onBackPressed()
+        a.wstecz()
         a.uloz()
         assertTrue("Emoji" in a.teksty())
         assertFalse(a.isFinishing)
@@ -206,9 +206,9 @@ class SettingsScreenTest {
         klatki(30)
         a.kliknij("Po lewej")
         klatki(30)
-        a.onBackPressed()
+        a.wstecz()
         klatki(30)
-        a.onBackPressed()
+        a.wstecz()
         klatki(600)
         a.uloz()
         assertEquals(1, pager.childCount)
@@ -234,7 +234,7 @@ class SettingsScreenTest {
                 a.zapisz("ustawienia_jasny_arkusz")
                 break
             }
-            a.onBackPressed()
+            a.wstecz()
             ms(600)
             a.uloz()
         }

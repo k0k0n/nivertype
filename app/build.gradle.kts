@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace = "app.nivert.keyboard"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.nivert.keyboard"
         minSdk = 29
-        targetSdk = 35
-        versionCode = 78
-        versionName = "1.2.13"
+        targetSdk = 36
+        versionCode = 79
+        versionName = "1.2.14"
     }
 
     // Klucz podpisu wydań jest tylko w GitHub Secrets, nigdy w repo. CI zapisuje go do pliku
@@ -72,5 +72,5 @@ dependencies {
     // Tylko do testów na komputerze, nie trafia do APK.
     testImplementation("junit:junit:4.13.2")
     // Udaje Androida, żeby klikać po klawiaturze i ustawieniach bez telefonu.
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }

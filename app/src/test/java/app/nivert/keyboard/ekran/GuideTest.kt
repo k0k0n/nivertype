@@ -119,13 +119,13 @@ class GuideTest {
     @Test
     fun wsteczCofaOKrokAZPowitaniaZamyka() {
         val a = guide(GuideStep.TRY)
-        a.onBackPressed()
+        a.wstecz()
         a.stoi(t(R.string.guide_select_title))
-        a.onBackPressed()
-        a.onBackPressed()
+        a.wstecz()
+        a.wstecz()
         a.stoi(t(R.string.guide_welcome_title))
         assertFalse(a.isFinishing)
-        a.onBackPressed()
+        a.wstecz()
         assertTrue(a.isFinishing)
     }
 
@@ -191,7 +191,7 @@ class GuideTest {
         assertEquals(SetupPage.LOOK.name, i.getStringExtra(SetupActivity.EXTRA_PAGE))
         val a = otworz<SetupActivity>(i)
         assertTrue(SetupPage.LOOK.title in a.teksty())
-        a.onBackPressed()
+        a.wstecz()
         assertTrue(a.isFinishing)
         // Zła nazwa z zewnątrz otwiera zwykłe Ustawienia.
         val zle = Robolectric.buildActivity(SetupActivity::class.java, Intent().putExtra(SetupActivity.EXTRA_PAGE, "NIC")).setup().get()
