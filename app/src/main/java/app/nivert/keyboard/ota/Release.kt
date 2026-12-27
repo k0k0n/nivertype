@@ -6,7 +6,7 @@ import java.net.URI
 
 // Czysty Kotlin, bez Androida: reguły bezpieczeństwa aktualizacji, testowane na JVM.
 
-/** Plik APK z wydania na GitHubie. Nazwa: nivertype-12.apk. */
+/** Plik APK z wydania na GitHubie. [name] to nazwa na telefonie, zawsze z numerem wersji: nivertype-12.apk. */
 data class Asset(val id: Long, val name: String, val code: Long, val size: Long)
 
 object Release {
@@ -17,6 +17,9 @@ object Release {
     /** Większego pliku nie pobieramy: klawiatura waży kilka MB. */
     const val MAX_APK_BYTES = 50L * 1024 * 1024
 
+    /** Plik ma stałą nazwę, a numer wersji jest w tagu: v1.2.16-b81. Do wersji 81 był też plik nivertype-81.apk. */
+    private const val APK = "Nivertype.apk"
+    private val tagName = Regex("""^v\d[\d.]{0,14}-b(\d{1,9})$""")
     private val apkName = Regex("""^nivertype-(\d{1,9})\.apk$""")
 
     // Rozmawiamy tylko z API GitHuba, a pliki bierzemy tylko z jego serwerów plików.
@@ -39,10 +42,11 @@ object Release {
             u.host?.lowercase() in hosts
     }
 
-    fun parse(id: Long, name: String, size: Long): Asset? {
-        val m = apkName.matchEntire(name) ?: return null
+    fun parse(id: Long, name: String, size: Long, tag: String = ""): Asset? {
+        val m = (if (name == APK) tagName.matchEntire(tag) else apkName.matchEntire(name)) ?: return null
         if (size <= 0 || size > MAX_APK_BYTES) return null
-        return Asset(id, name, m.groupValues[1].toLong(), size)
+        val code = m.groupValues[1].toLong()
+        return Asset(id, "nivertype-$code.apk", code, size)
     }
 
     /** Najnowsza wersja, tylko jeśli jest nowsza niż zainstalowana (bez cofania wersji). */

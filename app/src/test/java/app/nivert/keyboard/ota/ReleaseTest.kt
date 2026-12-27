@@ -43,6 +43,18 @@ class ReleaseTest {
         assertNull(Release.parse(6, "nivertype-12.apk", Release.MAX_APK_BYTES + 1))
     }
 
+    /** Plik o stałej nazwie bierze numer wersji z tagu, a bez poprawnego tagu nie jest aktualizacją. */
+    @Test
+    fun stalaNazwaPliku() {
+        assertEquals(Asset(1, "nivertype-81.apk", 81, 100), Release.parse(1, "Nivertype.apk", 100, "v1.2.16-b81"))
+        for (tag in listOf("", "v1.2.16", "81", "v1.2.16-b", "v1.2.16-b81-x", "v../../a-b81", "v1.2.16-b1234567890"))
+            assertNull(tag, Release.parse(2, "Nivertype.apk", 100, tag))
+        assertNull(Release.parse(3, "Nivertype.apk", 0, "v1.2.16-b81"))
+        // Wydanie przejściowe ma oba pliki, więc to dalej jedna i ta sama wersja.
+        val both = listOf("nivertype-81.apk", "Nivertype.apk").mapNotNull { Release.parse(4, it, 100, "v1.2.16-b81") }
+        assertEquals(1, both.toSet().size)
+    }
+
     @Test
     fun tylkoNowszaWersja() {
         val a = Asset(1, "nivertype-7.apk", 7, 1)

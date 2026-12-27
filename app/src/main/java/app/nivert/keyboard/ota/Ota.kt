@@ -127,7 +127,7 @@ class Ota(
         val arr = json.getJSONArray("assets")
         val assets = (0 until arr.length()).mapNotNull {
             val a = arr.getJSONObject(it)
-            Release.parse(a.getLong("id"), a.getString("name"), a.getLong("size"))
+            Release.parse(a.getLong("id"), a.getString("name"), a.getLong("size"), json.optString("tag_name"))
         }
         val installed = installedCode()
         val a = Release.pick(assets, installed)

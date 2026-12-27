@@ -4,7 +4,15 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.2.15 (80)
+## 1.2.16 (81)
+
+- Updates now use a single file, Nivertype.apk. The releases page will no longer list two identical ones.
+
+**Polski**
+
+- Aktualizacje korzystają z jednego pliku, Nivertype.apk. Na stronie wydań nie będzie już dwóch takich samych.
+
+## 1.2.15 (80) – 2026-12-27
 
 - New: Learn the keyboard. 9 short exercises on the real keys: undoing corrections, suggestions, extra characters, swipe typing, digits, emoji, the cursor and deleting. Start it after the guide or in Settings → Learn the keyboard.
 - The getting started guide is shorter and has larger text.

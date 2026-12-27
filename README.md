@@ -40,7 +40,7 @@ Details: [PRIVACY.md](PRIVACY.md). Report vulnerabilities privately as described
 ## Installation
 Android 10 or newer.
 
-1. Download `nivertype-….apk` from the [latest release](https://github.com/k0k0n/nivertype/releases/latest).
+1. Download `Nivertype.apk` from the [latest release](https://github.com/k0k0n/nivertype/releases/latest).
 2. Open it and allow your browser or file manager to install apps.
 3. Open **Nivertype**. A short guide walks you through turning the keyboard on, selecting it and trying it out. You can open it again in Settings → Guide.
 

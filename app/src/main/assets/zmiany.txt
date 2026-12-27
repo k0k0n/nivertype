@@ -1,3 +1,9 @@
+# 1.2.16 (81)
+- Aktualizacje korzystają z jednego pliku, Nivertype.apk. Na stronie wydań nie będzie już dwóch takich samych.
+
+English:
+* Updates now use a single file, Nivertype.apk. The releases page will no longer list two identical ones.
+
 # 1.2.15 (80)
 - Nowe: Nauka klawiatury. 9 krótkich ćwiczeń na prawdziwych klawiszach: cofanie poprawek, podpowiedzi, polskie znaki, pisanie gestem, cyfry, emoji, kursor i kasowanie. Włączysz ją po przewodniku albo w Ustawieniach → Nauka klawiatury.
 - Przewodnik na start jest krótszy i ma większe litery.

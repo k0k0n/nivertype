@@ -264,7 +264,7 @@ class OtaScreenTest {
                 // Jak na telefonie: po rozłączeniu nagłówków już nie ma.
                 override fun getHeaderField(n: String?) = if (n == "ETag" && !zamkniete) "\"$wersja\"" else null
                 override fun getInputStream() =
-                    """{"body":"# 9.0 ($wersja)\n- Nowe","assets":[{"id":5,"name":"nivertype-$wersja.apk","size":100}]}""".byteInputStream()
+                    """{"tag_name":"v9.0-b$wersja","body":"# 9.0 ($wersja)\n- Nowe","assets":[{"id":5,"name":"Nivertype.apk","size":100}]}""".byteInputStream()
                 override fun connect() {}
                 override fun disconnect() { if (!zamkniete) rozlaczone++; zamkniete = true }
                 override fun usingProxy() = false
