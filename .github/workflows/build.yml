@@ -123,9 +123,10 @@ jobs:
           VN=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           mkdir out
           cp app/build/outputs/apk/release/app-release.apk out/Nivertype.apk
-          # Klawiatury do 1.2.15 szukają aktualizacji pod nazwą z numerem. Wersja 81 już zna stałą nazwę,
-          # więc to ostatnie wydanie z dwoma plikami: telefony muszą móc się do niej zaktualizować.
-          if [ "$KB" -le 81 ]; then cp out/Nivertype.apk "out/nivertype-$KB.apk"; fi
+          # Klawiatury do 1.2.15 szukają aktualizacji tylko pod nazwą z numerem, nowsze znają też stałą.
+          # Tę linię wolno usunąć dopiero wtedy, gdy nikt nie ma już 1.2.15 ani starszej: inaczej
+          # przestałyby dostawać aktualizacje.
+          cp out/Nivertype.apk "out/nivertype-$KB.apk"
           sha256sum out/*.apk
           # Opis wydania to zmiany z tej wersji: klawiatura pokazuje je przed instalacją.
           grep -m1 '^# ' app/src/main/assets/zmiany.txt | grep -qF "($KB)" || { echo "::error::Brak opisu wersji $KB w zmiany.txt"; exit 1; }

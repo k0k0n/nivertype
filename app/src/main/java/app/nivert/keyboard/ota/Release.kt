@@ -17,7 +17,7 @@ object Release {
     /** Większego pliku nie pobieramy: klawiatura waży kilka MB. */
     const val MAX_APK_BYTES = 50L * 1024 * 1024
 
-    /** Plik ma stałą nazwę, a numer wersji jest w tagu: v1.2.16-b81. Do wersji 81 był też plik nivertype-81.apk. */
+    /** Plik ma stałą nazwę, a numer wersji jest w tagu: v1.2.16-b81. Klawiatury do 1.2.15 znają tylko nivertype-80.apk. */
     private const val APK = "Nivertype.apk"
     private val tagName = Regex("""^v\d[\d.]{0,14}-b(\d{1,9})$""")
     private val apkName = Regex("""^nivertype-(\d{1,9})\.apk$""")

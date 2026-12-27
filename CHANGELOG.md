@@ -6,11 +6,11 @@ Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsk
 
 ## 1.2.16 (81)
 
-- Updates now use a single file, Nivertype.apk. The releases page will no longer list two identical ones.
+- The keyboard can now update from a file with a fixed name, Nivertype.apk.
 
 **Polski**
 
-- Aktualizacje korzystają z jednego pliku, Nivertype.apk. Na stronie wydań nie będzie już dwóch takich samych.
+- Klawiatura umie już aktualizować się z pliku o stałej nazwie, Nivertype.apk.
 
 ## 1.2.15 (80) – 2026-12-27
 
