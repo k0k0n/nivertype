@@ -1,0 +1,227 @@
+# Nivertype: changelog
+
+Every version and what changed in it, newest first. English first, Polish below it.
+
+Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
+
+## 1.2.14 (79) – 2026-12-27
+
+- The keyboard now follows the rules of Android 16. It still runs on Android 10 and later.
+
+**Polski**
+
+- Klawiatura działa teraz według zasad Androida 16. Nadal obsługuje Androida 10 i nowsze.
+
+## 1.2.13 (78) – 2026-12-27
+
+- Updates on Samsung phones: when an installation fails, the card shows where to check Auto Blocker.
+
+**Polski**
+
+- Aktualizacje na telefonach Samsung: gdy instalacja się nie uda, karta podpowiada, gdzie sprawdzić Automatyczną blokadę.
+
+## 1.2.12 (77) – 2026-12-27
+
+- New: a getting started guide. It walks you through turning the keyboard on and selecting it, lets you try it out and set it up. Open it again in Settings → Guide.
+
+**Polski**
+
+- Nowe: przewodnik na start. Prowadzi przez włączenie i wybranie klawiatury, pozwala ją wypróbować i ustawić po swojemu. Wrócisz do niego w Ustawieniach → Przewodnik.
+
+## 1.2.11 (76) – 2026-12-26
+
+- Autocorrect fixes a digit typed inside a word: “p9biera” becomes “pobiera”.
+
+**Polski**
+
+- Autokorekta poprawia cyfrę, która wpadła w środek słowa: „p9biera” zmienia się w „pobiera”.
+
+## 1.2.10 (75) – 2026-12-26
+
+- The look and sound settings are now called “Look, sound and vibration”, so vibration strength is easy to find.
+
+**Polski**
+
+- Ustawienia wyglądu i dźwięku nazywają się teraz „Wygląd, dźwięk i wibracje”, żeby siłę wibracji dało się od razu znaleźć.
+
+## 1.2.9 (74) – 2026-12-26
+
+- New: key vibration strength in Settings, as in the system or 10 levels.
+- Polish autocorrect adds a missing “ę” in phrases like “małą aktualizacje”.
+
+**Polski**
+
+- Nowe: siła wibracji klawiszy w Ustawieniach, „jak w systemie” albo 10 poziomów.
+- Autokorekta dopisuje zgubione „ę” po „ą”: „małą aktualizacje” zmienia się w „małą aktualizację”.
+
+## 1.2.8 (73) – 2026-12-26
+
+- Updating lives in one card on the update screen, with progress and a single button, just like in Nivert.
+- The popup in Settings only invites you to update and takes you to that card.
+- The list of changes appears once, after the update, when you first open Settings.
+- The update screen lets you report a bug and view the source code.
+
+**Polski**
+
+- Aktualizacja mieści się w jednej karcie na ekranie aktualizacji, razem z postępem i jedynym przyciskiem, tak jak w Nivert.
+- Okienko w Ustawieniach tylko zaprasza do aktualizacji i prowadzi do tej karty.
+- Lista zmian pokazuje się raz, po aktualizacji, przy pierwszym wejściu w Ustawienia.
+- Na ekranie aktualizacji można zgłosić błąd i zajrzeć do kodu źródłowego.
+
+## 1.2.7 (72) – 2026-12-26
+
+- Update checks remember the last answer more reliably, so it isn't downloaded again without need.
+- Choosing a language in the system keyboard list also works on phones that report it together with a country.
+- Restoring a backup no longer risks losing learned words, even right after the keyboard starts.
+
+**Polski**
+
+- Sprawdzanie aktualizacji pewniej pamięta ostatnią odpowiedź, więc nie pobiera jej bez potrzeby jeszcze raz.
+- Zmiana języka z systemowej listy klawiatur działa też na telefonach, które podają język razem z krajem.
+- Po wczytaniu kopii nic nie ginie z nauczonych słów, nawet tuż po starcie klawiatury.
+
+## 1.2.6 (71) – 2026-12-26
+
+- The keyboard checks for new versions every few hours instead of every 15 minutes, and uses less data to do it. You can still check right away in the settings.
+- When hidden, the keyboard frees more memory for other apps.
+- The keyboard starts faster, and words typed right after the start are no longer lost from the learned ones.
+- The phone settings now list an English layout too. If English is turned on in Nivertype, choosing it there switches the typing language.
+- When typing in English, the word in the suggestion bar has English quotation marks.
+
+**Polski**
+
+- Klawiatura sprawdza nowe wersje co kilka godzin zamiast co 15 minut i pobiera przy tym mniej danych. W ustawieniach dalej możesz sprawdzić od razu.
+- Schowana klawiatura oddaje więcej pamięci innym aplikacjom.
+- Klawiatura szybciej się uruchamia, a słowa napisane tuż po starcie nie giną z nauczonych.
+- W ustawieniach telefonu jest też angielski układ klawiatury. Jeśli masz włączony angielski w Nivertype, wybranie go tam zmienia język pisania.
+- Przy pisaniu po angielsku słowo w pasku podpowiedzi ma angielskie cudzysłowy.
+
+## 1.2.5 (70) – 2026-12-26
+
+- Settings → Learned words: a searchable list of learned words and pairs. Tap an item to delete it. Before, you could only see how many there were.
+
+**Polski**
+
+- Ustawienia → Nauczone słowa: lista nauczonych słów i par, z szukajką. Stuknij pozycję, żeby ją usunąć. Wcześniej widać było tylko ich liczbę.
+
+## 1.2.4 (69) – 2026-12-25
+
+- New in Settings → Suggestions and autocorrect: “Why wasn't it corrected?”. It lists the last words and why autocorrect left them alone. The list stays only in your phone's memory.
+- When you tap one word and swipe the next, a typo in the first one is now corrected too.
+- In Polish, the next word no longer spoils a good correction.
+
+**Polski**
+
+- Nowość w Ustawienia → Podpowiedzi i autokorekta: „Dlaczego nie poprawiło?”. Pokazuje ostatnie słowa i powód, dla którego autokorekta je zostawiła. Lista jest tylko w pamięci telefonu.
+- Gdy stukasz słowo, a następne piszesz gestem, literówka też się poprawia. Wcześniej zostawała.
+- Następne słowo nie psuje już dobrej poprawki: „pisałem hestem więc” to „pisałem gestem więc”, nie „jestem”.
+
+## 1.2.3 (68) – 2026-12-25
+
+- A typo tapped once in the bar no longer stays forever. One accidental tap used to block its correction in every app. Now a word stays for good only after a second tap.
+- When you pick a correction from the bar, the keyboard forgets the typo it had remembered.
+- Correct Polish words are changed into other ones less often.
+
+**Polski**
+
+- Literówka stuknięta raz w pasku nie zostaje już na zawsze. „hestem” wybrane przypadkiem blokowało poprawki w każdej aplikacji. Teraz słowo zostaje na stałe dopiero po drugim stuknięciu.
+- Gdy wybierzesz poprawkę z paska, klawiatura zapomina zapamiętaną literówkę.
+- Dobrze wpisane słowo rzadziej zmienia się w inne: „wpisałem gestem więc” nie zamieni się w „jestem”.
+
+## 1.2.2 (67) – 2026-12-25
+
+- Polish autocorrect knows words about phones much better: “klikam”, “ustawienia”, “folder”, “ikona”, “zainstalowałem” and over 400 more.
+- The keyboard now looks at the two previous words and their form, so suggestions, corrections and swipe typing in Polish pick the word that fits.
+- When you undo a wrong correction, the next space tries another word. Both options also show in the bar right away.
+
+**Polski**
+
+- Autokorekta dużo lepiej zna słowa o telefonie: „klikam”, „ustawienia”, „folder”, „ikona”, „zainstalowałem” i ponad 400 innych. „klilam” nie zmienia się już w „kupiłam”.
+- Klawiatura dobiera słowo do zdania: patrzy na dwa poprzednie słowa i ich formę. Po „w nowym te” podpowiada „telefonie”, a „pisałem hestem” poprawia na „gestem”, nie na „jestem”. Działa w podpowiedziach, poprawkach i pisaniu gestami po polsku.
+- Gdy cofniesz złą poprawkę, następna spacja spróbuje innego słowa. Obie możliwości widać też od razu na pasku.
+
+## 1.2.1 (66) – 2026-12-25
+
+- Swipe typing with both languages at once: your movement picks the word, from both dictionaries. A Polish word after English ones no longer turns into a random English name.
+
+**Polski**
+
+- Pisanie gestem przy obu językach naraz: słowo wybiera Twój ruch, z obu słowników. „znalazło” po angielskich słowach nie zmienia się już w „Zhangjiakou”.
+
+## 1.2.0 (65) – 2026-12-25
+
+- Both languages at once: mix Polish and English in one message without switching. The keyboard works out the language of every word. Turn it on in Settings → Typing languages.
+- English grammar: “she don't” becomes “she doesn't”, “did you went” becomes “did you go”, “I have went” becomes “I have gone” and “a hour” becomes “an hour”.
+- A typo you make a few times is no longer taken for a new word.
+- In Polish, a comma before “ale” also goes in after “więc”.
+- Better word endings in Polish.
+
+**Polski**
+
+- Oba języki naraz: mieszaj polski z angielskim w jednej wiadomości, bez przełączania. Klawiatura rozpoznaje język każdego słowa. Włączysz to w Ustawienia → Języki pisania.
+- Angielska gramatyka: „she don't” zmieni się w „she doesn't”, „did you went” w „did you go”, „I have went” w „I have gone”, a „a hour” w „an hour”.
+- Literówka wpisana kilka razy nie jest już uznawana za nowe słowo: „woec” to zawsze „więc”.
+- Przecinek przed „ale” także po „więc”.
+- Lepsza odmiana: „bramkę zabezpieczająca” i „ta informacje” poprawiają się same.
+
+## 1.1.0 (64) – 2026-12-25
+
+- Typing in English: its own dictionary, autocorrect, next words, swipe typing and dictation. Turn it on in Settings → Typing languages.
+- With two languages, the space bar shows the current one. Swipe left or right on it to switch. Holding it still moves the cursor.
+- No need to type the apostrophe in English: “dont” becomes “don't” and “i” becomes “I”.
+- Nivertype now speaks English: settings, keyboard, notifications and the list of changes. It follows your phone’s language, and from Android 13 you can choose it separately in the app’s settings.
+- Emoji search knows English words when your phone is in English or you type in English. Polish ones still work.
+
+**Polski**
+
+- Pisanie po angielsku: osobny słownik, autokorekta, następne słowa, pisanie gestem i dyktowanie. Włączysz je w Ustawienia → Języki pisania.
+- Przy dwóch językach nazwa bieżącego jest na spacji. Przesuń po niej palcem w lewo albo w prawo, żeby zmienić język. Przytrzymanie dalej przesuwa kursor.
+- Po angielsku nie musisz wpisywać apostrofu: „dont” zmieni się w „don't”, a „i” w „I”.
+- Nivertype mówi po angielsku: ustawienia, klawiatura, powiadomienia i lista zmian. Język idzie za telefonem, a od Androida 13 wybierzesz go osobno w ustawieniach aplikacji.
+- Szukanie emoji zna angielskie słowa, gdy telefon jest po angielsku albo piszesz po angielsku. Polskie działają dalej.
+
+## 1.0.0 (63) – 2026-12-25
+
+- The first full version, no more test releases. Learned words, shortcuts and settings stay.
+- Autocorrect fixes “zmniejszyć ta mleczność” to “zmniejszyć tę mleczność”.
+
+**Polski**
+
+- Pierwsza pełna wersja, koniec wersji testowych. Nauczone słowa, skróty i ustawienia zostają.
+- Autokorekta poprawia „zmniejszyć ta mleczność” na „zmniejszyć tę mleczność”.
+
+## 0.62 (62) – 2026-12-25
+
+- An update is now a small popup at the top. Tap it to see the list of changes, or swipe it up to dismiss it.
+- The keyboard checks for new versions every 15 minutes, downloads them right away on Wi-Fi and sends a notification. You can turn this off in “Updates”.
+- Dictionary for 2026: nationalities and city residents get a capital letter on their own, e.g. Ukraińcy, Warszawianin.
+- Over 2400 missing forms of surnames, e.g. Nawrockiego, Sikorskiemu, Świątkiem.
+- New words: butelkomat, KSeF, prompt, airfryer, szponcić, ministerka and more.
+- Autocorrect no longer changes “widget” to “widzę”, “merge” to “mogę” or “dock” to “rock”.
+- The keyboard understands Polish inflection: “z moja aplikacja” becomes “z moją aplikacją”, and “delikatną animacja” becomes “delikatną animację”.
+- It also fixes “w między czasie”, “że sobą” and a letter hit instead of the space, e.g. “tocpowinna”.
+- “myśle”, “książe” and “rządza” are now corrected, before they passed as correct.
+
+**Polski**
+
+- Aktualizacja to teraz mały popup u góry. Stuknij go, żeby zobaczyć listę zmian, a przesuń w górę, żeby zniknął.
+- Klawiatura sama sprawdza nowe wersje co 15 minut, na Wi-Fi od razu je pobiera i wysyła powiadomienie. Wyłączysz to w „Aktualizacje”.
+- Słownik na 2026 rok: narodowości i mieszkańcy miast same dostają wielką literę, np. Ukraińcy, Warszawianin.
+- Ponad 2400 brakujących odmian nazwisk, np. Nawrockiego, Sikorskiemu, Świątkiem.
+- Nowe słowa: butelkomat, KSeF, prompt, airfryer, szponcić, ministerka i inne.
+- Autokorekta nie zamienia już m.in. „widget” na „widzę”, „merge” na „mogę” i „dock” na „rock”.
+- Klawiatura rozumie odmianę: „z moja aplikacja” poprawi na „z moją aplikacją”, a „delikatną animacja” na „delikatną animację”.
+- Poprawia też „w między czasie”, „że sobą” i literę trafioną zamiast spacji, np. „tocpowinna”.
+- „myśle”, „książe” i „rządza” są teraz poprawiane, wcześniej uchodziły za dobre.
+
+## 0.61 (61) – 2026-12-25
+
+- First public release. New name: Nivertype, formerly Vertokey.
+- Updates work without pasting a token. Turn on automatic ones in “Updates”.
+- A data backup from Vertokey can be loaded in “Data backup”.
+
+**Polski**
+
+- Pierwsze publiczne wydanie. Nowa nazwa: Nivertype, wcześniej Vertokey.
+- Aktualizacje działają bez wklejania tokenu. Automatyczne włączysz w „Aktualizacje”.
+- Kopia danych z Vertokey wczytuje się w „Kopia danych”.

@@ -1,0 +1,35 @@
+name: Posprzątaj wydania
+
+# Ręczny przycisk. Bez zaznaczenia „usuń” tylko wypisuje listę i niczego nie rusza.
+# Tagi zostają, więc kod każdej wersji dalej da się pobrać. Opisy zmian są w CHANGELOG.md.
+on:
+  workflow_dispatch:
+    inputs:
+      zostaw:
+        description: Ile najnowszych wydań zostawić (co najmniej 3)
+        default: "5"
+        required: true
+      usun:
+        description: Usuń naprawdę (bez tego tylko lista)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  porzadki:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ZOSTAW: ${{ inputs.zostaw }}
+      USUN: ${{ inputs.usun }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: bash tools/sprzataj-wydania.sh
