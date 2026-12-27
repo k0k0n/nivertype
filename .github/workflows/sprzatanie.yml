@@ -10,7 +10,7 @@ on:
         default: "5"
         required: true
       usun:
-        description: Usuń naprawdę (bez tego tylko lista)
+        description: Usuń stare i skróć opisy naprawdę (bez tego tylko lista)
         type: boolean
         default: false
 
@@ -33,3 +33,4 @@ jobs:
         with:
           persist-credentials: false
       - run: bash tools/sprzataj-wydania.sh
+      - run: bash tools/skroc-opisy.sh

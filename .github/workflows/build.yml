@@ -126,9 +126,9 @@ jobs:
           # Ta sama paczka pod stałą nazwą dla przycisku na stronie. Aktualizator bierze tylko nivertype-N.apk.
           cp "out/nivertype-$KB.apk" out/Nivertype.apk
           sha256sum out/*.apk
-          # Lista zmian jest opisem wydania: klawiatura pokazuje ją przed instalacją.
+          # Opis wydania to zmiany z tej wersji: klawiatura pokazuje je przed instalacją.
           grep -m1 '^# ' app/src/main/assets/zmiany.txt | grep -qF "($KB)" || { echo "::error::Brak opisu wersji $KB w zmiany.txt"; exit 1; }
-          cp app/src/main/assets/zmiany.txt out/
+          bash tools/opis-wydania.sh < app/src/main/assets/zmiany.txt > out/zmiany.txt
           echo "tag=v$VN-b$KB" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

@@ -4,7 +4,7 @@ package app.nivert.keyboard
 class Change(val version: String, val code: Long, val items: List<String>)
 
 /**
- * Lista zmian. Ten sam tekst jest w aplikacji (`assets/zmiany.txt`) i w opisie wydania na GitHubie,
+ * Lista zmian. Cała jest w aplikacji (`assets/zmiany.txt`), a opis wydania na GitHubie ma z niej tylko najnowszą wersję,
  * więc ekran aktualizacji pokazuje zmiany jeszcze przed instalacją. Czysty Kotlin.
  *
  * Format: `# 0.32 (32)`, pod spodem linie `- co się zmieniło`; najnowsza wersja pierwsza.
