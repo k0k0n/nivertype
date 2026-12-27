@@ -56,6 +56,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private var autoSpace = false
     // Ostatnia autokorekta: backspace zaraz po niej przywraca wpisane słowo.
     private var lastFix: Fix? = null
+        set(v) {
+            field = v
+            Lesson.fixed = v != null
+        }
     // Słowa, które w tym polu cofnięto: autokorekta już ich nie rusza. Tylko w pamięci.
     private val kept = HashSet<String>()
 
@@ -667,6 +671,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         sendDownUpKeyEvents(
             if (direction < 0) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT,
         )
+        Lesson.saw(LessonMove.CURSOR)
     }
 
     // ---------- Ikony w pasku i schowek ----------
@@ -1213,6 +1218,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     }
 
     override fun onSuggestion(word: String) {
+        Lesson.saw(LessonMove.SUGGEST)
         endVoice()
         choose(word)
         lastSpace = 0
@@ -1577,6 +1583,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         ic.deleteSurroundingText(tail.length, 0)
         ic.commitText(f.typed, 1)
         ic.endBatchEdit()
+        Lesson.saw(LessonMove.UNDO)
         if (f.typed.startsWith(" ")) {
             // Przecinek albo „że”, nie słowo.
             undone = ic.getTextBeforeCursor(64, 0)?.let(::ending)
@@ -1659,6 +1666,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val prev = ic.getTextBeforeCursor(1, 0)?.lastOrNull()
         val space = if (prev != null && (prev.isLetterOrDigit() || prev in PUNCTUATION)) " " else ""
         ic.commitText(space + cased[0], 1)
+        Lesson.saw(LessonMove.SWIPE)
         swiped = Swiped(cased[0], cased.drop(1))
         swipedWord = cased[0]
         choose(cased[0])
@@ -1698,6 +1706,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     override fun onEmoji(emoji: String) {
         onText(emoji)
+        Lesson.saw(LessonMove.EMOJI)
         if (!recentOn()) return
         recent.use(emoji)
         view?.setRecentEmoji(recent.items)

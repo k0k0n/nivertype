@@ -162,6 +162,7 @@ class SetupActivity : Activity() {
     private fun open(p: SetupPage) = when (p) {
         SetupPage.UPDATES -> startActivity(Intent(this, OtaActivity::class.java))
         SetupPage.GUIDE -> openGuide(GuideStep.WELCOME)
+        SetupPage.LESSON -> startActivity(Intent(this, LessonActivity::class.java))
         else -> open(p.name)
     }
 
@@ -208,7 +209,7 @@ class SetupActivity : Activity() {
             SetupPage.SETUP -> setupPage()
             SetupPage.ABOUT -> aboutPage()
             SetupPage.NEWS -> newsPage()
-            SetupPage.GUIDE, SetupPage.UPDATES -> Unit   // osobne ekrany, patrz open()
+            SetupPage.GUIDE, SetupPage.LESSON, SetupPage.UPDATES -> Unit   // osobne ekrany, patrz open()
         }
     }
 
@@ -270,6 +271,7 @@ class SetupActivity : Activity() {
         screen.group(icons = true) {
             if (ready) pageRow(SetupPage.SETUP, t(R.string.selected))
             pageRow(SetupPage.GUIDE)
+            pageRow(SetupPage.LESSON)
             pageRow(SetupPage.ABOUT)
         }
         screen.note(t(R.string.nivertype_private_keyboard_never_sends))
@@ -289,6 +291,7 @@ class SetupActivity : Activity() {
         SetupPage.BACKUP -> Glyph.BACKUP
         SetupPage.SETUP -> Glyph.KEYBOARD
         SetupPage.GUIDE -> Glyph.FLAG
+        SetupPage.LESSON -> Glyph.TYPE
         SetupPage.ABOUT -> Glyph.INFO
         SetupPage.NEWS -> Glyph.SPARK
         SetupPage.UPDATES -> Glyph.UPDATE

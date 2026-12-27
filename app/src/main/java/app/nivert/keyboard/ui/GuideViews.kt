@@ -164,7 +164,7 @@ fun guideTick(ctx: Context): View = FrameLayout(ctx).apply {
 
 /** Mały biały przycisk w karcie. */
 fun guidePill(ctx: Context, text: String, onClick: () -> Unit): TextView =
-    label(ctx, text, 13f, GuideColors.NIGHT, semibold).apply {
+    label(ctx, text, 15f, GuideColors.NIGHT, semibold).apply {
         gravity = Gravity.CENTER
         background = shape(ctx, GuideColors.INK, 18f)
         setPadding(ctx.dpi(14f), 0, ctx.dpi(14f), 0)
@@ -182,8 +182,8 @@ fun guideCard(ctx: Context, icon: Glyph, title: String, text: String, trailing: 
         setPadding(ctx.dpi(16f), ctx.dpi(14f), ctx.dpi(14f), ctx.dpi(14f))
         addView(IconView(ctx, icon, 22f, GuideColors.INK))
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(ctx.dpi(14f), 0, ctx.dpi(10f), 0) }
-        col.addView(label(ctx, title, 15f, GuideColors.INK, semibold))
-        col.addView(label(ctx, text, 13f, GuideColors.MUTED).apply {
+        col.addView(label(ctx, title, 17f, GuideColors.INK, semibold))
+        col.addView(label(ctx, text, 15f, GuideColors.MUTED).apply {
             setPadding(0, ctx.dpi(3f), 0, 0)
             setLineSpacing(0f, 1.12f)
         })
@@ -200,7 +200,7 @@ fun guideCard(ctx: Context, icon: Glyph, title: String, text: String, trailing: 
 fun guideHead(ctx: Context, title: String, lead: String): View = LinearLayout(ctx).apply {
     orientation = LinearLayout.VERTICAL
     addView(label(ctx, title, 28f, GuideColors.INK, heavy).apply { isAccessibilityHeading = true })
-    addView(label(ctx, lead, 15f, GuideColors.MUTED).apply {
+    addView(label(ctx, lead, 17f, GuideColors.MUTED).apply {
         setPadding(0, ctx.dpi(8f), 0, 0)
         setLineSpacing(0f, 1.2f)
     })
@@ -209,7 +209,7 @@ fun guideHead(ctx: Context, title: String, lead: String): View = LinearLayout(ct
 /** Dopisek ze znaczkiem „i”. */
 fun guideNote(ctx: Context, text: String): View = LinearLayout(ctx).apply {
     addView(IconView(ctx, Glyph.INFO, 18f, 0xFF9FC3FF.toInt()))
-    addView(label(ctx, text, 13f, GuideColors.MUTED).apply {
+    addView(label(ctx, text, 15f, GuideColors.MUTED).apply {
         setPadding(ctx.dpi(10f), 0, 0, 0)
         setLineSpacing(0f, 1.15f)
     }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -245,7 +245,7 @@ private class LogoView(ctx: Context) : View(ctx) {
 }
 
 /** Główny przycisk na dole: biały, na całą szerokość. */
-fun guideButton(ctx: Context): TextView = label(ctx, "", 16f, GuideColors.NIGHT, heavy).apply {
+fun guideButton(ctx: Context): TextView = label(ctx, "", 18f, GuideColors.NIGHT, heavy).apply {
     gravity = Gravity.CENTER
     background = shape(ctx, GuideColors.INK, 16f)
     isClickable = true
@@ -253,7 +253,7 @@ fun guideButton(ctx: Context): TextView = label(ctx, "", 16f, GuideColors.NIGHT,
 }
 
 /** Napis-przycisk („Wstecz”, „Nie teraz”). */
-fun guideLink(ctx: Context, color: Int = GuideColors.MUTED): TextView = label(ctx, "", 14f, color, semibold).apply {
+fun guideLink(ctx: Context, color: Int = GuideColors.MUTED): TextView = label(ctx, "", 16f, color, semibold).apply {
     gravity = Gravity.CENTER
     minHeight = ctx.dpi(48f)
     setPadding(ctx.dpi(6f), 0, ctx.dpi(6f), 0)

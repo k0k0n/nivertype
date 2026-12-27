@@ -3,7 +3,7 @@ package app.nivert.keyboard
 import android.content.Context
 
 /** Kroki przewodnika. Numerowane są te między powitaniem a końcem. */
-enum class GuideStep { WELCOME, ENABLE, SELECT, TRY, CUSTOMIZE, DONE }
+enum class GuideStep { WELCOME, ENABLE, SELECT, CUSTOMIZE, DONE }
 
 /**
  * Czy i od którego kroku przewodnik ma się pokazać sam: tylko po świeżej instalacji,

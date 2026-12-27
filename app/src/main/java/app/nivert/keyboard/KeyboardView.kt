@@ -584,6 +584,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     }
 
     private fun rebuild() {
+        Lesson.letters = page == Page.LETTERS && !emojiMode && !clipMode
         fades.clear()
         released.clear()
         if (width > 0) keys = if (emojiMode) {
@@ -938,6 +939,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
                 p.trail?.let { out.onSwipe(it, letterCenters(), keyW(), caps) }
             } else {
                 type(p.variants?.get(p.selected) ?: shown(p.key.label))
+                if (p.variants != null) Lesson.saw(LessonMove.HOLD)
                 p.slideFrom?.let { if (p.slid && it != page) setPage(it) }
             }
             KeyType.SPACE -> if (searchMode) {

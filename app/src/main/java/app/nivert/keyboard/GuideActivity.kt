@@ -2,17 +2,14 @@ package app.nivert.keyboard
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings as AndroidSettings
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
-import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -25,7 +22,6 @@ import app.nivert.keyboard.ui.dp
 import app.nivert.keyboard.ui.dpi
 import app.nivert.keyboard.ui.guideButton
 import app.nivert.keyboard.ui.guideCard
-import app.nivert.keyboard.ui.guideField
 import app.nivert.keyboard.ui.guideHead
 import app.nivert.keyboard.ui.guideLink
 import app.nivert.keyboard.ui.guideLogo
@@ -36,7 +32,7 @@ import app.nivert.keyboard.ui.label
 import app.nivert.keyboard.ui.rise
 
 /**
- * Przewodnik: włączenie i wybranie klawiatury, próba autokorekty i najważniejsze ustawienia.
+ * Przewodnik: włączenie i wybranie klawiatury i najważniejsze ustawienia. Na końcu prowadzi do nauki ([LessonActivity]).
  * Sam pokazuje się po świeżej instalacji, a potem jest w Ustawieniach.
  */
 class GuideActivity : Activity() {
@@ -105,7 +101,7 @@ class GuideActivity : Activity() {
     private fun build() {
         val side = dpi(22f)
         sky = SkyView(this)
-        count = label(this, "", 13f, GuideColors.MUTED)
+        count = label(this, "", 15f, GuideColors.MUTED)
         val skip = guideLink(this, GuideColors.INK).apply {
             text = t(R.string.guide_skip)
             setOnClickListener { close() }
@@ -165,18 +161,7 @@ class GuideActivity : Activity() {
 
     // ---------- Stan telefonu ----------
 
-    private fun id() = ComponentName(this, KeyboardService::class.java)
-
-    private fun enabledList() = getSystemService(InputMethodManager::class.java)?.enabledInputMethodList.orEmpty()
-
-    private fun isEnabled() = enabledList().any { it.id == id().flattenToShortString() || it.id == id().flattenToString() }
-
-    private fun current(): String = AndroidSettings.Secure.getString(contentResolver, AndroidSettings.Secure.DEFAULT_INPUT_METHOD).orEmpty()
-
-    private fun isSelected() = current() == id().flattenToShortString() || current() == id().flattenToString()
-
-    private fun currentName(): String = enabledList().firstOrNull { it.id == current() }?.loadLabel(packageManager)?.toString()
-        ?: t(R.string.guide_another_keyboard)
+    private val system by lazy { SystemKeyboard(this) }
 
     private fun hasNivert() = try {
         packageManager.getPackageInfo(NIVERT, 0)
@@ -188,7 +173,7 @@ class GuideActivity : Activity() {
     private fun canAskNotify() = Build.VERSION.SDK_INT >= 33 && !Settings.prefs(this).getBoolean(SetupActivity.NOTIFY_ASKED, false) &&
         checkSelfPermission(SetupActivity.NOTIFY) != PackageManager.PERMISSION_GRANTED
 
-    private fun state(): List<Any> = listOf(isEnabled(), isSelected(), current(), hasNivert(), canAskNotify())
+    private fun state(): List<Any> = listOf(system.isEnabled(), system.isSelected(), system.current(), hasNivert(), canAskNotify())
 
     /** Po powrocie z ustawień telefonu: ptaszki i przyciski mają mówić prawdę. */
     private fun refresh() {
@@ -250,7 +235,6 @@ class GuideActivity : Activity() {
             GuideStep.WELCOME -> welcome()
             GuideStep.ENABLE -> enable()
             GuideStep.SELECT -> select()
-            GuideStep.TRY -> tryOut()
             GuideStep.CUSTOMIZE -> customize()
             GuideStep.DONE -> done()
         }
@@ -275,50 +259,35 @@ class GuideActivity : Activity() {
     }
 
     private fun enable() {
-        val on = isEnabled()
+        val on = system.isEnabled()
         add(guideHead(this, t(R.string.turn_on_the_keyboard), t(R.string.guide_enable_lead)), 18f)
         add(guideCard(this, Glyph.KEYBOARD, "Nivertype", t(if (on) R.string.on_3 else R.string.off_3), if (on) guideTick(this) else null, on))
         add(guideCard(this, Glyph.INFO, t(R.string.guide_warning), t(R.string.guide_warning_what)))
         add(guideNote(this, t(R.string.guide_passwords)))
         if (on) button(t(R.string.guide_next)) { next() }
         else {
-            button(t(R.string.turn_on_the_keyboard)) { openKeyboards() }
+            button(t(R.string.turn_on_the_keyboard)) { system.openList() }
             secondary(t(R.string.guide_later)) { next() }
         }
     }
 
     private fun select() {
-        val on = isEnabled()
-        val selected = isSelected()
+        val on = system.isEnabled()
+        val selected = system.isSelected()
         add(guideHead(this, t(R.string.guide_select_title), t(R.string.guide_select_lead)), 18f)
         val what = when {
             selected -> t(R.string.selected)
             !on -> t(R.string.guide_enable_first)
-            else -> t(R.string.guide_now, currentName())
+            else -> t(R.string.guide_now, system.currentName())
         }
         add(guideCard(this, Glyph.KEYBOARD, "Nivertype", what, if (selected) guideTick(this) else null, selected))
         add(guideNote(this, t(R.string.guide_switch_back)))
         when {
             selected -> button(t(R.string.guide_next)) { next() }
-            !on -> button(t(R.string.turn_on_the_keyboard)) { openKeyboards() }
-            else -> button(t(R.string.select_the_keyboard)) { getSystemService(InputMethodManager::class.java)?.showInputMethodPicker() }
+            !on -> button(t(R.string.turn_on_the_keyboard)) { system.openList() }
+            else -> button(t(R.string.select_the_keyboard)) { system.pick() }
         }
         if (!selected) secondary(t(R.string.guide_later)) { next() }
-    }
-
-    private fun tryOut() {
-        // Przykład w języku, w którym klawiatura teraz pisze, bo inaczej nic by nie poprawiła.
-        val sp = Settings.prefs(this)
-        val polish = (Lang.of(sp.getString(Settings.LANG, null).orEmpty()) ?: Settings.langs(sp).first()) == Lang.PL
-        val wrong = if (polish) "p9biera" else "h9use"
-        val right = if (polish) "pobiera" else "house"
-        add(guideHead(this, t(R.string.guide_try_title), t(R.string.guide_try_lead, wrong)), 16f)
-        add(guideField(this, t(R.string.type_something)))
-        if (!isSelected()) add(guideNote(this, t(R.string.guide_try_not_selected)))
-        add(guideCard(this, Glyph.SPARK, t(R.string.guide_fixes), t(R.string.guide_fixes_what, wrong, right)))
-        add(guideCard(this, Glyph.SWAP, t(R.string.guide_wrong), t(R.string.guide_wrong_what)))
-        add(guideCard(this, Glyph.SEARCH, t(R.string.why_title), t(R.string.guide_why_what, t(R.string.suggestions_and_autocorrect))))
-        button(t(R.string.guide_next)) { next() }
     }
 
     private fun customize() {
@@ -341,12 +310,14 @@ class GuideActivity : Activity() {
         } else null
         add(guideCard(this, Glyph.UPDATE, t(R.string.updates), t(R.string.guide_updates_what), ask))
         if (!hasNivert()) add(guideCard(this, Glyph.HOME, t(R.string.guide_nivert), t(R.string.guide_nivert_what), guidePill(this, t(R.string.guide_see)) { openSite() }))
-        button(t(R.string.done)) { close() }
+        button(t(R.string.guide_practice)) {
+            startActivity(Intent(this, LessonActivity::class.java))
+            close()
+        }
+        secondary(t(R.string.done)) { close() }
     }
 
     // ---------- Wyjścia ----------
-
-    private fun openKeyboards() = startActivity(Intent(AndroidSettings.ACTION_INPUT_METHOD_SETTINGS))
 
     private fun open(page: SetupPage) =
         startActivity(Intent(this, SetupActivity::class.java).putExtra(SetupActivity.EXTRA_PAGE, page.name))

@@ -4,6 +4,16 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
+## 1.2.15 (80)
+
+- New: Learn the keyboard. 9 short exercises on the real keys: undoing corrections, suggestions, extra characters, swipe typing, digits, emoji, the cursor and deleting. Start it after the guide or in Settings → Learn the keyboard.
+- The getting started guide is shorter and has larger text.
+
+**Polski**
+
+- Nowe: Nauka klawiatury. 9 krótkich ćwiczeń na prawdziwych klawiszach: cofanie poprawek, podpowiedzi, polskie znaki, pisanie gestem, cyfry, emoji, kursor i kasowanie. Włączysz ją po przewodniku albo w Ustawieniach → Nauka klawiatury.
+- Przewodnik na start jest krótszy i ma większe litery.
+
 ## 1.2.14 (79) – 2026-12-27
 
 - The keyboard now follows the rules of Android 16. It still runs on Android 10 and later.

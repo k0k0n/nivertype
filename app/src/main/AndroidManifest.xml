@@ -55,6 +55,13 @@
             android:theme="@style/Przewodnik"
             android:windowSoftInputMode="adjustResize|stateHidden" />
 
+        <activity
+            android:name=".LessonActivity"
+            android:exported="false"
+            android:label="@string/lesson_title"
+            android:theme="@style/Przewodnik"
+            android:windowSoftInputMode="adjustResize|stateUnchanged" />
+
         <service
             android:name=".KeyboardService"
             android:exported="true"
