@@ -86,6 +86,12 @@ object Words {
             last.isDigit() && glued.any { it.isLetter() }
     }
 
+    /** W pasku adresu: ostatni kawałek bez spacji ma kropkę, ukośnik albo zaczyna się od „www”. */
+    fun looksLikeAddress(before: CharSequence?): Boolean {
+        val last = before?.takeLastWhile { !it.isWhitespace() } ?: return false
+        return last.any { it in "./:@_#=&?\\%" } || last.startsWith("www", ignoreCase = true)
+    }
+
     /**
      * „aoem.sie”: palec trafił w kropkę zamiast w spację. Zwraca słowo przed kropką albo null, gdy to adres
      * („onet.pl”, „www.wroc”), skrót („m.in”) albo coś z cyframi.
@@ -428,7 +434,7 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         if (deep) splitLong(low, pair)?.let { return Words.matchCase(it, typed) }
         if (deep && pair != null) splitPlain(low)?.let { return Words.matchCase(it, typed) }
         if (deep && low.length >= 5) twoEdits(key, marks, fits)?.let { return Words.matchCase(it, typed) }
-        if (deep) splitLoose(low)?.let { return Words.matchCase(it, typed) }
+        if (deep) (splitLoose(low) ?: splitTiny(low))?.let { return Words.matchCase(it, typed) }
         return null
     }
 
@@ -664,6 +670,29 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         return best
     }
 
+    /** Litera znad spacji i chybiony klawisz w dwuliterowym słowie: „alenfo” -> „ale to”. Tylko najczęstsze słowa. */
+    private fun splitTiny(low: String): String? {
+        if (lang.prefixes == null) return null
+        var best: String? = null
+        var bestCost = TINY_RANK
+        fun offer(good: String, tiny: String, first: Boolean) {
+            if (good.length < 3 || tiny.length != 2 || closest(good) !in 0 until TINY_BESIDE || closest(tiny) in 0 until TINY_KNOWN) return
+            val key = Words.fold(tiny)
+            for (i in 0..1) for (c in Typos.neighbors(key[i])) {
+                val r = foldRank(key.replaceRange(i, i + 1, c.toString()))
+                if (r !in 0 until bestCost) continue
+                bestCost = r
+                val g = display(words[closest(good)])
+                best = if (first) display(words[r]) + " " + g else g + " " + display(words[r])
+            }
+        }
+        for (i in 2 until low.length - 2) if (low[i] in OVER_SPACE) {
+            offer(low.substring(0, i), low.substring(i + 1), false)
+            offer(low.substring(i + 1), low.substring(0, i), true)
+        }
+        return best
+    }
+
     /** Ranga słowa, a gdy go nie ma: tego samego z ogonkami. -1: nie ma żadnego. */
     private fun closest(w: String): Int {
         val r = rankOf(w)
@@ -878,6 +907,10 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         /** Miejsca słów w [splitLoose]: pierwszego i drugiego. */
         private const val LOOSE_FIRST = 300
         private const val LOOSE_RANK = 60_000
+        /** Miejsca słów w [splitTiny]: poprawianego, sąsiada i od którego dwie litery nie są zwykłym słowem. */
+        private const val TINY_RANK = 20
+        private const val TINY_BESIDE = 60
+        private const val TINY_KNOWN = 3000
         /** Zgubiona spacja między słowami, które często stoją obok siebie: mogą być rzadsze. */
         const val PAIR_RANK = 60000
         /** Ile razy rzadsze od literówki może być rozdzielenie, żeby i tak wygrało. */

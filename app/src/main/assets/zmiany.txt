@@ -1,3 +1,11 @@
+# 1.7.0 (89)
+- Podpowiedzi także w pasku adresu przeglądarki i w wyszukiwarkach. Słowo wybierasz stuknięciem, samo nic się nie zmienia. Przy adresach podpowiedzi znikają.
+- Litera zamiast spacji i literówka obok: „alenfo” → „ale to”.
+
+English:
+* Suggestions also work in the browser's address bar and in search fields. You pick a word with a tap, nothing changes by itself. They disappear while you type an address.
+* A letter instead of a space plus a typo next to it, in Polish: “alenfo” → “ale to”.
+
 # 1.6.1 (88)
 - Zlepione słowa rozdzielają się także wtedy, gdy drugie jest rzadsze: „takwkladaj” → „tak wkładaj”.
 

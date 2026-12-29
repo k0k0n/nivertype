@@ -4,7 +4,17 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.6.1 (88)
+## 1.7.0 (89)
+
+- Suggestions also work in the browser's address bar and in search fields. You pick a word with a tap, nothing changes by itself. They disappear while you type an address.
+- A letter instead of a space plus a typo next to it, in Polish: “alenfo” → “ale to”.
+
+**Polski**
+
+- Podpowiedzi także w pasku adresu przeglądarki i w wyszukiwarkach. Słowo wybierasz stuknięciem, samo nic się nie zmienia. Przy adresach podpowiedzi znikają.
+- Litera zamiast spacji i literówka obok: „alenfo” → „ale to”.
+
+## 1.6.1 (88) – 2026-12-29
 
 - Joined Polish words are split even when the second one is rarer: “takwkladaj” → “tak wkładaj”.
 

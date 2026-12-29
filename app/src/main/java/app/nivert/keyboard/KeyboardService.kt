@@ -50,6 +50,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private var inputType = 0
     private var lastSpace = 0L
     private var suggestOn = false
+    /** Pasek adresu i wyszukiwarki: słowa tylko do stuknięcia, samo nic się nie zmienia. */
+    private var hintOnly = false
     private var hasSelection = false
     private var learnOn = false
     // Spacja dodana razem z podpowiedzią: przecinek albo kropka wskoczą przed nią.
@@ -437,8 +439,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         lastSpace = 0
         hasSelection = info.initialSelStart != info.initialSelEnd
         // Hasła, adresy i e-maile bez podpowiedzi. Prośbę pola o ich brak szanujemy, chyba że to zwykły tekst.
-        suggestOn = isPlainText() &&
+        val full = isPlainText() &&
             (inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS == 0 || prefs.everywhere && isProse())
+        hintOnly = !full && isSearch(info)
+        suggestOn = full || hintOnly
         learnOn = isPlainText() &&
             info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING == 0
         autoSpace = false
@@ -596,7 +600,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             }
         }
         // Spacja przed znakiem: nasza (po podpowiedzi) albo ręczna, gdy włączona inteligentna interpunkcja.
-        val fixed = if (autoSpace || (prefs.smartPunctuation && isPlainText()))
+        val fixed = if (hintOnly && autoSpace && text.length == 1 && text[0] in "./:") TextLogic.Smart(1, text)   // „allegro ” + „.” to początek adresu
+        else if (autoSpace || (prefs.smartPunctuation && isPlainText()))
             TextLogic.punctuationAfterSpace(text, ic.getTextBeforeCursor(2, 0), autoSpace) else null
         if (fixed != null) {
             ic.beginBatchEdit()
@@ -1326,7 +1331,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private fun justUndone(before: CharSequence) = undone == ending(before)
 
     // Przecinki przed spójnikami i „ze” zamiast „że” to polskie reguły.
-    private fun commaOn() = lang == Lang.PL && prefs.commas && isPlainText() && !hasSelection
+    private fun commaOn() = lang == Lang.PL && prefs.commas && isPlainText() && !hintOnly && !hasSelection
 
     /** Przecinek przed spójnikiem: "wiem że" -> "wiem, że". Zwraca wpis do cofnięcia backspace'em. */
     private fun autoComma(): Fix? {
@@ -1446,7 +1451,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         return fixed
     }
 
-    private fun correctOn() = suggestOn && prefs.autoCorrect && !hasSelection
+    private fun correctOn() = suggestOn && !hintOnly && prefs.autoCorrect && !hasSelection
 
     /** Jak słowa pasują do dwóch poprzednich: [before] kończy się słowem [word]. */
     private fun fits(before: CharSequence?, word: String, f: ContextFixer? = fixer): ((String) -> Float)? {
@@ -1457,7 +1462,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     /** Poprawka dla słowa przed kursorem, jeśli trzeba. Zwraca (wpisane, poprawione). */
     private fun correction(): Pair<String, String>? {
-        if (!suggestOn || hasSelection) return null
+        if (!suggestOn || hintOnly || hasSelection) return null
         val ic = currentInputConnection ?: return null
         // Kursor w środku słowa: nie ruszamy.
         if (ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true) return null
@@ -1622,7 +1627,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val d = dict
         Reasons.add(typed, fix?.second, when {
             fix != null -> Reason.FIXED
-            !suggestOn -> Reason.FIELD
+            !suggestOn || hintOnly -> Reason.FIELD
             !prefs.autoCorrect -> Reason.OFF
             hasSelection -> Reason.SELECTION
             ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true -> Reason.MIDDLE
@@ -1862,6 +1867,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         if (inside && word.isNotEmpty() || returned && (inside || word.isNotEmpty() && !after.isNullOrEmpty())) {
             main.postDelayed(showTarget, 150)
         }
+        if (hintOnly && Words.looksLikeAddress(before)) {
+            v.setSuggestions(emptyList())
+            return
+        }
         if (word.isEmpty() || after?.firstOrNull()?.isLetter() == true) {
             // Po spacji: następne słowo (nie w środku tekstu przed literą).
             val n = next
@@ -1884,6 +1893,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             (l.take(2) + o.suggest(word, learned = learned, fits = f).map(o::display).filter { x -> l.none { it.equals(x, true) } } + l.drop(2)).distinct().take(3)
         }
         // Autokorekta czeka na spację: poprawka na środku, wpisane słowo po lewej.
+        if (hintOnly) {
+            // Bez wyróżniania poprawki, bo spacja jej nie wstawi.
+            v.setSuggestions((listOfNotNull(correctWord(word, before, deep = false)) + list).distinct().take(3))
+            return
+        }
         val fix = if (Words.inAddress(before, word)) null else shortcut(word)
             ?: if (correctOn()) correctWord(word, before, deep = false) else null
         if (fix != null) {
@@ -1907,7 +1921,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val after = ic.getTextAfterCursor(96, 0)
         val right = Words.wordAfter(after)
         val word = left + right
-        if (word.length !in 2..40) return
+        if (word.length !in 2..40 || hintOnly && Words.looksLikeAddress(before)) return
         val prev = Words.previousWord(before?.dropLast(left.length))
         val expected = if (prev.isEmpty()) emptyList()
         else next?.suggest(prev, if (prefs.learnPairs) pairs else null, Swipe.EXPECTED).orEmpty()
@@ -1971,6 +1985,13 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             v != InputType.TYPE_TEXT_VARIATION_URI &&
             v != InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS &&
             v != InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
+    }
+
+    /** Pasek adresu, pole na stronie albo wyszukiwarka, która prosi o brak podpowiedzi. */
+    private fun isSearch(info: EditorInfo): Boolean = isText() && when (variation()) {
+        InputType.TYPE_TEXT_VARIATION_URI -> true
+        InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT -> prefs.everywhere
+        else -> prefs.everywhere && isPlainText() && info.imeOptions and EditorInfo.IME_MASK_ACTION == EditorInfo.IME_ACTION_SEARCH
     }
 
     /**

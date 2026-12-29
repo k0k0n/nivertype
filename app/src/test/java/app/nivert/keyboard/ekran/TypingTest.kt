@@ -697,10 +697,52 @@ class TypingTest : ServiceCase() {
     /** Zlepione słowa, z których drugie jest rzadsze. „Nie” i przyimki mogą być początkiem jednego słowa. */
     @Test
     fun zlepioneSlowa() {
-        for ((wpisane, jest) in listOf("takwkladaj" to "tak wkładaj", "niezachodzący" to "niezachodzący", "przedpremierowa" to "przedpremierowa")) {
+        for ((wpisane, jest) in listOf("takwkladaj" to "tak wkładaj", "alenfo" to "ale to", "niezachodzący" to "niezachodzący", "przedpremierowa" to "przedpremierowa")) {
             field(zwykle)
             type("$wpisane ")
             assertEquals("$jest ", t())
+        }
+    }
+
+    /** Pasek adresu i wyszukiwarka: słowa tylko do stuknięcia. */
+    @Test
+    fun pasekAdresu() {
+        kontekst()
+        val T = InputType.TYPE_CLASS_TEXT
+        val N = InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        val u = s.pole("user") as UserWords
+        for (typ in listOf(
+            T or InputType.TYPE_TEXT_VARIATION_URI,
+            T or N or InputType.TYPE_TEXT_VARIATION_URI,
+            T or N or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT,
+        )) {
+            field(typ, text = "pogoda zrobikem")
+            assertTrue("${pasek().first}", "zrobiłem" in pasek().first)
+            type(" ")
+            assertEquals("pogoda zrobikem ", t())
+            field(typ)
+            type("sprawdz")
+            s.onSuggestion("sprawdź")
+            assertEquals("sprawdź ", t())
+            type(".")
+            assertEquals("sprawdź.", t())
+            type("pl")
+            assertEquals("sprawdź.pl", t())
+            field(typ, text = "pogoda www.zrobikem")
+            assertTrue("adres: ${pasek().first}", pasek().first.isEmpty())
+            field(typ)
+            type("wiem ze ")
+            assertEquals("wiem ze ", t())
+        }
+        ustawienie(Settings.LEARNING, true)
+        repeat(3) {
+            field(T or InputType.TYPE_TEXT_VARIATION_URI)
+            type("nivertomat ")
+        }
+        assertEquals(0, u.count("nivertomat"))
+        for (typ in listOf(haslo, hasloWww, T or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, T or N)) {
+            field(typ, text = "zrobikem")
+            assertTrue("bez podpowiedzi", pasek().first.isEmpty())
         }
     }
 }
