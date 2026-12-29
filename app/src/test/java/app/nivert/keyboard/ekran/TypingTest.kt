@@ -693,4 +693,14 @@ class TypingTest : ServiceCase() {
         type("nie kpge tego ")
         assertEquals("nie kpge tego ", t())
     }
+
+    /** Zlepione słowa, z których drugie jest rzadsze. „Nie” i przyimki mogą być początkiem jednego słowa. */
+    @Test
+    fun zlepioneSlowa() {
+        for ((wpisane, jest) in listOf("takwkladaj" to "tak wkładaj", "niezachodzący" to "niezachodzący", "przedpremierowa" to "przedpremierowa")) {
+            field(zwykle)
+            type("$wpisane ")
+            assertEquals("$jest ", t())
+        }
+    }
 }

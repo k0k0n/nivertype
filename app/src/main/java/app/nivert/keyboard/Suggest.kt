@@ -428,6 +428,7 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         if (deep) splitLong(low, pair)?.let { return Words.matchCase(it, typed) }
         if (deep && pair != null) splitPlain(low)?.let { return Words.matchCase(it, typed) }
         if (deep && low.length >= 5) twoEdits(key, marks, fits)?.let { return Words.matchCase(it, typed) }
+        if (deep) splitLoose(low)?.let { return Words.matchCase(it, typed) }
         return null
     }
 
@@ -647,6 +648,22 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         return best
     }
 
+    /** Zgubiona spacja po bardzo częstym słowie, a drugie może być rzadkie: „takwkladaj” -> „tak wkładaj”. Ostatnia próba. */
+    private fun splitLoose(low: String): String? {
+        val prefixes = lang.prefixes ?: return null
+        var best: String? = null
+        var bestCost = LOOSE_RANK
+        for (i in 3..low.length - 5) {
+            val a = low.substring(0, i)
+            if (a in prefixes) continue
+            val ra = closest(a)
+            if (ra !in 0 until LOOSE_FIRST) continue
+            val rb = closest(low.substring(i))
+            if (rb in 0 until bestCost) { bestCost = rb; best = display(words[ra]) + " " + display(words[rb]) }
+        }
+        return best
+    }
+
     /** Ranga słowa, a gdy go nie ma: tego samego z ogonkami. -1: nie ma żadnego. */
     private fun closest(w: String): Int {
         val r = rankOf(w)
@@ -858,6 +875,9 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         const val RARE_RANK = 25000
         /** Zgubiona spacja: oba słowa z pierwszych 1000. */
         const val SPLIT_RANK = 1000
+        /** Miejsca słów w [splitLoose]: pierwszego i drugiego. */
+        private const val LOOSE_FIRST = 300
+        private const val LOOSE_RANK = 60_000
         /** Zgubiona spacja między słowami, które często stoją obok siebie: mogą być rzadsze. */
         const val PAIR_RANK = 60000
         /** Ile razy rzadsze od literówki może być rozdzielenie, żeby i tak wygrało. */

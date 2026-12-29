@@ -25,6 +25,9 @@ enum class Lang(
     /** Krótkie słowa, które stoją prawie przed wszystkim: „tovkozemy” -> „to możemy”. */
     val beforeAny: Set<String> get() = if (this == PL) PL_BEFORE_ANY else EN_BEFORE_ANY
 
+    /** Początki, które z resztą tworzą jedno słowo: „niezachodzący”, „przedpremierowy”. Null: język bez tej poprawki. */
+    val prefixes: Set<String>? get() = if (this == PL) PL_PREFIXES else null
+
     /** Częste błędy, których nie złapie ani jedna literówka, ani para słów. Klucz bez ogonków. */
     val fixed: Map<String, String> get() = if (this == PL) PL_FIXED else EN_FIXED
 
@@ -44,6 +47,7 @@ enum class Lang(
         private val PL_SINGLE = setOf("a", "i", "o", "u", "w", "z")
         private val EN_SINGLE = setOf("a", "i")
         private val PL_DOUBLED = setOf("ww", "zz", "ii")
+        private val PL_PREFIXES = setOf("nie", "przed", "nad", "bez", "pod", "przy", "poza", "dla", "sam", "raz", "dwa", "trzy", "pan", "pół")
         private val PL_BEFORE_ANY = setOf("to", "no", "co", "tu")
         private val EN_BEFORE_ANY = setOf("the", "to", "so", "my")
         private val PL_FIXED = mapOf(
