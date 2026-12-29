@@ -76,6 +76,8 @@ Word lists are built by the scripts in `tools/`. The files contain words, hashes
 | Files | Built from |
 |---|---|
 | `slowa.txt` (Polish, about 482,000 words) | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (Hermit Dave, OpenSubtitles 2018, CC BY-SA 4.0), [Morfeusz/SGJP](http://morfeusz.sgjp.pl) (BSD, `licencje/MORFEUSZ-SGJP.txt`), [wordfreq](https://github.com/rspeer/wordfreq) (Robyn Speer, CC BY-SA 4.0), word counts from [OPUS](https://opus.nlpl.eu) |
+| `odmiana.bin` (case, number and gender of Polish words) | [Morfeusz/SGJP](http://morfeusz.sgjp.pl) (BSD, `licencje/MORFEUSZ-SGJP.txt`) |
+| `zwroty.txt` (corrections of fixed Polish phrases) | part of the Polish rules of [LanguageTool](https://languagetool.org) (Marcin Miłkowski and others, LGPL 2.1 or later, `licencje/LGPL-2.1.txt`) |
 | `slowa_en.txt` (English, about 169,000 words) | [SCOWL](http://wordlist.aspell.net) (Kevin Atkinson, `licencje/SCOWL.txt`), FrequencyWords and wordfreq (CC BY-SA 4.0) |
 | `pary*.txt`, `kontekst*.bin` (next words and context) | word-pair counts from OPUS: OpenSubtitles v2024 (P. Lison, J. Tiedemann, *OpenSubtitles2016: Extracting Large Parallel Corpora from Movie and TV Subtitles*, LREC 2016) and NLLB v1 |
 | `emoji_pl.txt`, `emoji_en.txt` | [Unicode CLDR](https://github.com/unicode-org/cldr) (Unicode License v3, `licencje/UNICODE-LICENSE.txt`), flag names added by hand |

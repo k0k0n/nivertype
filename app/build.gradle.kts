@@ -11,8 +11,8 @@ android {
         applicationId = "app.nivert.keyboard"
         minSdk = 29
         targetSdk = 36
-        versionCode = 83
-        versionName = "1.2.18"
+        versionCode = 84
+        versionName = "1.3.0"
     }
 
     // Klucz podpisu wydań jest tylko w GitHub Secrets, nigdy w repo. CI zapisuje go do pliku

@@ -234,7 +234,7 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
         if (best < margin || ba === left[0] && bb === right[0]) {
             // Biernik widać też po końcówce, gdy słów nie ma w danych: „tą klawiaturę”.
             val accusative = b.length > 4 && b.endsWith("ę") && !(b.endsWith("ję") && b[b.length - 3] in "aeuyi")
-            return if (a == "tą" && !keepA && accusative && before !in WITH && dict.contains(b)) "tę" to b else null
+            return if (a == "tą" && !keepA && accusative && before !in WITH && dict.contains(b)) "tę" to b else agreement?.fixLast(before, a, b, keepA || inflected, keepB)
         }
         // „she dont” -> „she doesn't”: wybór między literówkami nie może wrócić do „don't”, skoro reguła znów by je zmieniła.
         if (ba !== left[0] && agreement?.fix("", before, ba.word)?.second == a) return if (bb === right[0]) null else a to bb.word

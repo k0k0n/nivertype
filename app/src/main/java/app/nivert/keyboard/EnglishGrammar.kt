@@ -10,6 +10,9 @@ interface Grammar {
     /** Dwa słowa, które powinny być jednym. */
     fun join(before: String, a: String, b: String): String? = null
 
+    /** Reguły, które sprawdzamy dopiero wtedy, gdy sąsiednie słowa nie podpowiedziały nic lepszego. */
+    fun fixLast(before: String, a: String, b: String, keepA: Boolean, keepB: Boolean): Pair<String, String>? = null
+
     /** Czy [now] to poprawka z reguły dla [typed]: następne słowo ma jej nie cofać. */
     fun settled(typed: String, now: String): Boolean
 }

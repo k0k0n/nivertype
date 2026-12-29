@@ -10,7 +10,7 @@ class NeighborsTest {
     companion object {
         private val d = Dictionary.parse(File("src/main/assets/slowa.txt").readText())
         private val near = Neighbors(File("src/main/assets/kontekst.bin").readBytes())
-        private val f = ContextFixer(d, near, Agreement(d, near, File("src/main/assets/zgoda.txt").readLines().toSet()), SentenceShape(File("src/main/assets/zdanie.bin").readBytes()))
+        private val f = ContextFixer(d, near, Agreement.load(d, near) { File("src/main/assets/$it").readBytes() }, SentenceShape(File("src/main/assets/zdanie.bin").readBytes()))
         private val pairs = NextWords.parse(File("src/main/assets/pary.txt").readBytes())
     }
 

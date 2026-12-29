@@ -10,7 +10,7 @@ class AgreementTest {
     companion object {
         private val d = Dictionary.parse(File("src/main/assets/slowa.txt").readText())
         private val near = Neighbors(File("src/main/assets/kontekst.bin").readBytes())
-        private val g = Agreement(d, near, File("src/main/assets/zgoda.txt").readLines().toSet())
+        private val g = Agreement.load(d, near) { File("src/main/assets/$it").readBytes() }
     }
 
     /** Po każdym słowie, tak jak w klawiaturze. */

@@ -328,7 +328,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             p.dict = d
             // Klawiatura mogła już być otwarta: gesty i podpowiedzi włączają się bez czekania na klawisz.
             main.post { if (isInputViewShown) refreshSuggestions() }
-            val agreement = if (l == Lang.PL) Agreement(d, near.get(), open("zgoda.txt").bufferedReader().use { it.readLines() }.toSet()) else EnglishGrammar
+            val agreement = if (l == Lang.PL) Agreement.load(d, near.get()) { name -> open(name).use { it.readBytes() } } else EnglishGrammar
             p.fixer = ContextFixer(d, near.get(), agreement, l.shape?.let { s -> SentenceShape(open(s).use { it.readBytes() }) })
         }.start()
         p

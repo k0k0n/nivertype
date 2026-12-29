@@ -738,6 +738,13 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         }
     }
 
+    /** Słowa zaczynające się tak jak [prefix], ogonki nie mają znaczenia. */
+    fun forEachStarting(prefix: String, block: (word: String, rank: Int) -> Unit) {
+        val key = Words.fold(prefix)
+        var i = lowerBound(key)
+        while (i < keys.size && keys[i].startsWith(key)) block(words[ranks[i]], ranks[i++])
+    }
+
     @PublishedApi internal fun lettersFrom(c: Char) = lowerBound(c.toString())
     @PublishedApi internal fun rankAt(i: Int) = ranks[i]
     @PublishedApi internal fun wordAt(rank: Int) = words[rank]

@@ -617,4 +617,25 @@ class TypingTest : ServiceCase() {
         // Cudze nazwy po jednym cofnięciu zostają, jak dotąd.
         assertEquals(false, dict.isClearSlip("nivertype"))
     }
+
+    @Test
+    fun gramatykaWCalejKlawiaturze() {
+        kontekst()
+        for ((typed, good) in listOf(
+            "idę do szkoła " to "idę do szkoły ",
+            "tak na prawdę " to "tak naprawdę ",
+            "mam np jakiś " to "mam np. jakiś ",
+            "mam np. jakiś " to "mam np. jakiś ",
+            "to jest jest dobre " to "to jest dobre ",
+            "widać ze nie działa " to "widać, że nie działa ",
+        )) {
+            field(zwykle)
+            type(typed)
+            assertEquals(good, t().replaceFirstChar { it.lowercase() })
+        }
+        field(zwykle)
+        type("idę do szkoła ")
+        s.onBackspace(false)
+        assertEquals("backspace cofa poprawkę", "idę do szkoła", t().replaceFirstChar { it.lowercase() })
+    }
 }

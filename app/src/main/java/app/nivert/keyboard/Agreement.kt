@@ -7,7 +7,11 @@ package app.nivert.keyboard
  * jakie inne końcówki słowa są w słowniku: „nowa” ma „nowej” i „nowych”, a „mapa” ma „mapę” i „mapą”.
  * [wrong]: słowa, przy których ten domysł zawodzi (`zgoda.txt`, buduje `tools/zgoda.py`).
  */
-class Agreement(private val dict: Dictionary, private val near: Neighbors, private val wrong: Set<String>) : Grammar {
+class Agreement(private val dict: Dictionary, private val near: Neighbors, private val wrong: Set<String>,
+    /** Stałe zwroty (`zwroty.txt`): „tak na prawdę” -> „tak naprawdę”. */
+    private val phrases: Map<String, String> = emptyMap(),
+    private val cases: Cases? = null,
+) : Grammar {
 
     /** „nowa”, „moja”, „druga”: przymiotnik w mianowniku. */
     private fun adjective(w: String): Boolean {
@@ -52,7 +56,11 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
 
     /** [before]: słowo przed nimi albo "", wszystko małymi literami. Zwraca poprawioną parę albo null. */
     override fun fix(before: String, a: String, b: String, keepA: Boolean, keepB: Boolean): Pair<String, String>? {
-        if (!keepA) PHRASES[a + " " + b]?.let { (x, y) -> if (!keepB || y == b) return x to y }
+        phrase(before, a, b)?.let { now ->
+            val (x, y) = now.takeIf { it.size == 2 } ?: return@let
+            if ((!keepA || x == a) && (!keepB || y == b)) return x to y
+        }
+        if (!keepA && a in DOTTED) return "$a." to b
         if (!keepB) {
             // „co chwile”, „na chwile” -> „na chwilę”.
             if (b == "chwile" && a in MOMENT) return a to "chwilę"
@@ -88,9 +96,9 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
             return a.dropLast(1) + "ą" to b.dropLast(1) + end
         }
         // „na chwilę obecna” -> „na chwilę obecną”, „gramatykę poprawna” -> „poprawną”.
-        if (!keepB && a.length > 3 && a.endsWith("ę") && a != "trochę" && b !in ALONE && accusative(a) && adjective(b)) return a to b.dropLast(1) + "ą"
+        if (!keepB && a.length > 3 && a.endsWith("ę") && a !in ABIT && b !in ALONE && accusative(a) && adjective(b)) return a to b.dropLast(1) + "ą"
         // „bramkę zabezpieczająca” -> „bramkę zabezpieczającą”.
-        if (!keepB && b.length > 5 && b.endsWith("ąca") && a.length > 3 && (a.endsWith("ę") || a.endsWith("ą")) && noun(a.dropLast(1) + "a") && adjective(b)) return a to b.dropLast(1) + "ą"
+        if (!keepB && b.length > 5 && b.endsWith("ąca") && a.length > 3 && a !in ABIT && (a.endsWith("ę") || a.endsWith("ą")) && noun(a.dropLast(1) + "a") && adjective(b)) return a to b.dropLast(1) + "ą"
         if (keepA) return null
         // „ta informacje” -> „tę informację”.
         if (!keepB && a == "ta" && b.length > 4 && b.endsWith("e") && noun(b.dropLast(1) + "a")) return "tę" to b.dropLast(1) + "ę"
@@ -114,19 +122,36 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
         return null
     }
 
-    /** „w między czasie” -> „w międzyczasie”. Zwraca słowo, w które sklejają się oba. */
+    /** „do szkoła” -> „do szkoły”. Po sąsiadach, bo „nie na problemu” to „nie ma problemu”, a nie „na problem”. */
+    override fun fixLast(before: String, a: String, b: String, keepA: Boolean, keepB: Boolean) = cases?.fix(before, a, b, keepA, keepB)
+
     /** Następne słowo nie ma z „kroplą” zrobić z powrotem „kropla”. */
     override fun settled(typed: String, now: String) =
-        typed != now && (typed.endsWith("a") || typed.endsWith("e")) && now.dropLast(1) == typed.dropLast(1) && (now.endsWith("ą") || now.endsWith("ę"))
+        typed != now && ((typed.endsWith("a") || typed.endsWith("e")) && now.dropLast(1) == typed.dropLast(1) && (now.endsWith("ą") || now.endsWith("ę")) ||
+            cases?.sameWord(typed, now) == true)
 
-    override fun join(before: String, a: String, b: String): String? =
-        if (before == "w" && a == "między" && b in TIME) "międzyczasie" else null
+    /** Poprawiony zwrot bez pierwszego słowa, jeśli patrzyliśmy na trzy. */
+    private fun phrase(before: String, a: String, b: String): List<String>? =
+        phrases["$before $a $b"]?.split(' ')?.drop(1) ?: phrases["$a $b"]?.split(' ')
+
+    /** „w między czasie” -> „w międzyczasie”, „po za” -> „poza”, „że że” -> „że”. Zwraca słowo, w które sklejają się oba. */
+    override fun join(before: String, a: String, b: String): String? = when {
+        before == "w" && a == "między" && b in TIME -> "międzyczasie"
+        a == b && a in TWICE -> a
+        else -> phrase(before, a, b)?.singleOrNull()
+    }
 
     companion object {
-        /** Zwroty, w których zgubiona litera daje inne prawdziwe słowo. */
-        private val PHRASES = mapOf(
-            "pod katem" to ("pod" to "kątem"), "nad razie" to ("na" to "razie"), "w stonie" to ("w" to "stanie"),
-        )
+        /** Wszystkie reguły naraz. [open] czyta plik z assets. */
+        fun load(dict: Dictionary, near: Neighbors, open: (String) -> ByteArray): Agreement {
+            fun lines(name: String) = String(open(name)).split('\n').filter { it.isNotEmpty() }
+            return Agreement(
+                dict, near, lines("zgoda.txt").toSet(),
+                lines("zwroty.txt").associate { it.substringBefore('\t') to it.substringAfter('\t') },
+                Cases(Inflection(open("odmiana.bin"), dict), near),
+            )
+        }
+
         private val MOMENT = setOf("co", "na", "przez", "za")
         private val WILL = setOf("będę", "będziesz", "będziemy", "będziecie", "będą")
         private val VERB = listOf("ć", "m", "my", "sz")
@@ -140,9 +165,15 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
         private val ALONE = setOf("która", "jaka", "sama", "żadna", "każda", "jedna", "pewna", "ona")
         /** „z daleka”, „z grubsza”: stare zwroty, które wyglądają jak mianownik. */
         private val SET_PHRASES = setOf("daleka", "bliska", "wolna", "cicha", "lekka", "grubsza", "osobna", "głupia", "rzadka", "nagła", "dawna", "prosta", "pełna", "sucha", "gorąca", "pusta", "czysta", "niska", "wysoka", "polska", "ruska", "francuska", "angielska", "niemiecka", "włoska", "wiejska", "cudzoziemska", "obca", "świecka", "pańska", "chińska", "japońska", "amerykańska")
+        /** Skróty, które przed następnym słowem dostają kropkę. */
+        private val DOTTED = setOf("np", "itd", "itp", "tj")
+        /** Tych słów nikt nie pisze celowo dwa razy pod rząd. */
+        private val TWICE = setOf("a", "i", "w", "z", "na", "do", "od", "że", "się", "jest", "dla", "ale", "żeby")
         private const val VOWELS = "aeiouyąęó"
         private val SELF = setOf("sobą", "mną", "wszystkimi")
         private val TIME = setOf("czasie", "czas", "czasów", "czasu", "czasem")
+        /** „Była trochę zmęczona”: to miara, a nie rzeczownik, do którego należy przymiotnik. */
+        private val ABIT = setOf("trochę", "odrobinę")
         private const val EVEN = 1f
         private const val SURE = 3f
     }

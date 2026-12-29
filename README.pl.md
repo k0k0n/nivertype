@@ -77,9 +77,12 @@ licencja CC BY-SA 4.0. Plik wynikowy jest na tej samej licencji. Część nazwis
 Nowsze słowa, imiona, miasta i nazwy dokłada `tools/nowe_slowa.py`: częstości z
 [OPUS](https://opus.nlpl.eu) (OpenSubtitles v2024 i NLLB v1, same liczby słów), odmiana i pisownia z
 Morfeusza/SGJP oraz ręczna lista `tools/nowe_slowa.txt`. Błędy usuwa `tools/bledy.py`.
-Wielkie litery i odmianę nazwisk odświeża `tools/aktualizacja.py`. Po każdej zmianie słownika puść `tools/zgoda.py`: z niego wie, przy których słowach reguły odmiany się mylą.
+Wielkie litery i odmianę nazwisk odświeża `tools/aktualizacja.py`. Po każdej zmianie słownika puść `tools/odmiana.py` (przypadek, liczba i rodzaj słów z Morfeusza, plik `odmiana.bin`) i `tools/zgoda.py`: z niego wie, przy których słowach reguły odmiany się mylą.
 Poprawki z sąsiednich słów (`kontekst.bin`) buduje `tools/kontekst.py` z liczb par słów z tych samych
 zbiorów OPUS; w pliku są same odciski i liczby.
+
+Stałe zwroty (`zwroty.txt`, „tak na prawdę” → „tak naprawdę”) pochodzą z polskich reguł
+[LanguageTool](https://languagetool.org) (Marcin Miłkowski i inni, LGPL 2.1 lub nowsza, tekst: `licencje/LGPL-2.1.txt`). Wyciąga je `tools/zwroty.py`.
 
 ### Angielski
 `app/src/main/assets/slowa_en.txt` (ok. 169 tys. słów, od najczęstszych) powstaje skryptem `tools/slownik_en.py`. Które słowa

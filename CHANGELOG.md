@@ -4,7 +4,21 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.2.18 (83)
+## 1.3.0 (84)
+
+- Polish autocorrect now knows real word inflection and fixes a wrong case: “do szkoła” becomes “do szkoły”, “wymaga aktualizacje” becomes “wymaga aktualizacji” and “nie lubię kawę” becomes “nie lubię kawy”.
+- It fixes over 500 Polish phrases, such as “tak na prawdę”, “po za”, “co raz” and “puki co”.
+- “np” gets its full stop before the next word, and a word typed twice (“że że”) stays once.
+- As with every correction, Backspace right after it restores what you typed. Everything works on your phone, without the internet.
+
+**Polski**
+
+- Autokorekta zna teraz prawdziwą odmianę polskich słów i poprawia zły przypadek: „do szkoła” zmienia się w „do szkoły”, „wymaga aktualizacje” w „wymaga aktualizacji”, „nie lubię kawę” w „nie lubię kawy”.
+- Poprawia ponad 500 zwrotów, m.in. „tak na prawdę”, „po za”, „co raz”, „puki co”.
+- „np” przed następnym słowem dostaje kropkę, a słowo wpisane dwa razy („że że”) zostaje raz.
+- Tak jak przy każdej poprawce, Backspace zaraz po niej przywraca to, co wpisałeś. Wszystko działa w telefonie, bez internetu.
+
+## 1.2.18 (83) – 2026-12-29
 
 - Polish autocorrect knows word endings better: “z ta aktualizacja” becomes “z tą aktualizacją”, “lepsza animacje” becomes “lepszą animację” and “która zbierasz” becomes “którą zbierasz”.
 - It fixes phrases where a typo made another real word: “pod katem”, “co chwile”, “w stonie”, “nad razie”.

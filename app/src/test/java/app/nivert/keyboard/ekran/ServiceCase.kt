@@ -53,7 +53,7 @@ abstract class ServiceCase {
         val dict by lazy { Dictionary.parse(File("$ASSETS/slowa.txt").readText()) }
         private val next by lazy { NextWords.parse(File("$ASSETS/pary.txt").readBytes()) }
         private val fixer by lazy {
-            Neighbors(File("$ASSETS/kontekst.bin").readBytes()).let { ContextFixer(dict, it, Agreement(dict, it, File("$ASSETS/zgoda.txt").readLines().toSet()), SentenceShape(File("$ASSETS/zdanie.bin").readBytes())) }
+            Neighbors(File("$ASSETS/kontekst.bin").readBytes()).let { ContextFixer(dict, it, Agreement.load(dict, it) { File("$ASSETS/$it").readBytes() }, SentenceShape(File("$ASSETS/zdanie.bin").readBytes())) }
         }
     }
 

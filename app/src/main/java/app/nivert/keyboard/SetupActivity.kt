@@ -664,6 +664,7 @@ class SetupActivity : Activity() {
             bullet(t(R.string.words_frequencywords_hermit_dave_based))
             bullet(t(R.string.next_words_counted_from_opus))
             bullet(t(R.string.polish_inflection_and_spelling_morfeusz))
+            bullet(t(R.string.polish_phrases_languagetool))
             bullet(t(R.string.english_words_and_spelling_scowl))
             bullet(t(R.string.emoji_search_unicode_cldr_unicode))
         }
