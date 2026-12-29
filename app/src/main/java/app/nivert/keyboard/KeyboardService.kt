@@ -1504,6 +1504,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             val one = Words.matchCase(d.display(joined), firstA ?: a)
             ic.commitText(one, 1)
             ic.endBatchEdit()
+            explainPair(text, b, tail, one)
             return Fix(tail, one, sep, listOf(a, b))
         }
         val (x, y) = f.fix(
@@ -1523,7 +1524,13 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         // Literówka, którą chwilę temu uznaliśmy za nowe słowo.
         if (na != a && firstA == null && !d.contains(a) && canLearn()) user.unlearn(a)
         if (nb != b && firstB == null && !d.contains(b) && canLearn()) user.unlearn(b)
+        explainPair(text, b, "$a $typedLast", "$na $nb")
         return Fix("$a $typedLast", "$na $nb", sep, changed)
+    }
+
+    /** Poprawka z sąsiednich słów też ma być na liście „Dlaczego nie poprawiło?”, żeby dało się ją zgłosić. */
+    private fun explainPair(text: CharSequence, b: String, typed: String, now: String) {
+        if (learnOn && typed != now) Reasons.add(typed, now, Reason.FIXED, Words.sentenceBefore(text.dropLast(b.length + 1), text.length >= 128))
     }
 
     private fun remember(typed: String, now: String) {
@@ -1551,7 +1558,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private fun explain(fix: Pair<String, String>?) {
         if (!learnOn) return
         val ic = currentInputConnection ?: return
-        val before = ic.getTextBeforeCursor(48, 0)
+        val before = ic.getTextBeforeCursor(SENTENCE, 0)
         val typed = fix?.first ?: Words.currentWord(before)
         if (typed.length < 2) return
         val low = typed.lowercase()
@@ -1569,7 +1576,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             d.contains(typed) || otherPack()?.dict?.contains(typed) == true -> Reason.KNOWN
             prefs.learning && user.count(typed) >= UserWords.MIN_USES -> Reason.LEARNED
             else -> Reason.NOTHING
-        })
+        }, before?.let { Words.sentenceBefore(it, it.length >= SENTENCE) }.orEmpty())
     }
 
     private fun autoCorrect(): Pair<String, String>? {
@@ -1939,6 +1946,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     companion object {
         private const val PUNCTUATION = ".,?!:;"
+        /** Tyle znaków przed kursorem czytamy, żeby zgłoszona poprawka miała swoje zdanie. */
+        private const val SENTENCE = 160
         /** Słowo tak częste, że zaraz po kropce i nieznanym słowie to raczej ciąg dalszy zdania. */
         private const val COMMON = 3000
         /** Ile (w kosztach gestu) znaczy jeden bit za językiem zdania. Dobrane na zdaniach polskich, angielskich i mieszanych. */

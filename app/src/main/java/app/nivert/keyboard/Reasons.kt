@@ -20,7 +20,8 @@ enum class Reason(val text: Int) {
 
 /** Ostatnie słowa do ekranu „Dlaczego nie poprawiło?”. */
 object Reasons {
-    class Item(val word: String, val now: String?, val reason: Reason)
+    /** [before]: początek tego samego zdania, żeby zgłoszenie miało sens bez przepisywania. */
+    class Item(val word: String, val now: String?, val reason: Reason, val before: String = "")
 
     private const val LAST = 8
     private val items = ArrayDeque<Item>()
@@ -28,8 +29,8 @@ object Reasons {
     val last: List<Item> @Synchronized get() = items.reversed()
 
     @Synchronized
-    fun add(word: String, now: String?, reason: Reason) {
-        items.addLast(Item(word, now, reason))
+    fun add(word: String, now: String?, reason: Reason, before: String = "") {
+        items.addLast(Item(word, now, reason, before))
         while (items.size > LAST) items.removeFirst()
     }
 

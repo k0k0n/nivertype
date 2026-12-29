@@ -646,4 +646,18 @@ class TypingTest : ServiceCase() {
         type("Po za tym ")
         assertEquals("Poza tym ", t())
     }
+
+    @Test
+    fun zgloszenieMaPoczatekZdania() {
+        kontekst()
+        Reasons.clear()
+        field(zwykle)
+        type("Było dobrze. Dziś bez skrajnycj ")
+        val r = Reasons.last.first()
+        assertEquals("Dziś bez skrajnycj, skrajnych", "${r.before}${r.word}, ${r.now}")
+        type("i idę do szkoła ")
+        val p = Reasons.last.first()
+        assertEquals("Dziś bez skrajnych i idę do szkoła, do szkoły", "${p.before}${p.word}, ${p.now}")
+        Reasons.clear()
+    }
 }

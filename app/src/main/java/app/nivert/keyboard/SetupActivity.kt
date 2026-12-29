@@ -147,6 +147,7 @@ class SetupActivity : Activity() {
         p.startsWith(EDIT) -> SetupPage.SHORTCUTS.name
         p.startsWith(RESTORE) -> SetupPage.BACKUP.name
         p == WORDS || p == PAIRS -> SetupPage.LEARNED.name
+        p == REPORTS || p == REPORT -> SetupPage.SUGGEST.name
         p in Settings.EXTRAS -> SetupPage.KEYS.name
         else -> null
     }
@@ -156,6 +157,9 @@ class SetupActivity : Activity() {
         page = parent(page ?: return)
         show()
     }
+
+    /** Słowo stuknięte na liście „Dlaczego nie poprawiło?”. */
+    private var reported: Reasons.Item? = null
 
     private fun open(p: String) { page = p; show() }
 
@@ -188,6 +192,8 @@ class SetupActivity : Activity() {
             p in Settings.EXTRAS -> extraPage(p)
             p == WORDS -> wordsPage()
             p == PAIRS -> pairsPage()
+            p == REPORTS -> reportsPage()
+            p == REPORT -> reportPage()
             else -> subPage(SetupPage.valueOf(p))
         }
     }
@@ -325,8 +331,76 @@ class SetupActivity : Activity() {
     private fun whyNot() = screen.group(t(R.string.why_title), t(R.string.why_footer, versionName())) {
         val last = Reasons.last
         if (last.isEmpty()) info(t(R.string.why_empty), "")
-        for (r in last) info(if (r.now == null) r.word else "${r.word} → ${r.now}", t(r.reason.text))
+        for (r in last) nav(if (r.now == null) r.word else "${r.word} → ${r.now}", subtitle = t(r.reason.text)) {
+            reported = r
+            open(REPORT)
+        }
         action(t(R.string.why_refresh)) { fill() }
+        nav(t(R.string.reports_title), loadReports().size.let { if (it == 0) null else it.toString() }) { open(REPORTS) }
+    }
+
+    private fun loadReports() = Reports.parse(read(Settings.REPORTS_FILE))
+
+    private fun changeReports(edit: (List<Report>) -> List<Report>): Boolean = try {
+        DataFiles.change(File(noBackupFilesDir, Settings.REPORTS_FILE)) { Reports.serialize(edit(Reports.parse(it))) }
+        true
+    } catch (e: IOException) {
+        message(t(R.string.couldnt_save), t(R.string.your_phone_is_probably_out))
+        false
+    }
+
+    private fun reportsPage() {
+        screen.backBar(t(R.string.reports_title)) { back() }
+        val list = loadReports()
+        screen.group(footer = t(R.string.reports_footer)) {
+            if (list.isEmpty()) info(t(R.string.reports_empty), "")
+            for (r in list.asReversed()) removable(r.got.ifEmpty { r.typed }, t(R.string.reports_should, r.wanted)) {
+                screen.confirm(t(R.string.reports_delete_one), r.typed, t(R.string.delete)) {
+                    if (changeReports { all -> all.filterNot { it.typed == r.typed && it.got == r.got && it.wanted == r.wanted } }) fill()
+                }
+            }
+            action(t(R.string.reports_add)) {
+                reported = null
+                open(REPORT)
+            }
+        }
+        if (list.isNotEmpty()) screen.group {
+            action(t(R.string.reports_share)) {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Reports.share(list, versionName()))
+                startActivity(Intent.createChooser(send, null))
+            }
+            action(t(R.string.reports_clear), danger = true) {
+                screen.confirm(t(R.string.reports_clear_ask), null, t(R.string.delete)) { if (changeReports { emptyList() }) fill() }
+            }
+        }
+    }
+
+    /** Zdanie z błędem i to samo zdanie dobrze. */
+    private fun reportPage() {
+        screen.backBar(t(R.string.reports_new)) { back() }
+        val r = reported
+        val typed = r?.let { it.before + it.word }.orEmpty()
+        val got = r?.now?.let { r.before + it }.orEmpty()
+        // Własna autokorekta zepsułaby przykład, a słowa z błędem nie mają trafić do nauczonych.
+        fun Rows.raw(text: String) = field(t(R.string.reports_hint), multiLine = true).apply {
+            inputType = inputType or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = imeOptions or android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+            setText(text)
+        }
+        lateinit var bad: android.widget.EditText
+        lateinit var good: android.widget.EditText
+        screen.group(t(R.string.reports_typed), if (got.isEmpty()) null else t(R.string.reports_got, got)) { bad = raw(typed) }
+        screen.group(t(R.string.reports_wanted), t(R.string.reports_private)) { good = raw(typed) }
+        screen.group {
+            action(t(R.string.save)) {
+                val now = Reports.make(bad.text.toString(), got, good.text.toString())
+                if (now == null) screen.confirm(t(R.string.reports_same), t(R.string.reports_same_why), "OK", destructive = false) {}
+                else if (changeReports { Reports.add(it, now) }) {
+                    page = REPORTS
+                    show()
+                }
+            }
+        }
     }
 
     private fun typingPage() {
@@ -1012,6 +1086,8 @@ class SetupActivity : Activity() {
         private const val EDIT = "skrot:"
         private const val WORDS = "slowa"
         private const val PAIRS = "pary"
+        private const val REPORTS = "zgloszenia"
+        private const val REPORT = "zgloszenie"
         private const val LIST_STEP = 100
         /** Otwiera od razu „Co nowego” (z powiadomienia po aktualizacji). */
         const val EXTRA_NEWS = "nowosci"

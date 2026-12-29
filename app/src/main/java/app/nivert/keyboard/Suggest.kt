@@ -128,6 +128,14 @@ object Words {
         return Triple(previousWord(rest.subSequence(0, rest.length - 1 - b.length)), b, c)
     }
 
+    /** Początek bieżącego zdania, bez ostatniego słowa. [cut]: tekst czytany od środka, więc pierwsze słowo jest niepewne. */
+    fun sentenceBefore(text: CharSequence, cut: Boolean): String {
+        val end = text.length - currentWord(text).length
+        var from = text.subSequence(0, end).indexOfLast { it in ".!?\n" } + 1
+        if (from == 0 && cut) from = text.subSequence(0, end).indexOfFirst { it == ' ' } + 1
+        return text.subSequence(from, end).toString().trimStart()
+    }
+
     /** Wielkość liter jak w tym, co wpisano: "Ko" -> "Kot", "KO" -> "KOT". */
     fun matchCase(word: String, typed: String): String = when {
         typed.isEmpty() || !typed[0].isUpperCase() -> word

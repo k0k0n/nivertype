@@ -21,6 +21,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowChoreographer
+import app.nivert.keyboard.Reason
+import app.nivert.keyboard.Reasons
 import app.nivert.keyboard.SetupActivity
 import app.nivert.keyboard.Lang
 import app.nivert.keyboard.Learned
@@ -122,6 +124,37 @@ class SettingsScreenTest {
         assertEquals("", pary.readText())
         Learned.onForgetWord = null
         plik.delete(); pary.delete()
+    }
+
+    /** Zła poprawka: stuknięcie słowa, poprawienie zdania, lista i udostępnienie. */
+    @Test
+    fun zgloszenia() {
+        val plik = java.io.File(app.noBackupFilesDir, "zgloszenia.txt")
+        plik.delete()
+        Reasons.clear()
+        Reasons.add("coli", "woli", Reason.FIXED, "zostawił mnie bez ")
+        val a = start()
+        a.kliknij(SetupPage.SUGGEST.title); ms(600); a.uloz()
+        a.kliknij("coli → woli"); ms(600); a.uloz()
+        a.zapisz("ustawienia_zgloszenie")
+        val pola = a.widoki().filterIsInstance<android.widget.EditText>()
+        assertEquals(listOf("zostawił mnie bez coli", "zostawił mnie bez coli"), pola.map { it.text.toString() })
+        a.kliknij("Zapisz"); ms(600); a.uloz()
+        assertEquals("zostawił mnie bez coli\tzostawił mnie bez woli\tzostawił mnie bez coli\n", plik.readText())
+        assertTrue("zostawił mnie bez woli" in a.teksty() && "Powinno być: zostawił mnie bez coli" in a.teksty())
+        a.zapisz("ustawienia_zgloszenia")
+        a.kliknij("Udostępnij listę")
+        val send = Shadows.shadowOf(a).nextStartedActivity.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertTrue(send.getStringExtra(Intent.EXTRA_TEXT)!!.endsWith("zostawił mnie bez coli | zostawił mnie bez woli | zostawił mnie bez coli"))
+        a.kliknij("Dodaj zgłoszenie"); ms(600); a.uloz()
+        assertEquals("", a.pierwszePole().text.toString())
+        a.kliknij("Zapisz"); ms(600); a.uloz()
+        assertTrue("Nie ma czego zgłosić" in a.teksty())
+        a.kliknij("OK"); ms(600)
+        a.wstecz(); ms(600); a.uloz()
+        assertTrue("Reasons.clear nie kasuje zgłoszeń", plik.exists())
+        plik.delete()
+        Reasons.clear()
     }
 
     @Test

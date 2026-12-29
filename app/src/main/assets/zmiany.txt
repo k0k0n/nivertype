@@ -1,3 +1,13 @@
+# 1.5.0 (86)
+- Złą poprawkę można zgłosić: Ustawienia → Podpowiedzi i autokorekta → „Dlaczego nie poprawiło?”, stuknij słowo i wpisz, jak miało być. Zdanie jest już wpisane.
+- Zgłoszenia zostają w telefonie. Listę wysyłasz sam, przyciskiem „Udostępnij listę”, i wcześniej możesz usunąć z niej, co chcesz.
+- Na liście ostatnich słów widać też poprawki z sąsiednich słów.
+
+English:
+* You can report a wrong correction: Settings → Suggestions and autocorrect → “Why wasn't it corrected?”, tap a word and type what it should be. The sentence is already filled in.
+* Reports stay on your phone. You send the list yourself with “Share the list”, and you can delete anything from it first.
+* The list of recent words also shows corrections made from nearby words.
+
 # 1.4.0 (85)
 - Angielska autokorekta zna formy 3,7 tys. czasowników: „did you forgot” zmienia się w „did you forget”, „without say” w „without saying”, a „I want go” w „I want to go”.
 - Rozróżnia więcej mylonych słów, m.in. „to” i „too”, „its” i „it's”, „by” i „buy”, „here” i „hear”, „then” i „than”.

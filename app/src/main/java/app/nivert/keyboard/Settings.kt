@@ -89,6 +89,7 @@ object Settings {
     const val MAX_EMOJI_COLS = 10
     /** Plik ze skrótami (zamiana tekstu) w noBackupFilesDir. */
     const val SHORTCUTS_FILE = "skroty.txt"
+    const val REPORTS_FILE = "zgloszenia.txt"
     /** Znacznik czasu: ustawienia zmieniły skróty, klawiatura wczytuje je od nowa. */
     const val SHORTCUTS_CHANGED = "skroty_zmiana"
     /** Znacznik czasu: zmiana mówi klawiaturze, żeby zapomniała ostatnie emoji. */

@@ -4,7 +4,19 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.4.0 (85)
+## 1.5.0 (86)
+
+- You can report a wrong correction: Settings → Suggestions and autocorrect → “Why wasn't it corrected?”, tap a word and type what it should be. The sentence is already filled in.
+- Reports stay on your phone. You send the list yourself with “Share the list”, and you can delete anything from it first.
+- The list of recent words also shows corrections made from nearby words.
+
+**Polski**
+
+- Złą poprawkę można zgłosić: Ustawienia → Podpowiedzi i autokorekta → „Dlaczego nie poprawiło?”, stuknij słowo i wpisz, jak miało być. Zdanie jest już wpisane.
+- Zgłoszenia zostają w telefonie. Listę wysyłasz sam, przyciskiem „Udostępnij listę”, i wcześniej możesz usunąć z niej, co chcesz.
+- Na liście ostatnich słów widać też poprawki z sąsiednich słów.
+
+## 1.4.0 (85) – 2026-12-29
 
 - English autocorrect knows the forms of 3,700 verbs: “did you forgot” becomes “did you forget”, “without say” becomes “without saying” and “I want go” becomes “I want to go”.
 - It tells more confused words apart, such as “to” and “too”, “its” and “it's”, “by” and “buy”, “here” and “hear”, “then” and “than”.
