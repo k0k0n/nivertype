@@ -4,7 +4,17 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.7.0 (89)
+## 1.8.0 (90)
+
+- Autocorrect now considers where exactly your finger landed. A letter hit at the edge of its key hints which neighbor you meant. Touch positions stay in memory only and disappear when you switch fields.
+- The trial language model also ranks suggestions, next words and swiped words, in Polish. Turn it on in settings: “Trial language model”.
+
+**Polski**
+
+- Autokorekta bierze pod uwagę, gdzie dokładnie trafił palec. Litera wciśnięta na krawędzi klawisza podpowiada, o którą sąsiednią chodziło. Miejsca dotknięć są tylko w pamięci i znikają przy zmianie pola.
+- Próbny model języka układa też podpowiedzi, następne słowa i wybiera słowa przy pisaniu gestem. Włączysz go w ustawieniach: „Próbny model języka”.
+
+## 1.7.0 (89) – 2026-12-29
 
 - Suggestions also work in the browser's address bar and in search fields. You pick a word with a tap, nothing changes by itself. They disappear while you type an address.
 - A letter instead of a space plus a typo next to it, in Polish: “alenfo” → “ale to”.

@@ -32,7 +32,7 @@
     <string name="autocorrect">Autokorekta</string>
     <string name="corrections_from_nearby_words">Poprawki z sąsiednich słów</string>
     <string name="language_model">Próbny model języka</string>
-    <string name="language_model_why">Ocenia słowo po całym zdaniu. Tylko polski, działa w telefonie, bez internetu</string>
+    <string name="language_model_why">Ocenia poprawki i podpowiedzi po całym zdaniu. Tylko polski, działa w telefonie, bez internetu</string>
     <string name="eg_polish_u_rb_i">np. „u rób” → „i rób”; wymaga autokorekty</string>
     <string name="also_in_stubborn_apps">Także w opornych aplikacjach</string>
     <string name="when_an_app_turns_off">gdy aplikacja wyłącza podpowiedzi w zwykłym tekście, np. w notatkach</string>

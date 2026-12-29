@@ -118,6 +118,8 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         var lastX = 0f
         // Przesunięcie po spacji do innego języka: skąd ruszył palec i jak daleko jest.
         var downX = 0f
+        /** Gdzie palec trafił w literę (dla [Touches]). */
+        var at = Pt(0f, 0f)
         var slide = 0f
         var repeats = 0
         var consumed = false
@@ -360,6 +362,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
 
     fun startField(startPage: Page, enterLabel: String?, showPreview: Boolean, emojiRow: Boolean = true) {
         cancelAll()
+        touches.clear()
         this.emojiRow = emojiRow
         refreshQuick()
         // Szanujemy systemowe „Usuń animacje”.
@@ -725,6 +728,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         val p = Press(e.getPointerId(index), key)
         p.lastX = x
         p.downX = x
+        p.at = Pt(x, y)
         presses += p
         buzz(HapticFeedbackConstants.KEYBOARD_TAP)
         click(key.type)
@@ -788,6 +792,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
                 val k = Layouts.hit(keys, x, y) ?: return
                 if (k !== p.key && k.type == KeyType.CHAR) {
                     p.key = k
+                    p.at = Pt(x, y)
                     p.since = SystemClock.uptimeMillis()
                     armVariants(p)
                     invalidate()
@@ -938,6 +943,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
                 afterTyping()
                 p.trail?.let { out.onSwipe(it, letterCenters(), keyW(), caps) }
             } else {
+                mark(p)
                 type(p.variants?.get(p.selected) ?: shown(p.key.label))
                 if (p.variants != null) Lesson.saw(LessonMove.HOLD)
                 p.slideFrom?.let { if (p.slid && it != page) setPage(it) }
@@ -954,6 +960,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
                 val back = page != Page.LETTERS && typedOnPage
                 lastLetter = 0
                 afterTyping()
+                touches.add(" ")
                 out.onSpace()
                 if (back) setPage(Page.LETTERS)
             }
@@ -973,6 +980,19 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         invalidate()
     }
 
+    /** Gdzie palec trafiał w ostatnie litery. */
+    val touches = Touches()
+
+    private fun mark(p: Press) {
+        if (searchMode) return
+        val c = p.key.label.singleOrNull()
+        val keys = if (page == Page.LETTERS && p.variants == null && c != null && c in 'a'..'z') letterCenters() else null
+        val a = keys?.get('q')
+        val z = keys?.get('a')
+        if (c != null && keys != null && a != null && z != null) touches.add(c, p.at, keys, keyW(), z.y - a.y)
+        else touches.add(p.variants?.get(p.selected) ?: p.key.label)
+    }
+
     private fun type(text: String) {
         typedOnPage = true
         lastLetter = if (text.all(Char::isLetter)) SystemClock.uptimeMillis() else 0
@@ -981,7 +1001,11 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     }
 
     private fun backspace(words: Boolean) {
-        if (!searchMode) { out.onBackspace(words); return }
+        if (!searchMode) {
+            if (words) touches.clear() else touches.back()
+            out.onBackspace(words)
+            return
+        }
         // Puste pole szukania: backspace wraca do siatki emoji.
         if (query.isEmpty()) { openEmoji(); return }
         query.setLength(query.length - 1)

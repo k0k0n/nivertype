@@ -8,6 +8,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import app.nivert.keyboard.Key
+import app.nivert.keyboard.KeyType
+import app.nivert.keyboard.NextWords
 import app.nivert.keyboard.ContextFixer
 import app.nivert.keyboard.Pt
 import app.nivert.keyboard.Reason
@@ -743,6 +746,46 @@ class TypingTest : ServiceCase() {
         for (typ in listOf(haslo, hasloWww, T or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, T or N)) {
             field(typ, text = "zrobikem")
             assertTrue("bez podpowiedzi", pasek().first.isEmpty())
+        }
+    }
+
+    /** Ten sam napis, a o poprawce decyduje, z której strony klawisza trafił palec. */
+    @Test
+    fun miejsceDotyku() {
+        kontekst()
+        view.uloz()
+        fun klawisz(c: Char) = (view.pole("keys") as List<*>).map { it as Key }.first { if (c == ' ') it.type == KeyType.SPACE else it.label.equals(c.toString(), true) }
+        fun stuk(c: Char, dx: Float = 0f, dy: Float = 0f) = klawisz(c).let { view.stuknij(it.cx + dx * (it.cellR - it.cellL), it.cy + dy * (it.cellB - it.cellT)); ms(80) }
+        fun wynik(dx: Float, dy: Float): String {
+            field(zwykle, text = "widzę ")
+            stuk('o'); stuk('n', dx, dy); stuk('u')
+            assertEquals("widzę onu", t())
+            stuk(' ')
+            return t()
+        }
+        assertEquals("widzę obu ", wynik(-0.45f, 0f))
+        assertTrue("prawa strona to nie „b”", wynik(0.45f, 0f) != "widzę obu ")
+        val d = view.touches
+        field(haslo)
+        assertEquals("po zmianie pola nic nie zostaje", null, d.of("onu"))
+    }
+
+    /** Z modelem na pasku są słowa pasujące do zdania, a następne tylko z listy bez wulgaryzmów. */
+    @Test
+    fun modelNaPasku() {
+        kontekst()
+        ustawienie(Settings.MODEL, true)
+        czekajAz("model") { pack.pole("model") != null }
+        for ((z, w) in listOf("muszę jutro iść do le" to "lekarza", "poproszę szklankę wo" to "wody", "zadzwonię do ciebie wie" to "wieczorem")) {
+            field(zwykle, text = z)
+            assertTrue("$z ${pasek().first}", w in pasek().first)
+        }
+        val wolno = (pack.pole("next") as NextWords).all()
+        assertTrue(wolno.size > 3000)
+        for (z in listOf("nie wiem czy ", "jutro pojedziemy nad ", "co ty ")) {
+            field(zwykle, text = z)
+            assertEquals(3, pasek().first.size)
+            assertTrue("$z ${pasek().first}", pasek().first.drop(1).all { (it as String).lowercase() in wolno })
         }
     }
 }

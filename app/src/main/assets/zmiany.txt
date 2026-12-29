@@ -1,3 +1,11 @@
+# 1.8.0 (90)
+- Autokorekta bierze pod uwagę, gdzie dokładnie trafił palec. Litera wciśnięta na krawędzi klawisza podpowiada, o którą sąsiednią chodziło. Miejsca dotknięć są tylko w pamięci i znikają przy zmianie pola.
+- Próbny model języka układa też podpowiedzi, następne słowa i wybiera słowa przy pisaniu gestem. Włączysz go w ustawieniach: „Próbny model języka”.
+
+English:
+* Autocorrect now considers where exactly your finger landed. A letter hit at the edge of its key hints which neighbor you meant. Touch positions stay in memory only and disappear when you switch fields.
+* The trial language model also ranks suggestions, next words and swiped words, in Polish. Turn it on in settings: “Trial language model”.
+
 # 1.7.0 (89)
 - Podpowiedzi także w pasku adresu przeglądarki i w wyszukiwarkach. Słowo wybierasz stuknięciem, samo nic się nie zmienia. Przy adresach podpowiedzi znikają.
 - Litera zamiast spacji i literówka obok: „alenfo” → „ale to”.

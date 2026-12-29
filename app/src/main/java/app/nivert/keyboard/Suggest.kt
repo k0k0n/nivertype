@@ -1297,6 +1297,17 @@ class NextWords private constructor(private val data: ByteArray, private val slo
         return out
     }
 
+    /** Wszystkie słowa, które bywają podpowiadane jako następne. */
+    fun all(): Set<String> {
+        val out = HashSet<String>()
+        for (s in slots) if (s > 0) {
+            var end = s - 1
+            while (end < data.size && data[end] != '\n'.code.toByte()) end++
+            String(data, s - 1, end - s + 1).split('\t', ' ').drop(1).forEach { if (it.length > 1 || it in "aiouwz") out += it }
+        }
+        return out
+    }
+
     /** Czy [word] jest wśród słów, które często stoją po [prev]. */
     fun follows(prev: String, word: String): Boolean = fromFile(prev)?.split(' ')?.contains(word) == true
 

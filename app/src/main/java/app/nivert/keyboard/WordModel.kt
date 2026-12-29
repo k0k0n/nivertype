@@ -107,15 +107,50 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
         return score(h, r) - total(h)
     }
 
+    /**
+     * O ile bitów (log2) słowo jest po [before] częstsze niż w ogóle, jak [ContextFixer.fits]. Zdanie liczymy raz,
+     * potem każde słowo jest tanie. Null: na początku zdania model nic nie wie.
+     */
+    fun fits(before: List<String>): ((String) -> Float)? {
+        if (before.isEmpty()) return null
+        val h = expect(before, emptyList())
+        val all = total(h)
+        return { w ->
+            val r = row(w)
+            val rank = dict.rankOf(w)
+            if (r == UNKNOWN || rank < 0) 0f else ((score(h, r) - all) / LN2 + Math.log(rank + 10.0).toFloat() / LN2 + USUAL).coerceIn(-FITS, FITS)
+        }
+    }
+
+    /** Najbardziej prawdopodobne następne słowa, od najlepszego. */
+    fun next(before: List<String>, limit: Int): List<String> {
+        val h = expect(before, emptyList())
+        val best = ArrayList<Pair<String, Float>>(limit + 1)
+        for ((w, r) in offers) {
+            val s = score(h, r)
+            if (best.size == limit && s <= best.last().second) continue
+            best.add(best.indexOfFirst { it.second < s }.let { if (it < 0) best.size else it }, w to s)
+            if (best.size > limit) best.removeAt(limit)
+        }
+        return best.map { it.first }
+    }
+
+    /** Słowa, które wolno podpowiadać jako następne: bez wulgaryzmów, więc z gotowej listy, a nie z całego słownika. */
+    fun offer(words: Collection<String>) {
+        offers = words.map { it to row(it) }.filter { it.second != UNKNOWN }
+    }
+
+    @Volatile private var offers: List<Pair<String, Int>> = emptyList()
+
     private class Near(val word: String, val row: Int, val slips: Float)
 
     /** Słowa, które ktoś mógł chcieć wpisać zamiast [typed], od najbliższego. */
-    private fun near(typed: String): List<Near> {
+    private fun near(typed: String, touch: Touches.Word? = null): List<Near> {
         val found = ArrayList<Pair<Float, Near>>()
         dict.forEachClose(Words.fold(typed), if (typed.length < 4) 1 else 2) { w ->
             val r = row(w)
             if (r != UNKNOWN) {
-                val s = slips(typed, w)
+                val s = slips(typed, w, touch)
                 found += s + 0.12f * Math.log(r - 1.0).toFloat() to Near(w, r, s)
             }
         }
@@ -126,17 +161,17 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
      * Lepsze słowo (albo dwa) zamiast [now] albo null. [typed]: co naprawdę wpisano, [before] i [after]: słowa tego samego
      * zdania. Wszystko małymi literami.
      */
-    fun better(typed: String, now: String, before: List<String>, after: List<String>, spare: Float = SPARE): List<String>? {
+    fun better(typed: String, now: String, before: List<String>, after: List<String>, spare: Float = SPARE, touch: Touches.Word? = null): List<String>? {
         if (typed.isEmpty() || typed.length > LONGEST || !typed.all { it.isLetter() }) return null
         val h = expect(before, after)
         val all by lazy(LazyThreadSafetyMode.NONE) { total(h) }
         fun extra(w: String) = (if (w == now) KEEP else 0f) + if (w == typed) AS_TYPED else 0f
         val r = row(now)
         // Wszystko porównujemy z obecnym słowem. Nieznane dostaje stałą ocenę.
-        val old = (if (r == UNKNOWN) STRANGE + all else score(h, r)) - SLIP * slips(typed, now) + if (r == UNKNOWN) KEEP else extra(now)
+        val old = (if (r == UNKNOWN) STRANGE + all else score(h, r)) - SLIP * slips(typed, now, touch) + if (r == UNKNOWN) KEEP else extra(now)
         var best = old + spare
         var out: List<String>? = null
-        for (c in near(typed)) if (c.word != now) {
+        for (c in near(typed, touch)) if (c.word != now) {
             val s = score(h, c.row) - SLIP * c.slips + extra(c.word)
             if (s > best) {
                 best = s
@@ -205,9 +240,15 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
         private const val KEEP = 4f
         private const val AS_TYPED = 4f
         const val SPARE = 0f
+        /** Bit z miejsca dotknięcia w jednostkach [slips]. */
+        private const val TOUCH = 0.23f
+        private const val LN2 = 0.6931472f
+        /** Słowo z miejsca r trafia się mniej więcej co 10·r słów. */
+        private const val USUAL = 3.3f
+        private const val FITS = 12f
 
         /** Ile kosztuje wpisanie [t] zamiast [w]: brak ogonka tanio, sąsiedni klawisz średnio, daleki drogo. */
-        fun slips(t: String, w: String): Float {
+        fun slips(t: String, w: String, touch: Touches.Word? = null): Float {
             val n = t.length
             val k = w.length
             val ft = Words.fold(t)
@@ -221,7 +262,7 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
                 val same = when {
                     a == b -> 0f
                     x == fw[j - 1] -> if (a == x) 0.25f else 0.6f
-                    fw[j - 1] in Typos.neighbors(x) -> 0.7f
+                    fw[j - 1] in Typos.neighbors(x) -> if (touch == null) 0.7f else (0.7f - TOUCH * touch.bits(i - 1, fw[j - 1])).coerceIn(0.4f, 1.2f)
                     else -> 1.2f
                 }
                 val added = if (i > 1 && (a == t[i - 2] || ft[i - 2] in Typos.neighbors(x))) 0.7f else 1.1f

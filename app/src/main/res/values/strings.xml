@@ -33,7 +33,7 @@
     <string name="autocorrect">Autocorrect</string>
     <string name="corrections_from_nearby_words">Corrections from nearby words</string>
     <string name="language_model">Trial language model</string>
-    <string name="language_model_why">Judges a word by the whole sentence. Polish only, runs on your phone, offline</string>
+    <string name="language_model_why">Judges corrections and suggestions by the whole sentence. Polish only, runs on your phone, offline</string>
     <string name="eg_polish_u_rb_i">e.g. “i think your right” → “I think you\'re right”; needs autocorrect</string>
     <string name="also_in_stubborn_apps">Also in stubborn apps</string>
     <string name="when_an_app_turns_off">when an app turns off suggestions in plain text, e.g. in notes</string>

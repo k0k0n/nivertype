@@ -26,6 +26,7 @@ Mowę rozpoznaje usługa systemu, domyślnie na telefonie. Jeśli wyłączysz �
 ## Co klawiatura zapisuje na telefonie
 - Nauczone słowa i pary słów, Twoje skróty, przypięte teksty i ostatnie emoji. Usuniesz je w ustawieniach, a uczenie się można wyłączyć.
 - Ostatnia odpowiedź GitHuba o najnowszym wydaniu, żeby nie pobierać jej bez potrzeby jeszcze raz.
+- Miejsce, w które trafił palec przy ostatnich literach, jest tylko w pamięci i służy do wyboru poprawki. Znika przy zmianie pola.
 - Historia schowka jest w pamięci, a kopie obrazów w prywatnym katalogu aplikacji. Wszystko znika po godzinie.
 - W polach haseł klawiatura niczego się nie uczy.
 - Android nie dołącza tych danych do swojej kopii zapasowej. Plik kopii powstaje tylko na Twoje polecenie i jest szyfrowany hasłem (AES-256).
