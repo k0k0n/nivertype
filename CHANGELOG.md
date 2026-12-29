@@ -4,7 +4,21 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.2.17 (82)
+## 1.2.18 (83)
+
+- Polish autocorrect knows word endings better: “z ta aktualizacja” becomes “z tą aktualizacją”, “lepsza animacje” becomes “lepszą animację” and “która zbierasz” becomes “którą zbierasz”.
+- It fixes phrases where a typo made another real word: “pod katem”, “co chwile”, “w stonie”, “nad razie”.
+- “będziemy działa” becomes “będziemy działać”, and “ortografi” becomes “ortografii”.
+- New words in the Polish dictionary, including “obramówka” and its forms.
+
+**Polski**
+
+- Autokorekta lepiej zna polską odmianę: „z ta aktualizacja” zmienia się w „z tą aktualizacją”, „lepsza animacje” w „lepszą animację”, a „która zbierasz” w „którą zbierasz”.
+- Poprawia zwroty, w których literówka dawała inne prawdziwe słowo: „pod katem”, „co chwile”, „w stonie”, „nad razie”.
+- „będziemy działa” zmienia się w „będziemy działać”, a „ortografi” w „ortografii”.
+- Nowe słowa w słowniku, m.in. „obramówka” z odmianą. Wcześniej „obramowki” zmieniało się w „obrazowi”.
+
+## 1.2.17 (82) – 2026-12-27
 
 - Updates on Android 10: the keyboard no longer rejects a good file because of its signature. From 1.2.16 and older, update there once by hand, with the file from the website.
 - Data backup: loading it while you type no longer loses words or pinned texts.

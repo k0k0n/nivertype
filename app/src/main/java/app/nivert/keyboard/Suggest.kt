@@ -340,6 +340,8 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
             lang.fixed[key]?.let { return Words.matchCase(it, typed) }
             bestFolded(key, low)?.let { return Words.matchCase(slip(key, low, it, fits) ?: it, typed) }
         }
+        // „ortografi” -> „ortografii”: po „f”, „g”, „k”, „l”, „r” i „n” drugie „i” ginie najłatwiej, a innego takiego słowa nie ma.
+        if (lang == Lang.PL && known < 0 && low.length > 5 && low.endsWith("i") && low[low.length - 2] in "fgklrnmbp" && rankOf(low + "i") >= 0) return Words.matchCase(low + "i", typed)
         if (low.length < 3 || name) return null
         // Bez samogłosek to zwykle skrót ("nwm", "pzdr"). Poprawiamy tylko trafienie w sąsiedni klawisz
         // zamiast w samogłoskę i tylko na bardzo częste słowo: "jwst" -> "jest", "gdt" -> "gdy".

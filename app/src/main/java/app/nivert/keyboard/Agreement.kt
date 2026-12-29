@@ -24,6 +24,15 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
         return dict.contains(s + "ą") && dict.contains(s + "ę") && !adjective(w)
     }
 
+    /** „gramatykę”: sama końcówka mówi, że to biernik, więc wyjątki z [wrong] tu nie przeszkadzają. */
+    private fun accusative(w: String): Boolean {
+        val s = w.dropLast(1)
+        return listOf("a", "ą").all { dict.contains(s + it) } && (dict.contains(s + "y") || dict.contains(s + "i"))
+    }
+
+    /** „samotnie” od „samotny” to nie „samotnia”. */
+    private fun adverb(w: String) = w.endsWith("nie") && dict.contains(w.dropLast(2) + "y")
+
     private fun pair(a: String, b: String) = near.pair(Neighbors.hash(a), Neighbors.hash(b))
 
     /** „chodzi o”, „walka o”: stoją razem dużo częściej, niż wynikałoby z przypadku. */
@@ -43,7 +52,16 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
 
     /** [before]: słowo przed nimi albo "", wszystko małymi literami. Zwraca poprawioną parę albo null. */
     override fun fix(before: String, a: String, b: String, keepA: Boolean, keepB: Boolean): Pair<String, String>? {
+        if (!keepA) PHRASES[a + " " + b]?.let { (x, y) -> if (!keepB || y == b) return x to y }
         if (!keepB) {
+            // „co chwile”, „na chwile” -> „na chwilę”.
+            if (b == "chwile" && a in MOMENT) return a to "chwilę"
+            // „z ta aktualizacja” -> „z tą”.
+            if (b == "ta" && a in WITH && a != "za") return a to "tą"
+            // „z tą aktualizacja” -> „z tą aktualizacją”, „z tą nowa” -> „z tą nową”.
+            if (a == "tą" && before in WITH && (noun(b) || adjective(b))) return a to b.dropLast(1) + "ą"
+            // „będziemy działa” -> „będziemy działać”. „Będzie” zostaje, bo „będzie gra” to dobre zdanie.
+            if (a in WILL && b.length > 4 && b.endsWith("a") && VERB.all { dict.contains(b + it) } && !noun(b)) return a to b + "ć"
             val s = b.dropLast(1)
             // „z moja” -> „z moją”, „pod kropla” -> „pod kroplą”: po tych przyimkach nigdy nie ma mianownika.
             if (a in WITH && (a != "ze" || cluster(b)) && b !in SET_PHRASES && !(before == "co" && a == "za")) {
@@ -53,6 +71,8 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
             }
             // „nową aplikacja” -> „nową aplikację”, a po „z” „nową aplikacją”.
             if (a.endsWith("ą") && a !in LINKS && noun(b) && adjective(a.dropLast(1) + "a")) {
+                // „z tą nową aplikacja” i „widzę tą nową aplikacja” wyglądają stąd tak samo, więc nie zgadujemy.
+                if (before == "tą") return null
                 val lean = leansTo(a, s)
                 return a to s + if (before == "z" || before == "ze" || before in WITH && lean > -EVEN || before in BEING || lean > SURE) "ą" else "ę"
             }
@@ -62,6 +82,13 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
             val s = b.dropLast(1)
             return a to s + if (before == "z" || before == "ze" || before in BEING) "ą" else "ę"
         }
+        // „lepsza animacje” -> „lepszą animację”: przymiotnik na „-a” też nie łączy się z liczbą mnogą. „Zawierająca informacje” to co innego.
+        if (!keepA && !keepB && b.length > 4 && b.endsWith("e") && a !in ALONE && !a.endsWith("ąca") && !adverb(b) && adjective(a) && noun(b.dropLast(1) + "a")) {
+            val end = if (before == "z" || before == "ze" || before in BEING) "ą" else "ę"
+            return a.dropLast(1) + "ą" to b.dropLast(1) + end
+        }
+        // „na chwilę obecna” -> „na chwilę obecną”, „gramatykę poprawna” -> „poprawną”.
+        if (!keepB && a.length > 3 && a.endsWith("ę") && a != "trochę" && b !in ALONE && accusative(a) && adjective(b)) return a to b.dropLast(1) + "ą"
         // „bramkę zabezpieczająca” -> „bramkę zabezpieczającą”.
         if (!keepB && b.length > 5 && b.endsWith("ąca") && a.length > 3 && (a.endsWith("ę") || a.endsWith("ą")) && noun(a.dropLast(1) + "a") && adjective(b)) return a to b.dropLast(1) + "ą"
         if (keepA) return null
@@ -69,6 +96,12 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
         if (!keepB && a == "ta" && b.length > 4 && b.endsWith("e") && noun(b.dropLast(1) + "a")) return "tę" to b.dropLast(1) + "ę"
         // „popupu o góry” -> „u góry”, ale „chodzi o góry” zostaje.
         if (a == "o" && b == "góry" && !together(before, a)) return "u" to b
+        // „zmienić ta okropną” -> „tę okropną”, a „z ta okropną” -> „z tą okropną”.
+        if (a == "ta" && b.length > 3 && b.endsWith("ą") && b !in LINKS && before.endsWith("ć") && before !in BEING && adjective(b.dropLast(1) + "a")) return "tę" to b
+        // „polszczyzna, która zbierasz” -> „którą zbierasz”: „która” nie łączy się z „ty”.
+        if (a == "która" && b.length > 4 && b.endsWith("sz") && dict.contains(b.dropLast(2)) && dict.contains(b.dropLast(2) + "my")) return "którą" to b
+        // „widać ze nie” -> „że nie”.
+        if (a == "ze" && before in SAYS && b[0] !in "sszśźżwm") return "że" to b
         // „druga ikonkę” -> „drugą ikonkę”, „ta animację” -> „tę animację”.
         if (b.length > 3 && b.endsWith("ę") && b != "trochę" && a !in ALONE && noun(b.dropLast(1) + "a")) {
             if (before == "od") return null   // „od nowa tablicę…”
@@ -90,6 +123,15 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
         if (before == "w" && a == "między" && b in TIME) "międzyczasie" else null
 
     companion object {
+        /** Zwroty, w których zgubiona litera daje inne prawdziwe słowo. */
+        private val PHRASES = mapOf(
+            "pod katem" to ("pod" to "kątem"), "nad razie" to ("na" to "razie"), "w stonie" to ("w" to "stanie"),
+        )
+        private val MOMENT = setOf("co", "na", "przez", "za")
+        private val WILL = setOf("będę", "będziesz", "będziemy", "będziecie", "będą")
+        private val VERB = listOf("ć", "m", "my", "sz")
+        /** Po nich „ze” to zawsze „że” bez kropki. */
+        private val SAYS = setOf("widać", "wiem", "wiesz", "wiadomo", "myślę", "mówi", "mówił", "mówiła", "uważam", "szkoda", "wydaje", "widzę", "dlatego", "okazuje", "pamiętaj", "mimo", "tylko", "chyba", "zauważyłem", "zauważyłam", "możliwe", "pewne")
         private val WITH = setOf("z", "ze", "pod", "nad", "przed", "między", "za")
         private val BEING = setOf("jest", "jestem", "jesteś", "była", "byłam", "byłaś", "będzie", "będę", "będziesz", "zostanie", "zostanę", "została", "zostałam", "być", "zostać")
         /** Po nich zaczyna się nowe zdanie, więc mianownik jest dobry: „książka, którą mama kupiła”. */

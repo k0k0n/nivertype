@@ -25,6 +25,30 @@ class AgreementTest {
     }
 
     @Test
+    fun zgubioneOgonkiZTekstowUzytkownikow() {
+        for ((typed, good) in listOf(
+            "wydaj z ta aktualizacja" to "wydaj z tą aktualizacją",
+            "z ta nowa wersją" to "z tą nową wersją",
+            "na chwile obecna" to "na chwilę obecną",
+            "robię to co chwile" to "robię to co chwilę",
+            "sprawdź pod katem błędów" to "sprawdź pod kątem błędów",
+            "nad razie nie" to "na razie nie",
+            "uwzględniamy gramatykę poprawna" to "uwzględniamy gramatykę poprawną",
+            "mam lepsza animacje" to "mam lepszą animację",
+            "będziemy działa z tym" to "będziemy działać z tym",
+            "zmienić ta okropną" to "zmienić tę okropną",
+            "polszczyzny która zbierasz" to "polszczyzny którą zbierasz",
+            "widać ze nie działa" to "widać że nie działa",
+        )) assertEquals(good, type(typed))
+        for (ok in listOf(
+            "plik zawierająca informacje", "trochę inna sprawa", "moja samotnie spędzona noc", "to będzie gra", "która godzina",
+            "książka która leży", "te chwile były dobre", "bo ta nowa działa", "widać ze szczytu", "kobieta która myszy łapie", "po co chwilę czekać",
+        )) assertEquals(ok, type(ok))
+        for ((typed, good) in listOf("ortografi" to "ortografii", "fotografi" to "fotografii")) assertEquals(good, d.correct(typed))
+        for (ok in listOf("lekarzami", "drugi", "obramówki")) assertNull(ok, d.correct(ok))
+    }
+
+    @Test
     fun poprawia() {
         for ((typed, good) in listOf(
             "z moja aplikacja" to "z moją aplikacją",

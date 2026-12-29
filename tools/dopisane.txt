@@ -6598,3 +6598,14 @@ zmniejszyłem 14000 !
 zresetowałem 14000 !
 zrestartowałem 14000 !
 zrzutem 14000 !
+obramówka 20000
+obramówki 19000
+obramówkę 20000
+obramówce 20000
+obramówką 20000
+obramówek 20000
+obramówkach 20000
+obramówkami 20000
+switcha 20000
+kompiluj 20000
+kroplową 20000

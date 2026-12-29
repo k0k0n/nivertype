@@ -18998,6 +18998,7 @@ senor
 pozycjach
 est
 zarobimy
+obramówki
 knajpie
 zaplecze
 użyty
@@ -19998,6 +19999,16 @@ policyjnych
 ignoruj
 znaczące
 wyrzucać
+kroplową
+kompiluj
+switcha
+obramówkami
+obramówkach
+obramówek
+obramówką
+obramówce
+obramówkę
+obramówka
 podziemia
 Emerson
 wyrzucą
