@@ -4,7 +4,23 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.3.0 (84)
+## 1.4.0 (85)
+
+- English autocorrect knows the forms of 3,700 verbs: “did you forgot” becomes “did you forget”, “without say” becomes “without saying” and “I want go” becomes “I want to go”.
+- It tells more confused words apart, such as “to” and “too”, “its” and “it's”, “by” and “buy”, “here” and “hear”, “then” and “than”.
+- It fixes about 500 English phrases: “with out”, “depends of”, “explain me”, “I am agree”.
+- It no longer spoils a correct “too often” or “neither… nor”.
+- Two words joined at the start of a sentence keep their capital letter.
+
+**Polski**
+
+- Angielska autokorekta zna formy 3,7 tys. czasowników: „did you forgot” zmienia się w „did you forget”, „without say” w „without saying”, a „I want go” w „I want to go”.
+- Rozróżnia więcej mylonych słów, m.in. „to” i „too”, „its” i „it's”, „by” i „buy”, „here” i „hear”, „then” i „than”.
+- Poprawia ok. 500 angielskich zwrotów: „with out”, „depends of”, „explain me”, „I am agree”.
+- Nie psuje już dobrego „too often” ani „neither… nor”.
+- „Po za tym” na początku zdania zmienia się w „Poza tym”, a nie w „poza tym”.
+
+## 1.3.0 (84) – 2026-12-29
 
 - Polish autocorrect now knows real word inflection and fixes a wrong case: “do szkoła” becomes “do szkoły”, “wymaga aktualizacje” becomes “wymaga aktualizacji” and “nie lubię kawę” becomes “nie lubię kawy”.
 - It fixes over 500 Polish phrases, such as “tak na prawdę”, “po za”, “co raz” and “puki co”.

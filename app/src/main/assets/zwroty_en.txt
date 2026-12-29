@@ -1,0 +1,503 @@
+a clean up	a cleanup
+a full extend	a full extent
+a fullest extend	a fullest extent
+a know bug	a known bug
+a know problem	a known problem
+a lot off	a lot of
+a other	another
+a rational for	a rationale for
+a stones throw	a stone's throw
+according the	according to the
+according with	according to
+ad nauseum	ad nauseam
+addiction of drugs	addiction to drugs
+adopt to	adapt to
+afraid from	afraid of
+after been	after being
+after noon	afternoon
+ah ha	aha
+air port	airport
+al ready	already
+all accept	all except
+all off the	all of the
+along side	alongside
+am wandering if	am wondering if
+am wandering whether	am wondering whether
+amendable to	amenable to
+american spilling	American spelling
+an advice	some advice
+an other	another
+and so fourth	and so forth
+any advices	any advice
+any advise	any advice
+any informations	any information
+any thing	anything
+any where	anywhere
+apart form	apart from
+are cause by	are caused by
+art stationary	art stationery
+as follow	as follows
+as oppose to	as opposed to
+as ruff as	as rough as
+as tuff as	as tough as
+as will as	as well as
+ascetic acid	acetic acid
+ashamed from	ashamed of
+aspect ration	aspect ratio
+astra zeneca	AstraZeneca
+at leased	at least
+at lest	at least
+at list one	at least one
+attorney generals	attorneys general
+back and fourth	back and forth
+back in forth	back and forth
+bad advise	bad advice
+baited breath	bated breath
+basket ball	basketball
+bath room	bathroom
+be cause	because
+be ware	beware
+because off	because of
+bed room	bedroom
+been cause by	been caused by
+been wandering if	been wondering if
+been wandering whether	been wondering whether
+best retards	best regards
+better then	better than
+between he and	between him and
+between i and	between me and
+between she and	between her and
+beyond the pail	beyond the pale
+birth day	birthday
+boy friend	boyfriend
+bran new	brand new
+break fast	breakfast
+brew haha	brouhaha
+british spilling	British spelling
+build off of	build on
+by any mans	by any means
+by mans of	by means of
+by no mans	by no means
+bye myself	by myself
+can't weight	can't wait
+can't weight to	can't wait to
+cape code	Cape Cod
+cardiac decease	cardiac disease
+cardiovascular decease	cardiovascular disease
+case and point	case in point
+certain extend	certain extent
+chat gpt	ChatGPT
+chronic decease	chronic disease
+class room	classroom
+coarse of	course of
+compression ration	compression ratio
+congratulations for	congratulations on
+consist from	consist of
+consists from	consists of
+constellation prize	consolation prize
+construction sight	construction site
+correct spilling	correct spelling
+crohns disease	Crohn's disease
+crowd sourcing	crowdsourcing
+daily regiment	daily regimen
+damp squid	damp squib
+de factor	de facto
+de juro	de jure
+deadly decease	deadly disease
+death nail	death knell
+death throws	death throes
+depend of	depend on
+dependant on	dependent on
+depending of	depending on
+depends of	depends on
+desert menu	dessert menu
+detailed advise	detailed advice
+different of	different from
+discuss about	discuss
+dod not	did not
+don't loose	don't lose
+don't now how	don't know how
+don't now if	don't know if
+don't now what	don't know what
+door jam	door jamb
+drivers seat	driver's seat
+duck tape	duct tape
+early adapter	early adopter
+egg yoke	egg yolk
+eifel tower	Eiffel Tower
+election pole	election poll
+en mass	en masse
+every body	everybody
+every since	ever since
+every thing	everything
+every where	everywhere
+exit pole	exit poll
+explain me	explain to me
+fatal decease	fatal disease
+fed up of	fed up with
+final throws	final throes
+financial advise	financial advice
+first off all	first of all
+first throws	first throes
+foot ball	football
+for an our	for an hour
+forth place	fourth place
+fowl swoop	fell swoop
+free lance	freelance
+free lances	freelances
+free lancing	freelancing
+free trail	free trial
+from advise	from advice
+from know on	from now on
+from no won	from now on
+from than on	from then on
+full compliment of	full complement of
+fungal decease	fungal disease
+further adieu	further ado
+genetic decease	genetic disease
+girl friend	girlfriend
+git hub	GitHub
+go to abroad	go abroad
+go to home	go home
+go to shopping	go shopping
+going to home	going home
+going to shopping	going shopping
+gonna loose	gonna lose
+good advise	good advice
+good look with	good luck with
+government pole	government poll
+grand father	grandfather
+grand mother	grandmother
+grasping for straws	grasping at straws
+grill cheese	grilled cheese
+half an our	half an hour
+halve of	half of
+hand and hand	hand in hand
+harison ford	Harrison Ford
+has all ready	has already
+have all ready	have already
+he all ready	he already
+her self	herself
+her so match	her so much
+her so mush	her so much
+her so mutch	her so much
+her very match	her very much
+her very mush	her very much
+her very mutch	her very much
+him self	himself
+him so match	him so much
+him so mush	him so much
+him so mutch	him so much
+him very match	him very much
+him very mush	him very much
+him very mutch	him very much
+his advise	his advice
+hit the breaks	hit the brakes
+hitchhikers guide	Hitchhiker's Guide
+home work	homework
+how ever	however
+how it look	how it looks
+i all ready	i already
+i don't no	i don't know
+i except your	i accept your
+i no that	i know that
+i no what	i know what
+i now that	i know that
+i now what	i know what
+i wander how	i wonder how
+i wander if	i wonder if
+i wander what	i wonder what
+i wander whether	I wonder whether
+i wander why	i wonder why
+i'm board	i'm bored
+imminent domain	eminent domain
+in case off	in case of
+in edition to	in addition to
+in front off	in front of
+in masse	en masse
+in nowadays	nowadays
+in parenthesis	in parentheses
+in the mourning	in the morning
+in the passed	in the past
+ind of	kind of
+ind regards	kind regards
+infectious decease	infectious disease
+inferior than	inferior to
+instead off	instead of
+interested by	interested in
+interested on	interested in
+international workers day	International Workers' Day
+ipad os	iPadOS
+is cause by	is caused by
+is renown for	is renowned for
+is wandering if	is wondering if
+is wandering whether	is wondering whether
+is were	is where
+it self	itself
+it so mush	it so much
+it so mutch	it so much
+it very match	it very much
+it very mush	it very much
+it very mutch	it very much
+its full extend	its full extent
+its fullest extend	its fullest extent
+its gonna	it's gonna
+java script	JavaScript
+jimmy buffet	Jimmy Buffett
+jimmy hendrix	Jimi Hendrix
+john hopkins	Johns Hopkins
+kind off	kind of
+kind retards	kind regards
+last throws	last throes
+left overs	leftovers
+legal advise	legal advice
+less then	less than
+let me no	let me know
+letterpress stationary	letterpress stationery
+libre office	LibreOffice
+listen me	listen to me
+listen music	listen to music
+lockhead martin	Lockheed Martin
+look likes	looks like
+loose weight	lose weight
+lose weigh	lose weight
+lots off	lots of
+managerial reigns	managerial reins
+many informations	much information
+me so match	me so much
+me so mush	me so much
+me so mutch	me so much
+me very match	me very much
+me very mush	me very much
+me very mutch	me very much
+mean while	meanwhile
+medical advise	medical advice
+meta data	metadata
+might has well	might as well
+more informations	more information
+more over	moreover
+more then	more than
+most off the	most of the
+much worst	much worse
+mute point	moot point
+my advise	my advice
+my hole life	my whole life
+my self	myself
+nation wide	nationwide
+new sealand	New Zealand
+new zeeland	New Zealand
+nice to meat	nice to meet
+niece day	nice day
+niece holiday	nice holiday
+niece try	nice try
+niece vacation	nice vacation
+not ad all	not at all
+note book	notebook
+of advise	of advice
+office stationary	office stationery
+oft chance	off chance
+oft he	of the
+on tender hooks	on tenterhooks
+on the lamb	on the lam
+on the lose	on the loose
+once a twice	once or twice
+one foul swoop	one fell swoop
+one off the	one of the
+opinion pole	opinion poll
+our advise	our advice
+our selves	ourselves
+out of sigh	out of sight
+out of sink	out of sync
+out side	outside
+paper stationary	paper stationery
+patriots day	Patriots' Day
+per say	per se
+pigeon chinese	pidgin Chinese
+pigeon english	pidgin English
+pigeon french	pidgin French
+pigeon russian	pidgin Russian
+pigeon spanish	pidgin Spanish
+playoff birth	playoff berth
+please attache	please attach
+please contract	please contact
+please except	please accept
+please find attache	please find attached
+please not that	please note that
+please not there	please note there
+police man	policeman
+power shell	PowerShell
+presidents day	Presidents' Day
+professional advise	professional advice
+proud from	proud of
+pulmonary decease	pulmonary disease
+qui bono	cui bono
+quiet good	quite good
+quiet nice	quite nice
+quiet sure	quite sure
+quit good	quite good
+rather then	rather than
+rational behind	rationale behind
+readers digest	Reader's Digest
+really cheep	really cheap
+really tankful	really thankful
+respiratory decease	respiratory disease
+responsible of	responsible for
+right know	right now
+sate of	state of
+school principle	school principal
+school stationary	school stationery
+she all ready	she already
+sneak peak	sneak peek
+so board	so bored
+so cheep	so cheap
+so tankful	so thankful
+some advices	some advice
+some advise	some advice
+some body	somebody
+some extend	some extent
+some how	somehow
+some informations	some information
+some off the	some of the
+some one	someone
+some thing	something
+some what	somewhat
+some where	somewhere
+sort off	sort of
+sound byte	sound bite
+souse chef	sous chef
+stock and trade	stock in trade
+strike a cord	strike a chord
+striped naked	stripped naked
+superior than	superior to
+take a brake	take a break
+terminal decease	terminal disease
+thanks god	thank god
+thanks so match	thanks so much
+thanks so mush	thanks so much
+thanks so mutch	thanks so much
+thanks very match	thanks very much
+thanks very mush	thanks very much
+thanks very mutch	thanks very much
+the full extend	the full extent
+the fullest extend	the fullest extent
+the hole day	the whole day
+the hole time	the whole time
+the hole week	the whole week
+the informations	the information
+the rational for	the rationale for
+the vary end	the very end
+their advise	their advice
+their are	there are
+their coming	they're coming
+their going	they're going
+their is	there is
+their not	they're not
+their was	there was
+their were	there were
+them selves	themselves
+them so match	them so much
+them so mush	them so much
+them so mutch	them so much
+them very match	them very much
+them very mush	them very much
+them very mutch	them very much
+there car	their car
+there exits	there exists
+there fore	therefore
+there house	their house
+there own	their own
+they ware	they were
+they're own	their own
+through away	throw away
+through out	throughout
+tik tok	TikTok
+to advice you	to advise you
+to backout	to back out
+to cleanup	to clean up
+to gether	together
+to loose	to lose
+to meat you	to meet you
+to morrow	tomorrow
+to the extend	to the extent
+to withdrawn	to withdraw
+to worried about	to worry about
+today afternoon	this afternoon
+today evening	this evening
+today morning	this morning
+today night	tonight
+tongue and cheek	tongue in cheek
+too son	too soon
+tooth brush	toothbrush
+tot he	to the
+treasure trough	treasure trove
+tuff enough	tough enough
+tuff like	tough like
+turned of the	turned off the
+uncle bens	Uncle Ben's
+under wear	underwear
+unite kingdom	United Kingdom
+untied states	United States
+up to data	up to date
+us so match	us so much
+us so mush	us so much
+us so mutch	us so much
+us very match	us very much
+us very mush	us very much
+us very mutch	us very much
+vascular decease	vascular disease
+very cheep	very cheap
+very said	very sad
+very tankful	very thankful
+vice a versa	vice versa
+vintage point	vantage point
+wait her	wait for her
+wait him	wait for him
+wait me	wait for me
+waived off	waved off
+was cause by	was caused by
+was wandering if	was wondering if
+was wandering whether	was wondering whether
+way side	wayside
+we ware	we were
+web site	website
+week end	weekend
+week ends	weekends
+went to abroad	went abroad
+went to home	went home
+went to shopping	went shopping
+were cause by	were caused by
+what's you	what's your
+when ever	whenever
+where ever	wherever
+who's car	whose car
+who's house	whose house
+who's idea	whose idea
+who's phone	whose phone
+whose coming	who's coming
+whose going	who's going
+whose that	who's that
+whose there	who's there
+will loose	will lose
+will withdrawn	will withdraw
+witch haunt	witch hunt
+with out	without
+worth while	worthwhile
+would of been	would have been
+wreck havoc	wreak havoc
+yester day	yesterday
+yesterday night	last night
+you no what	you know what
+you so match	you so much
+you so mush	you so much
+you so mutch	you so much
+you vary much	you very much
+you very match	you very much
+you very mush	you very much
+you very mutch	you very much
+you ware	you were
+your advise	your advice
+your could	you could
+your gonna	you're gonna
+your self	yourself
+your selves	yourselves
+your should	you should

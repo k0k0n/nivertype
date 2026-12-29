@@ -328,7 +328,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             p.dict = d
             // Klawiatura mogła już być otwarta: gesty i podpowiedzi włączają się bez czekania na klawisz.
             main.post { if (isInputViewShown) refreshSuggestions() }
-            val agreement = if (l == Lang.PL) Agreement.load(d, near.get()) { name -> open(name).use { it.readBytes() } } else EnglishGrammar
+            val read = { name: String -> open(name).use { it.readBytes() } }
+            val agreement = if (l == Lang.PL) Agreement.load(d, near.get(), read) else EnglishGrammar.load(read)
             p.fixer = ContextFixer(d, near.get(), agreement, l.shape?.let { s -> SentenceShape(open(s).use { it.readBytes() }) })
         }.start()
         p
@@ -1499,9 +1500,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         if (joined != null) {
             ic.beginBatchEdit()
             ic.deleteSurroundingText(tail.length, 0)
-            ic.commitText(joined, 1)
+            // „Po za tym” na początku zdania to „Poza tym”.
+            val one = Words.matchCase(d.display(joined), firstA ?: a)
+            ic.commitText(one, 1)
             ic.endBatchEdit()
-            return Fix(tail, joined, sep, listOf(a, b))
+            return Fix(tail, one, sep, listOf(a, b))
         }
         val (x, y) = f.fix(
             before.lowercase(), a.lowercase(), b.lowercase(),

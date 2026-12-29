@@ -186,6 +186,7 @@ class ContextFixer(private val dict: Dictionary, private val near: Neighbors, pr
         typedA: String = a, typedB: String = b,
     ): Pair<String, String>? {
         agreement?.fix(before, a, b, keepA, keepB)?.let { return it }
+        if (agreement?.good(before, a, b) == true) return null
         // Końcówka poprawiona z odmiany zostaje.
         val inflected = agreement?.settled(typedA, a) == true
         val first = before.isEmpty()

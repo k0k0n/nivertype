@@ -89,6 +89,9 @@ Stałe zwroty (`zwroty.txt`, „tak na prawdę” → „tak naprawdę”) pocho
 istnieją i jak się je pisze, mówi [SCOWL](http://wordlist.aspell.net) (Kevin Atkinson, tekst licencji: `licencje/SCOWL.txt`),
 a jak często padają: `en_full.txt` z FrequencyWords i lista angielska z wordfreq, obie CC BY-SA 4.0.
 
+Formy czasowników (`czasowniki_en.txt`, skrypt `tools/czasowniki.py`) i stałe zwroty (`zwroty_en.txt`, skrypt `tools/zwroty.py`)
+pochodzą z LanguageTool, tak jak polskie zwroty, na tej samej licencji. Czyta je `EnglishGrammar.kt`.
+
 ## Następne słowo
 `app/src/main/assets/pary.txt` (ok. 154 tys. słów, do 20 najczęstszych następnych; pasek pokazuje 3, reszta pomaga gestom) powstaje
 skryptem `tools/pary.py` z liczb, które `tools/licz_pary.cpp` zbiera strumieniem z polskich korpusów

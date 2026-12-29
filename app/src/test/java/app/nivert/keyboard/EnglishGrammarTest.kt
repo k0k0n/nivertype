@@ -7,7 +7,7 @@ import java.io.File
 /** Angielska odmiana i czasy: całe zdania, słowo po słowie, z prawdziwym słownikiem i danymi. */
 class EnglishGrammarTest {
     private val d = EnglishTest.dict
-    private val f = ContextFixer(d, Neighbors(File("src/main/assets/kontekst_en.bin").readBytes()), EnglishGrammar)
+    private val f = ContextFixer(d, Neighbors(File("src/main/assets/kontekst_en.bin").readBytes()), EnglishGrammar.load { File("src/main/assets/$it").readBytes() })
 
     private fun type(text: String): String {
         val w = ArrayList<String>()
@@ -16,8 +16,15 @@ class EnglishGrammarTest {
             w += (d.correct(word, sentenceStart = w.isEmpty(), fits = f.fits(w.lastOrNull().orEmpty())) ?: word).lowercase()
             raw += word
             val n = w.size
+            val one = if (n > 1) f.join(if (n > 2) w[n - 3] else "", w[n - 2], w[n - 1]) else null
+            if (one != null) { w.removeAt(n - 1); raw.removeAt(n - 1); w[n - 2] = one; continue }
             if (n > 1) f.fix(if (n > 2) w[n - 3] else "", w[n - 2], w[n - 1], typedA = raw[n - 2], typedB = raw[n - 1])
-                ?.let { w[n - 2] = it.first; w[n - 1] = it.second }
+                ?.let { (x, y) ->
+                    // „want go” -> „want to go”: przybyło słowo.
+                    w[n - 2] = x
+                    w[n - 1] = y.substringBefore(' ')
+                    if (' ' in y) { w += y.substringAfter(' '); raw += word }
+                }
         }
         return w.joinToString(" ")
     }
@@ -88,6 +95,23 @@ class EnglishGrammarTest {
         )
     )
 
+    /** Słowa mylone ze słuchu, zgubione „to” i stałe zwroty. */
+    @Test fun mixedUpWordsAreFixed() = check(
+        listOf(
+            "it's to late" to "it's too late", "you talk to much" to "you talk too much", "its not fair" to "it's not fair",
+            "you can by it" to "you can buy it", "i can here you" to "i can hear you", "i do no want that" to "i do not want that",
+            "you an me" to "you and me", "and the are here" to "and they are here", "how much people" to "how many people",
+            "there is many reasons" to "there are many reasons", "thanks for you help" to "thanks for your help",
+            "she is older then me" to "she is older than me", "you know were they are" to "you know where they are",
+            "i want go home" to "i want to go home", "i would like have it" to "i would like to have it", "it is more easier" to "it is easier",
+            "i am agree" to "i agree", "i'm agree with you" to "i agree with you", "i don't going there" to "i don't go there",
+            "did you forgot it" to "did you forget it", "looking forward to hear from you" to "looking forward to hearing from you",
+            "he left without say a word" to "he left without saying a word", "i want to login" to "i want to log in",
+            "it depends of you" to "it depends on you", "please explain me" to "please explain to me", "i can do it my self" to "i can do it myself",
+            "its been a while" to "it's been a while",
+        )
+    )
+
     /** Zdania, które wyglądają podobnie do błędów, a są dobre. */
     @Test fun goodSentencesStay() = check(
         listOf(
@@ -97,6 +121,14 @@ class EnglishGrammarTest {
             "an unimportant thing", "what does she want", "could he have known", "he need not go", "they were late", "does it work",
             "i have never seen that", "he has gone home", "she suggested he go home", "you and i are friends", "what you do is great",
             "i used to go there", "i want to go", "we have work to do", "i had to go", "he read it", "she put it there",
+            "it fails too often", "i think it's just too new", "neither tom nor mary", "there was lots of stuff", "at the end of its life",
+            "nothing like that", "do you guys want it", "he quit his job", "it goes to many people", "this is your doing", "all your talking",
+            "make it look like that", "it would be quite nice", "from day to day", "is there going to be more", "over their heads", "each other then",
+            "she need not worry", "does he still have it", "he had had enough", "i know that that is true", "no more better days", "to the best of my knowledge",
+            "i need help with this", "what a lovely day", "the more the better", "i was going to sleep", "he is used to working", "one of these is mine",
+            "if this were true", "she told me about it", "we have to talk", "are you sure about that", "you have no idea", "i do not know",
+            "what you did destroyed him", "i got an a in physics", "he is wasting its time and money", "we are pretty much friends",
+            "get it in in time", "what it is is a mistake", "i don't freaking know",
         ).map { it to it }
     )
 

@@ -627,6 +627,7 @@ class TypingTest : ServiceCase() {
             "mam np jakiś " to "mam np. jakiś ",
             "mam np. jakiś " to "mam np. jakiś ",
             "to jest jest dobre " to "to jest dobre ",
+            "po za tym " to "poza tym ",
             "widać ze nie działa " to "widać, że nie działa ",
         )) {
             field(zwykle)
@@ -637,5 +638,12 @@ class TypingTest : ServiceCase() {
         type("idę do szkoła ")
         s.onBackspace(false)
         assertEquals("backspace cofa poprawkę", "idę do szkoła", t().replaceFirstChar { it.lowercase() })
+    }
+
+    @Test
+    fun sklejoneSlowoTrzymaWielkaLitere() {
+        kontekst()
+        type("Po za tym ")
+        assertEquals("Poza tym ", t())
     }
 }
