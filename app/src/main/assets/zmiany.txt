@@ -1,3 +1,9 @@
+# 1.6.1 (88)
+- Zlepione słowa rozdzielają się także wtedy, gdy drugie jest rzadsze: „takwkladaj” → „tak wkładaj”.
+
+English:
+* Joined Polish words are split even when the second one is rarer: “takwkladaj” → “tak wkładaj”.
+
 # 1.6.0 (87)
 - Model języka na próbę, domyślnie wyłączony: Ustawienia → Podpowiedzi i autokorekta. Poprawia słowo, gdy wpiszesz następne: „nie kpge tego” → „nie mogę tego”.
 - Działa w telefonie, bez internetu. Na razie tylko po polsku. Aplikacja jest przez niego większa o ok. 11 MB.

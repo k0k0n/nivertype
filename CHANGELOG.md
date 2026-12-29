@@ -4,7 +4,15 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.6.0 (87)
+## 1.6.1 (88)
+
+- Joined Polish words are split even when the second one is rarer: “takwkladaj” → “tak wkładaj”.
+
+**Polski**
+
+- Zlepione słowa rozdzielają się także wtedy, gdy drugie jest rzadsze: „takwkladaj” → „tak wkładaj”.
+
+## 1.6.0 (87) – 2026-12-29
 
 - A language model on trial, off by default: Settings → Suggestions and autocorrect. It corrects a word once you type the next one.
 - It runs on your phone, offline. Polish only for now. The app is about 11 MB larger because of it.
