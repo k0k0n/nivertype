@@ -10,8 +10,10 @@ enum class Lang(
     val learnedPairs: String,
     /** Wzorce zdań ([SentenceShape]), jeśli są. */
     val shape: String? = null,
+    /** Model języka ([WordModel]), jeśli jest. */
+    val model: String? = null,
 ) {
-    PL("pl", "Polski", "slowa.txt", "pary.txt", "kontekst.bin", "pary_uzytkownika.txt", "zdanie.bin"),
+    PL("pl", "Polski", "slowa.txt", "pary.txt", "kontekst.bin", "pary_uzytkownika.txt", "zdanie.bin", "model.bin"),
     EN("en", "English", "slowa_en.txt", "pary_en.txt", "kontekst_en.bin", "pary_uzytkownika_en.txt");
 
     /** Jednoliterowe słowa, które mogą być kawałkiem przy zgubionej spacji. */

@@ -1,3 +1,11 @@
+# 1.6.0 (87)
+- Model języka na próbę, domyślnie wyłączony: Ustawienia → Podpowiedzi i autokorekta. Poprawia słowo, gdy wpiszesz następne: „nie kpge tego” → „nie mogę tego”.
+- Działa w telefonie, bez internetu. Na razie tylko po polsku. Aplikacja jest przez niego większa o ok. 11 MB.
+
+English:
+* A language model on trial, off by default: Settings → Suggestions and autocorrect. It corrects a word once you type the next one.
+* It runs on your phone, offline. Polish only for now. The app is about 11 MB larger because of it.
+
 # 1.5.0 (86)
 - Złą poprawkę można zgłosić: Ustawienia → Podpowiedzi i autokorekta → „Dlaczego nie poprawiło?”, stuknij słowo i wpisz, jak miało być. Zdanie jest już wpisane.
 - Zgłoszenia zostają w telefonie. Listę wysyłasz sam, przyciskiem „Udostępnij listę”, i wcześniej możesz usunąć z niej, co chcesz.

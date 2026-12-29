@@ -315,6 +315,7 @@ class SetupActivity : Activity() {
             toggle(t(R.string.next_word_suggestions), p.nextWords, t(R.string.after_a_space_in_polish)) { put(Settings.NEXT_WORDS, it) }
             toggle(t(R.string.autocorrect), p.autoCorrect) { put(Settings.AUTO_CORRECT, it) }
             toggle(t(R.string.corrections_from_nearby_words), p.context, t(R.string.eg_polish_u_rb_i)) { put(Settings.CONTEXT, it) }
+            toggle(t(R.string.language_model), p.model, t(R.string.language_model_why)) { put(Settings.MODEL, it) }
             toggle(t(R.string.also_in_stubborn_apps), p.everywhere, t(R.string.when_an_app_turns_off)) { put(Settings.EVERYWHERE, it) }
         }
         if (android.os.Build.VERSION.SDK_INT >= 30) screen.group(

@@ -753,6 +753,25 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         while (i < keys.size && keys[i].startsWith(key)) block(words[ranks[i]], ranks[i++])
     }
 
+    /** Słowa o najwyżej [max] literówek od [folded] (bez ogonków). Przegląda cały słownik, ale do napisów zagląda rzadko. */
+    fun forEachClose(folded: String, max: Int, block: (word: String) -> Unit) {
+        val mask = letters(folded)
+        val n = folded.length
+        for (i in keys.indices) {
+            if (Math.abs(lengths[i] - n) > max) continue
+            val m = masks[i]
+            if (Integer.bitCount(m and mask.inv()) > max || Integer.bitCount(mask and m.inv()) > max) continue
+            if (Typos.distance(folded, keys[i], max) <= max) block(words[ranks[i]])
+        }
+    }
+
+    /** Słowa o tych samych literach, ogonki nie mają znaczenia. */
+    fun forEachSame(word: String, block: (word: String) -> Unit) {
+        val key = Words.fold(word)
+        var i = lowerBound(key)
+        while (i < keys.size && keys[i] == key) block(words[ranks[i++]])
+    }
+
     @PublishedApi internal fun lettersFrom(c: Char) = lowerBound(c.toString())
     @PublishedApi internal fun rankAt(i: Int) = ranks[i]
     @PublishedApi internal fun wordAt(rank: Int) = words[rank]

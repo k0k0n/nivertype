@@ -4,7 +4,17 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.5.0 (86)
+## 1.6.0 (87)
+
+- A language model on trial, off by default: Settings → Suggestions and autocorrect. It corrects a word once you type the next one.
+- It runs on your phone, offline. Polish only for now. The app is about 11 MB larger because of it.
+
+**Polski**
+
+- Model języka na próbę, domyślnie wyłączony: Ustawienia → Podpowiedzi i autokorekta. Poprawia słowo, gdy wpiszesz następne: „nie kpge tego” → „nie mogę tego”.
+- Działa w telefonie, bez internetu. Na razie tylko po polsku. Aplikacja jest przez niego większa o ok. 11 MB.
+
+## 1.5.0 (86) – 2026-12-29
 
 - You can report a wrong correction: Settings → Suggestions and autocorrect → “Why wasn't it corrected?”, tap a word and type what it should be. The sentence is already filled in.
 - Reports stay on your phone. You send the list yourself with “Share the list”, and you can delete anything from it first.

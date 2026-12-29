@@ -53,6 +53,8 @@ data class Prefs(
     val roundTop: Boolean = true,
     val autofill: Boolean = true,
     val context: Boolean = true,
+    /** Mały model języka, na razie próbny, więc wyłączony. */
+    val model: Boolean = false,
     /** Także w polach, które proszą o brak podpowiedzi, a wyglądają na zwykły tekst (Notatki Google). */
     val everywhere: Boolean = true,
     /** Folder ze zrzutami ekranu (adres z systemowego okna) albo null. */
@@ -131,6 +133,7 @@ object Settings {
 
     /** Poprawki z sąsiednich słów („u rób” -> „i rób”). */
     const val CONTEXT = "poprawki_z_kontekstu"
+    const val MODEL = "model_jezyka"
     const val EVERYWHERE = "poprawki_wszedzie"
     const val SHOTS = "zrzuty_folder"
     const val SHOTS_HINT = "zrzuty_karta"
@@ -202,6 +205,7 @@ object Settings {
             roundTop = sp.getBoolean(ROUND_TOP, d.roundTop),
             autofill = sp.getBoolean(AUTOFILL, d.autofill),
             context = sp.getBoolean(CONTEXT, d.context),
+            model = sp.getBoolean(MODEL, d.model),
             everywhere = sp.getBoolean(EVERYWHERE, d.everywhere),
             shots = sp.getString(SHOTS, null),
             shotsHint = sp.getBoolean(SHOTS_HINT, true),

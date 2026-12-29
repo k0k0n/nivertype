@@ -660,4 +660,37 @@ class TypingTest : ServiceCase() {
         assertEquals("Dziś bez skrajnych i idę do szkoła, do szkoły", "${p.before}${p.word}, ${p.now}")
         Reasons.clear()
     }
+
+    /** Model języka: wyłączony na start, poprawia dopiero po następnym słowie, a backspace go cofa. */
+    @Test
+    fun modelJezyka() {
+        kontekst()
+        field(zwykle)
+        type("brakuje seny poprawić ")
+        assertEquals("brakuje seny poprawić ", t())
+        ustawienie(Settings.MODEL, true)
+        czekajAz("model") { pack.pole("model") != null }
+        field(zwykle)
+        type("nie kpge ")
+        assertEquals("nie kpge ", t())
+        type("tego ")
+        assertEquals("nie mogę tego ", t())
+        s.onBackspace(false)
+        assertEquals("nie kpge tego", t())
+        type(" zmienić ")
+        assertEquals("nie kpge tego zmienić ", t())
+        // Reguły odmiany mają pierwszeństwo, a pojedyncze litery i hasła zostają.
+        for ((wpisane, jest) in listOf("angielskim i polskim jest " to "angielskim i polskim jest ", "polecenie v przekaże " to "polecenie v przekaże ")) {
+            field(zwykle)
+            type(wpisane)
+            assertEquals(jest, t())
+        }
+        field(haslo)
+        type("nie kpge tego ")
+        assertEquals("nie kpge tego ", t())
+        ustawienie(Settings.MODEL, false)
+        field(zwykle)
+        type("nie kpge tego ")
+        assertEquals("nie kpge tego ", t())
+    }
 }

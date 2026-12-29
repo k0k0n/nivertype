@@ -77,6 +77,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     // Co naprawdę wpisano, zanim zmieniła to autokorekta: poprawione (małymi literami) -> wpisane.
     // Dwa ostatnie słowa, tylko w pamięci: po następnym słowie kontekst wybiera jeszcze raz.
     private val originals = ArrayList<Pair<String, String>>()
+    /** Słowa zmienione przez reguły: model ich nie cofa. */
+    private val settled = ArrayList<String>()
     private class Swiped(val word: String, val alternatives: List<String>)
     // Słowo z gestu jest ze słownika: autokorekta go nie rusza (także rzadkiego).
     private var swipedWord: String? = null
@@ -90,6 +92,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private class Pack(val lang: Lang) {
         @Volatile var dict: Dictionary? = null
         @Volatile var fixer: ContextFixer? = null
+        /** Model języka, tylko gdy włączony (kilkanaście MB pamięci). */
+        @Volatile var model: WordModel? = null
+        var modelAsked = false
         /** Następne słowo: pary z korpusu napisów i pary nauczone (za zgodą, samo „słowo -> słowo”). */
         @Volatile var next: NextWords? = null
         var pairs = UserPairs()
@@ -183,6 +188,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         }
         prefs = Settings.load(sp)
         if (prefs.lang != base || prefs.bilingual != (second != null)) switchTo(prefs.lang)
+        packs.values.forEach(::loadModel)
         if (prefs.langs != emojiLangs) loadEmoji()
         if (!prefs.clipboard) clips.clear()
         if (!prefs.clipboard || key == Settings.SHOTS || key == Settings.SHOTS_HINT) showClips()
@@ -326,6 +332,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         Thread {
             val d = Dictionary.parse(open(l.words).bufferedReader().use { it.readText() }, l)
             p.dict = d
+            main.post { loadModel(p) }
             // Klawiatura mogła już być otwarta: gesty i podpowiedzi włączają się bez czekania na klawisz.
             main.post { if (isInputViewShown) refreshSuggestions() }
             val read = { name: String -> open(name).use { it.readBytes() } }
@@ -333,6 +340,24 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             p.fixer = ContextFixer(d, near.get(), agreement, l.shape?.let { s -> SentenceShape(open(s).use { it.readBytes() }) })
         }.start()
         p
+    }
+
+    /** Wczytuje albo zwalnia model języka, zależnie od przełącznika. */
+    private fun loadModel(p: Pack) {
+        val file = p.lang.model ?: return
+        if (!prefs.model || !prefs.context) {
+            p.model = null
+            p.modelAsked = false
+            return
+        }
+        val d = p.dict ?: return
+        if (p.modelAsked) return
+        p.modelAsked = true
+        Thread {
+            val m = WordModel(assets.open(file).use { it.readBytes() }, d)
+            // W tym czasie ktoś mógł go wyłączyć.
+            main.post { if (p.modelAsked) p.model = m }
+        }.start()
     }
 
     /** Zmiana języka pisania: to, co pamiętamy o bieżącym słowie, dotyczyło poprzedniego. */
@@ -345,6 +370,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         swiped = null
         swipedWord = null
         originals.clear()
+        settled.clear()
     }
 
     override fun onLanguage(step: Int) {
@@ -424,6 +450,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             rejected.clear()
             chosen.clear()
             originals.clear()
+            settled.clear()
             undone = null
             returned = true
         }
@@ -1511,7 +1538,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             before.lowercase(), a.lowercase(), b.lowercase(),
             keepA = keepA, keepB = keepB,
             typedA = (firstA ?: a).lowercase(), typedB = (firstB ?: b).lowercase(),
-        ) ?: return null
+        ) ?: return if (keepA) null else modelFix(text, a, firstA, b, last, sep)
         val na = if (x == a.lowercase()) a else Words.matchCase(d.display(x), firstA ?: a)
         val nb = if (y == b.lowercase()) b else Words.matchCase(d.display(y), firstB ?: b)
         ic.beginBatchEdit()
@@ -1521,11 +1548,41 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val typedLast = if (last != null && last.second == b) last.first else b
         val changed = listOfNotNull(a.takeIf { na != a }, typedLast.takeIf { nb != typedLast })
         remember(typedLast, nb)
+        if (na != a) settle(na)
+        if (nb != b) settle(nb)
         // Literówka, którą chwilę temu uznaliśmy za nowe słowo.
         if (na != a && firstA == null && !d.contains(a) && canLearn()) user.unlearn(a)
         if (nb != b && firstB == null && !d.contains(b) && canLearn()) user.unlearn(b)
         explainPair(text, b, "$a $typedLast", "$na $nb")
         return Fix("$a $typedLast", "$na $nb", sep, changed)
+    }
+
+    private fun settle(w: String) {
+        settled += w.lowercase()
+        while (settled.size > 4) settled.removeAt(0)
+    }
+
+    /** Model języka patrzy na [a], gdy reguły nic nie znalazły, a następne słowo [b] już jest: „nie kpge tego” -> „nie mogę tego”. */
+    private fun modelFix(text: CharSequence, a: String, firstA: String?, b: String, last: Pair<String, String>?, sep: String): Fix? {
+        val m = pack.model ?: return null
+        val d = dict ?: return null
+        val ic = currentInputConnection ?: return null
+        val typed = firstA ?: a
+        if (typed.length < 2 || a.lowercase() in settled) return null
+        val head = text.dropLast(a.length + b.length + 1)
+        val before = Words.sentenceBefore(head, text.length >= 128).lowercase().split(' ').map { w -> w.trim { !it.isLetter() } }.filter { it.isNotEmpty() }
+        val better = m.better(typed.lowercase(), a.lowercase(), before.takeLast(5), listOf(b.lowercase())) ?: return null
+        val now = better.mapIndexed { i, w -> if (i == 0) Words.matchCase(d.display(w), typed) else d.display(w) }.joinToString(" ")
+        val tail = "$a $b"
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(tail.length, 0)
+        ic.commitText("$now $b", 1)
+        ic.endBatchEdit()
+        val typedLast = if (last != null && last.second == b) last.first else b
+        better.forEach(::settle)
+        if (firstA == null && !d.contains(a) && canLearn()) user.unlearn(a)
+        explainPair(text, b, "$a $typedLast", "$now $b")
+        return Fix("$a $typedLast", "$now $b", sep, listOf(a))
     }
 
     /** Poprawka z sąsiednich słów też ma być na liście „Dlaczego nie poprawiło?”, żeby dało się ją zgłosić. */
