@@ -313,6 +313,9 @@
     <string name="about">O aplikacji</string>
     <string name="privacy_licenses_dictionary_default_settings">prywatność licencje słownik domyślne ustawienia przywróć reset</string>
     <string name="whats_new">Co nowego</string>
+    <string name="whats_new_ask">Co nowego?</string>
+    <string name="whats_new_in">Co nowego w %1$s</string>
+    <string name="tap_to_download_and_install">Dotknij, żeby pobrać i zainstalować (%1$s)</string>
     <string name="changes_list_version_news_changelog">zmiany lista wersja nowości</string>
     <string name="updates">Aktualizacje</string>
     <string name="ota_version_update_install_github">ota wersja aktualizacja zainstaluj github sprawdź</string>
@@ -328,15 +331,12 @@
     <string name="downloads_come_only_from_nivertype">Pobieramy tylko z wydań Nivertype na GitHubie, bez konta i tylko przez HTTPS. Plik z innym podpisem niż zainstalowana klawiatura zostanie odrzucony.</string>
     <string name="new_keyboard_version">Nowa wersja klawiatury (%1$s)</string>
     <string name="tap_to_install">Dotknij, żeby zainstalować</string>
-    <string name="keyboard_updated">Klawiatura zaktualizowana</string>
-    <string name="tap_to_see_whats_new">Dotknij, żeby zobaczyć, co nowego</string>
     <string name="unknown_error">nieznany błąd</string>
     <string name="installation_cancelled_you_can_try">Instalacja przerwana. Możesz spróbować jeszcze raz.</string>
     <string name="failed">Nie udało się: %1$s</string>
     <string name="update_failed">Aktualizacja nieudana</string>
     <string name="new_nivertype_version">Nowa wersja Nivertype %1$s</string>
     <string name="downloaded_tap_to_install">Pobrana. Dotknij, żeby zainstalować</string>
-    <string name="tap_to_see_the_changes">Dotknij, żeby zobaczyć zmiany i zainstalować</string>
     <string name="update_stopped">Aktualizacja wstrzymana</string>
     <string name="looking_for_updates">Szukam aktualizacji</string>
     <string name="downloading">Pobieram %1$s%%</string>

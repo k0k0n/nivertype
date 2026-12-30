@@ -1,3 +1,13 @@
+# 1.9.3 (94)
+- Powiadomienie o nowej wersji ma przycisk „Co nowego?” z listą zmian. Stuknięcie w samo powiadomienie od razu pobiera i instaluje.
+- Listę zmian widać też na ekranie aktualizacji, przed instalacją.
+- Po aktualizacji nic już nie wyskakuje: ani powiadomienie, ani okno z listą zmian.
+
+English:
+* The new version notification has a “What’s new?” button with the list of changes. Tapping the notification itself downloads and installs right away.
+* The update screen also shows the list of changes before installing.
+* Nothing pops up after an update anymore: no notification and no window with changes.
+
 # 1.9.2 (93)
 - Autokorekta rozdziela sklejone „i” także wtedy, gdy w słowie za nim jest literówka: „iautokorekra” → „i autokorekta”.
 - Poprawia trzyliterowe pomyłki, które przypadkiem są bardzo rzadkim słowem: „gir” → „git”.

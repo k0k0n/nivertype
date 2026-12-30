@@ -4,7 +4,19 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.9.2 (93)
+## 1.9.3 (94)
+
+- The new version notification has a “What’s new?” button with the list of changes. Tapping the notification itself downloads and installs right away.
+- The update screen also shows the list of changes before installing.
+- Nothing pops up after an update anymore: no notification and no window with changes.
+
+**Polski**
+
+- Powiadomienie o nowej wersji ma przycisk „Co nowego?” z listą zmian. Stuknięcie w samo powiadomienie od razu pobiera i instaluje.
+- Listę zmian widać też na ekranie aktualizacji, przed instalacją.
+- Po aktualizacji nic już nie wyskakuje: ani powiadomienie, ani okno z listą zmian.
+
+## 1.9.2 (93) – 2026-12-30
 
 - Polish autocorrect separates a glued “i” even when the word after it has a typo: “iautokorekra” → “i autokorekta”.
 - It fixes three-letter slips that happen to be a very rare word: “gir” → “git”.

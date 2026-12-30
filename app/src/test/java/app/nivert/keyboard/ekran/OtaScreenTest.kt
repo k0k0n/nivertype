@@ -64,9 +64,10 @@ class OtaScreenTest {
         val a = karta(Stage.AVAILABLE)
         val t = a.teksty()
         assertTrue("$t", "Nivertype 0.32" in t && "Nowa wersja • 9,0 MB" in t)
-        // Jeden przycisk, a o zmianach mówi dopiero lista po aktualizacji.
+        // Jeden przycisk, a pod kartą zmiany ze wszystkich pominiętych wersji.
         assertEquals("$t", 1, t.count { it == "Aktualizuj" || it.startsWith("Zaktualizuj") })
-        assertFalse("$t", t.any { it.startsWith("Lista zmian") || it.startsWith("Także") })
+        assertTrue("$t", "Lista zmian przed instalacją" in t && "Nowe słowa" in t && "Przejścia" !in t)
+        assertTrue("$t", "CO NOWEGO W 0.32" in t)
         assertTrue("$t", "Sprawdzaj w tle" in t && "Co nowego" in t && "Zgłoś błąd" in t && "Kod źródłowy i licencja" in t)
         a.zapisz("ota_ciemny")
     }
@@ -159,23 +160,32 @@ class OtaScreenTest {
         assertNull(b.pole("popup"))
     }
 
+    /** Po aktualizacji jest cicho: ani powiadomienia, ani listy zmian zamiast ustawień. */
     @Test
-    fun listaZmianRazPoAktualizacji() {
+    fun poAktualizacjiCisza() {
+        val nm = shadowOf(app.getSystemService(NotificationManager::class.java))
+        InstallReceiver.newVersion(app, "0.32", ready = true, size = 100)
+        InstallReceiver().onReceive(app, Intent().putExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_SUCCESS))
+        assertEquals(0, nm.size())
         @Suppress("DEPRECATION")
         val info = shadowOf(app.packageManager).getInternalMutablePackageInfo(app.packageName)
-        fun tytulNowosci(a: SetupActivity) = a.teksty().any { it.contains("ZAINSTALOWAN", ignoreCase = true) }
-        // Świeża instalacja: nie ma o czym opowiadać.
         info.firstInstallTime = 1000
-        info.lastUpdateTime = 1000
-        assertFalse(tytulNowosci(otworz<SetupActivity>()))
         info.lastUpdateTime = 2000
-        app.getSharedPreferences("nowosci", 0).edit().clear().commit()
-        val a = otworz<SetupActivity>()
-        assertTrue("${a.teksty()}", tytulNowosci(a))
-        a.wstecz()
-        klatki(500)
-        assertFalse(tytulNowosci(a))
-        assertFalse(tytulNowosci(otworz<SetupActivity>()))
+        val t = otworz<SetupActivity>().teksty()
+        assertFalse("$t", t.any { it.contains("ZAINSTALOWAN", ignoreCase = true) })
+        assertTrue("$t", "Nivertype" in t)
+    }
+
+    /** Stuknięcie w powiadomienie od razu aktualizuje, a „Co nowego?” tylko pokazuje listę. */
+    @Test
+    fun powiadomienieAktualizujeAlboPokazujeZmiany() {
+        stan(UpdateState(Stage.AVAILABLE, wydanie(30)))
+        val a = otworz<OtaActivity>(Intent().putExtra(OtaActivity.EXTRA_CHECK, true))
+        assertEquals("samo patrzenie nic nie pobiera", Stage.AVAILABLE, Updates.state.stage)
+        assertTrue("Lista zmian przed instalacją" in a.teksty())
+        Updates.start(app)
+        assertEquals(Stage.DOWNLOADING, Updates.state.stage)
+        Updates.cancel()
     }
 
     @Test
@@ -191,11 +201,17 @@ class OtaScreenTest {
 
     @Test
     fun powiadomienie() {
-        InstallReceiver.newVersion(app, "0.32", ready = false)
-        InstallReceiver.newVersion(app, "0.32", ready = true)
+        InstallReceiver.newVersion(app, "0.32", ready = false, size = 9_400_000)
         val nm = shadowOf(app.getSystemService(NotificationManager::class.java))
+        assertEquals("Dotknij, żeby pobrać i zainstalować (9,0 MB)", nm.allNotifications[0].extras.getString("android.text"))
+        InstallReceiver.newVersion(app, "0.32", ready = true, size = 9_400_000)
         assertEquals(1, nm.allNotifications.size)
-        assertEquals("Pobrana. Dotknij, żeby zainstalować", nm.allNotifications[0].extras.getString("android.text"))
+        val n = nm.allNotifications[0]
+        assertEquals("Pobrana. Dotknij, żeby zainstalować", n.extras.getString("android.text"))
+        assertTrue(shadowOf(n.contentIntent).savedIntent.getBooleanExtra(OtaActivity.EXTRA_RUN, false))
+        assertEquals(listOf("Co nowego?"), n.actions.map { it.title.toString() })
+        val co = shadowOf(n.actions[0].actionIntent).savedIntent
+        assertTrue(co.getBooleanExtra(OtaActivity.EXTRA_CHECK, false) && !co.getBooleanExtra(OtaActivity.EXTRA_RUN, false))
         assertEquals(NotificationManager.IMPORTANCE_HIGH, app.getSystemService(NotificationManager::class.java).getNotificationChannel("aktualizacje_2").importance)
     }
 

@@ -22,6 +22,8 @@ class OtaActivity : Activity() {
     private var card: UpdateCard? = null
     /** Które zgody były, gdy rysowaliśmy ekran: wiersze widać tylko przy brakujących. */
     private var shownConsents = true to true
+    /** Wersja, której zmiany są pod kartą (0: żadne). */
+    private var shownNews = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,12 +32,18 @@ class OtaActivity : Activity() {
         build()
         Ota.schedule(this)
         // Wiemy już o nowej wersji: karta ma ją od razu pokazać.
-        if (savedInstanceState == null && (intent.getBooleanExtra(EXTRA_CHECK, false) || Ota.waiting(this))) look()
+        if (savedInstanceState == null) open(intent, Ota.waiting(this))
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_CHECK, false)) look()
+        open(intent, false)
+    }
+
+    /** Stuknięte powiadomienie od razu aktualizuje, a „Co nowego?” i zaproszenie tylko pokazują, co jest. */
+    private fun open(i: Intent, waiting: Boolean) {
+        if (i.getBooleanExtra(EXTRA_RUN, false)) Updates.start(this)
+        else if (waiting || i.getBooleanExtra(EXTRA_CHECK, false)) look()
     }
 
     /** Gotowa albo trwająca aktualizacja zostaje, resztę sprawdzamy od nowa. */
@@ -59,6 +67,11 @@ class OtaActivity : Activity() {
                 else -> Updates.run(this)
             }
         }.also { it.show(Updates.state); s.add(it) }
+
+        // Co się zmieni, widać przed instalacją. Po niej nic o tym nie wyskakuje.
+        val u = Updates.state.update
+        shownNews = u?.asset?.code ?: 0
+        for (c in u?.changes.orEmpty()) if (c.items.isNotEmpty()) s.group(t(R.string.whats_new_in, c.version)) { c.items.forEach { bullet(it) } }
 
         s.group {
             toggle(t(R.string.check_in_the_background), Ota.checksAlone(this@OtaActivity)) { Ota.setChecksAlone(this@OtaActivity, it) }
@@ -91,7 +104,7 @@ class OtaActivity : Activity() {
     }
 
     private fun changed() {
-        card?.show(Updates.state)
+        if ((Updates.state.update?.asset?.code ?: 0L) != shownNews) build() else card?.show(Updates.state)
     }
 
     // ---------- Zgody ----------
@@ -137,7 +150,10 @@ class OtaActivity : Activity() {
         @Volatile var visible = false
         private const val NOTIFY = "android.permission.POST_NOTIFICATIONS"
 
-        /** Od razu sprawdź (z powiadomienia o nowej wersji i z zaproszenia w Ustawieniach). */
+        /** Od razu sprawdź („Co nowego?” w powiadomieniu i zaproszenie w Ustawieniach). */
         const val EXTRA_CHECK = "sprawdz"
+
+        /** Od razu pobierz i zainstaluj (stuknięte powiadomienie). */
+        const val EXTRA_RUN = "aktualizuj"
     }
 }

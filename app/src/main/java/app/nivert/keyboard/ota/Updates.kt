@@ -56,6 +56,18 @@ object Updates {
         queue.execute { look(Ota(app)) }
     }
 
+    /** Stuknięte powiadomienie: pobiera i instaluje bez pytania o nic więcej. Proces mógł się w międzyczasie zamknąć. */
+    fun start(ctx: Context) {
+        val app = ctx.applicationContext
+        if (state.update != null) { run(app); return }
+        if (state.busy) return
+        set(UpdateState(Stage.CHECKING))
+        queue.execute {
+            look(Ota(app))
+            if (state.stage == Stage.AVAILABLE || state.stage == Stage.READY) main.post { run(app) }
+        }
+    }
+
     /** Główny przycisk popupu: instaluje pobrany plik albo najpierw go pobiera. */
     fun run(ctx: Context) {
         val app = ctx.applicationContext
@@ -125,7 +137,8 @@ object Updates {
     private fun found(ota: Ota, u: Ota.Update) = UpdateState(if (ota.downloaded(u.asset) != null) Stage.READY else Stage.AVAILABLE, u)
 
     private fun look(ota: Ota) = guarded {
-        val u = ota.check()
+        // Bez sieci wystarczy pobrany plik i ostatnia znana odpowiedź.
+        val u = try { ota.check() } catch (e: IOException) { ota.known()?.takeIf { ota.downloaded(it.asset) != null } ?: throw e }
         set(if (u == null) UpdateState(Stage.LATEST) else found(ota, u))
     }
 

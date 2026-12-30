@@ -314,6 +314,9 @@
     <string name="about">About</string>
     <string name="privacy_licenses_dictionary_default_settings">privacy licenses dictionary default settings restore reset</string>
     <string name="whats_new">What’s new</string>
+    <string name="whats_new_ask">What’s new?</string>
+    <string name="whats_new_in">What’s new in %1$s</string>
+    <string name="tap_to_download_and_install">Tap to download and install (%1$s)</string>
     <string name="changes_list_version_news_changelog">changes list version news changelog</string>
     <string name="updates">Updates</string>
     <string name="ota_version_update_install_github">ota version update install github check</string>
@@ -329,15 +332,12 @@
     <string name="downloads_come_only_from_nivertype">Downloads come only from Nivertype releases on GitHub, without an account and only over HTTPS. A file signed differently than the installed keyboard is rejected.</string>
     <string name="new_keyboard_version">New keyboard version (%1$s)</string>
     <string name="tap_to_install">Tap to install</string>
-    <string name="keyboard_updated">Keyboard updated</string>
-    <string name="tap_to_see_whats_new">Tap to see what’s new</string>
     <string name="unknown_error">unknown error</string>
     <string name="installation_cancelled_you_can_try">Installation cancelled. You can try again.</string>
     <string name="failed">Failed: %1$s</string>
     <string name="update_failed">Update failed</string>
     <string name="new_nivertype_version">New Nivertype version %1$s</string>
     <string name="downloaded_tap_to_install">Downloaded. Tap to install</string>
-    <string name="tap_to_see_the_changes">Tap to see the changes and install</string>
     <string name="update_stopped">Update stopped</string>
     <string name="looking_for_updates">Looking for updates</string>
     <string name="downloading">Downloading %1$s%%</string>

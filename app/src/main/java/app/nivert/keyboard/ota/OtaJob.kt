@@ -37,12 +37,12 @@ class OtaJob : JobService() {
                     Updates.installHere(ota)
                 } else if (ota.announcedReady != u.asset.code) {
                     ota.announcedReady = u.asset.code
-                    InstallReceiver.newVersion(this, u.version, ready = true)
+                    InstallReceiver.newVersion(this, u.version, ready = true, u.asset.size)
                 }
             }
             Stage.AVAILABLE -> if (ota.announced != u.asset.code) {
                 ota.announced = u.asset.code
-                InstallReceiver.newVersion(this, u.version, ready = false)
+                InstallReceiver.newVersion(this, u.version, ready = false, u.asset.size)
             }
             else -> Unit
         }

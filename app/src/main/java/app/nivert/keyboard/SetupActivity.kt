@@ -60,13 +60,10 @@ class SetupActivity : Activity() {
         query = savedInstanceState?.getString("szukaj").orEmpty()
         direct = if (intent.getBooleanExtra(EXTRA_NEWS, false)) SetupPage.NEWS.name
         else intent.getStringExtra(EXTRA_PAGE)?.takeIf { name -> SetupPage.values().any { it.name == name } }
-        val updated = savedInstanceState == null && justUpdated()
         if (savedInstanceState == null) when {
             direct != null -> page = direct
             intent.getBooleanExtra(EXTRA_MIC, false) -> page = SetupPage.VOICE.name
             intent.getBooleanExtra(EXTRA_SHOTS, false) -> page = SetupPage.CLIPBOARD.name
-            // Lista zmian pokazuje się raz, po aktualizacji. Wstecz prowadzi do głównych Ustawień.
-            updated -> page = SetupPage.NEWS.name
         }
         ready = systemState().let { it.first && it.second }
         // Tylko ustawia zadanie. Sprawdza już osobny proces.
@@ -93,15 +90,6 @@ class SetupActivity : Activity() {
         screen.root.addView(w, android.widget.FrameLayout.LayoutParams(-1, -2))
         w.requestApplyInsets()
         w.open()
-    }
-
-    /** Czy to pierwsze wejście po aktualizacji. Przy okazji zapamiętuje, że tę wersję już widzieliśmy. */
-    private fun justUpdated(): Boolean {
-        val info = packageManager.getPackageInfo(packageName, 0)
-        val seen = getSharedPreferences("nowosci", MODE_PRIVATE)
-        val news = seen.getLong("wersja", 0) < info.longVersionCode && info.lastUpdateTime > info.firstInstallTime
-        seen.edit().putLong("wersja", info.longVersionCode).apply()
-        return news
     }
 
     private fun micAllowed() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
