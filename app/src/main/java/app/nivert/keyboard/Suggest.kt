@@ -410,7 +410,7 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         if (known >= 0) {
             // Rzadkie słowo ze słownika: tylko gdy poprawka jest co najmniej 200 razy częstsza.
             // Bez rozdzielania: "aleja", "niekiedy" czy "niedobra" to poprawne słowa.
-            val fix = best?.takeIf { bestCost * KNOWN_RATIO <= known }
+            val fix = best?.takeIf { bestCost * KNOWN_RATIO <= known } ?: if (low.length == 3 && marks.isEmpty() && known >= ODD_RANK) shortSlip(key) else null
             return fix?.let { Words.matchCase(it, typed) }
         }
         // Częste słowo użytkownika też może być poprawką.
@@ -429,6 +429,7 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
             return Words.matchCase(if (alone) display(low.substring(0, 1)) + " " + display(b) else it, typed)
         }
 
+        if (deep) gluedAnd(low)?.let { return Words.matchCase(it, typed) }
         if (inflected) return null
         split(low, SPLIT_RANK)?.let { return Words.matchCase(it, typed) }
         if (deep) splitLong(low, pair)?.let { return Words.matchCase(it, typed) }
@@ -498,6 +499,30 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
             }
         }
         return best
+    }
+
+    /** Trzy litery, które są wyjątkowo rzadkim słowem, a jeden klawisz obok stoi bardzo częste: „gir” -> „git”. */
+    private fun shortSlip(key: String): String? {
+        var best = SHORT_RANK
+        for (i in key.indices) for (c in Typos.neighbors(key[i])) {
+            val r = foldRank(key.replaceRange(i, i + 1, c.toString()))
+            if (r in 0 until best) best = r
+        }
+        return if (best < SHORT_RANK) words[best] else null
+    }
+
+    /** Sklejone „i” oraz jeden chybiony klawisz w długim słowie za nim: „iautokorekra” -> „i autokorekta”. */
+    private fun gluedAnd(low: String): String? {
+        if (lang.prefixes == null || low[0] != 'i' || low.length < GLUED_LENGTH + 1) return null
+        val rest = low.substring(1)
+        if (closest(rest) >= 0) return null
+        val key = Words.fold(rest)
+        var best = GLUED_RANK
+        for (i in key.indices) for (c in Typos.neighbors(key[i])) {
+            val r = foldRank(key.replaceRange(i, i + 1, c.toString()))
+            if (r in 0 until best && rest.all { !Words.isMark(it) || it in words[r] }) best = r
+        }
+        return if (best < GLUED_RANK) "i " + display(words[best]) else null
     }
 
     /** Bardzo częste słowo z jednym chybionym klawiszem: „woem” -> „wiem”. Ranga albo -1. */
@@ -911,6 +936,12 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         private const val TINY_RANK = 20
         private const val TINY_BESIDE = 60
         private const val TINY_KNOWN = 3000
+        /** [shortSlip]: od którego miejsca słowo jest wyjątkowo rzadkie i jak częsta musi być poprawka. */
+        private const val ODD_RANK = 200_000
+        private const val SHORT_RANK = 1500
+        /** [gluedAnd]: długość słowa po „i” i jak częste musi być. */
+        private const val GLUED_LENGTH = 7
+        private const val GLUED_RANK = 20_000
         /** Zgubiona spacja między słowami, które często stoją obok siebie: mogą być rzadsze. */
         const val PAIR_RANK = 60000
         /** Ile razy rzadsze od literówki może być rozdzielenie, żeby i tak wygrało. */

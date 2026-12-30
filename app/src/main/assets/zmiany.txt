@@ -1,3 +1,13 @@
+# 1.9.2 (93)
+- Autokorekta rozdziela sklejone „i” także wtedy, gdy w słowie za nim jest literówka: „iautokorekra” → „i autokorekta”.
+- Poprawia trzyliterowe pomyłki, które przypadkiem są bardzo rzadkim słowem: „gir” → „git”.
+- Słowa takie jak „testujemy”, „wrzucam” i „poprawiam” są wyżej w podpowiedziach.
+
+English:
+* Polish autocorrect separates a glued “i” even when the word after it has a typo: “iautokorekra” → “i autokorekta”.
+* It fixes three-letter slips that happen to be a very rare word: “gir” → “git”.
+* Everyday Polish verbs such as “testujemy”, “wrzucam” and “poprawiam” rank higher in suggestions.
+
 # 1.9.1 (92)
 - Nowy podgląd wciskanej litery i cyfry: większa kropla, która wyrasta z klawisza. Przy brzegu ekranu lekko się pochyla.
 - Menu z dodatkowymi znakami (np. ę, é) ma bardziej zaokrąglone rogi.

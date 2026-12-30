@@ -13998,6 +13998,26 @@ przekonania
 aniołów
 przysięgi
 układy
+testować
+testuję
+testujemy
+testuje
+testują
+testuj
+testowałem
+testowałam
+testowanie
+przetestować
+przetestuję
+przetestujemy
+wrzucam
+wrzucamy
+poprawiam
+poprawiamy
+wydajemy
+piszemy
+zmieniamy
+dodajemy
 aktualizuję
 czatem
 edytowałem
@@ -15446,7 +15466,6 @@ niebezpiecznego
 ośrodku
 chętny
 moralności
-zmieniamy
 trzeźwo
 przypuszczałem
 com
@@ -16347,7 +16366,6 @@ ogonie
 przybyłam
 niebezpiecznych
 terrorysta
-przetestować
 podatku
 odjazd
 młodszą
@@ -28233,7 +28251,6 @@ goryl
 ole
 spadną
 lunchem
-piszemy
 zaprawdę
 chemikaliów
 skontaktujemy
@@ -28958,7 +28975,6 @@ zagładę
 telewizyjne
 unikanie
 skaczą
-wydajemy
 pojawię
 ujść
 skarpetek
@@ -37254,7 +37270,6 @@ Townsend
 nadużycia
 Morrisa
 miau
-testować
 zajęciami
 realistą
 Augusta
@@ -40737,7 +40752,6 @@ polarna
 klaustrofobię
 brew
 uciekania
-testuje
 Toro
 budowania
 przekupił
@@ -45611,7 +45625,6 @@ durnego
 dokonujemy
 bzykanko
 podwyższone
-wrzucam
 niegodne
 neurochirurgiem
 oddychaniu
@@ -49268,7 +49281,6 @@ przyjemną
 podarowała
 wyzywa
 wyprowadzamy
-testują
 zadbałem
 gt
 wypisuję
@@ -49904,7 +49916,6 @@ wbiłem
 trosce
 potrójna
 płotki
-testowanie
 przydały
 wstrzymam
 nieumarłych
@@ -50089,7 +50100,6 @@ zjadasz
 lachociągu
 jednorożce
 buźki
-dodajemy
 udacie
 wrotach
 przemyślała
@@ -52168,7 +52178,6 @@ spoczywają
 Nepalu
 powracający
 zadzwoniłbym
-testujemy
 psycholi
 boksować
 utrudni
@@ -52911,7 +52920,6 @@ położyliśmy
 dopuściłeś
 górskim
 cytrynę
-testuję
 pyłku
 renifera
 celuję
@@ -54487,7 +54495,6 @@ porzucam
 ostrożniej
 istniejące
 mięli
-poprawiam
 wytrawne
 pstrąg
 zwierzęcych
@@ -85350,7 +85357,6 @@ maszynom
 częstszych
 Huberta
 uwidacznia
-wrzucamy
 okazywali
 koralików
 zadziwiającą
@@ -86063,7 +86069,6 @@ perfekcjonistą
 łamliwe
 nieorganiczne
 niewiadomego
-testowałem
 znaczeniach
 ponadczasowa
 choinek
@@ -97877,7 +97882,6 @@ bezbłędne
 przypuszczano
 kucharskie
 Mandżurii
-testuj
 diakona
 konwertera
 miłujemy
@@ -99301,7 +99305,6 @@ niepubliczne
 Chiron
 odbijało
 odbudową
-poprawiamy
 wyzwalać
 bożonarodzeniowej
 aktywistą
@@ -117383,7 +117386,6 @@ dziwimy
 reklamował
 nadawcze
 poświęciły
-przetestujemy
 koszach
 krytycyzmu
 uprzedzeni
@@ -130938,7 +130940,6 @@ sprecyzowany
 wykryjemy
 popatrzyli
 szajka
-testowałam
 zawiązują
 energizer
 odjazdowa
@@ -135834,7 +135835,6 @@ sprężyną
 zagarnął
 dojrzało
 Romanie
-przetestuję
 koszerny
 stójmy
 przyspieszoną

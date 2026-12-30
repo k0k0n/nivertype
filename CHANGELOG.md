@@ -4,7 +4,19 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.9.1 (92)
+## 1.9.2 (93)
+
+- Polish autocorrect separates a glued “i” even when the word after it has a typo: “iautokorekra” → “i autokorekta”.
+- It fixes three-letter slips that happen to be a very rare word: “gir” → “git”.
+- Everyday Polish verbs such as “testujemy”, “wrzucam” and “poprawiam” rank higher in suggestions.
+
+**Polski**
+
+- Autokorekta rozdziela sklejone „i” także wtedy, gdy w słowie za nim jest literówka: „iautokorekra” → „i autokorekta”.
+- Poprawia trzyliterowe pomyłki, które przypadkiem są bardzo rzadkim słowem: „gir” → „git”.
+- Słowa takie jak „testujemy”, „wrzucam” i „poprawiam” są wyżej w podpowiedziach.
+
+## 1.9.1 (92) – 2026-12-30
 
 - A new preview of the letter or digit you press: a larger droplet that grows out of the key. Near the edge of the screen it leans slightly.
 - The menu with extra characters (e.g. é, è) has rounder corners.
