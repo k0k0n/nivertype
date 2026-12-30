@@ -24,6 +24,10 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
 
 /** Cała klawiatura to jeden widok rysowany na Canvasie: minimum opóźnień i pełna kontrola nad dotykiem. */
 @SuppressLint("ViewConstructor")
@@ -82,7 +86,8 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         private const val SLOT_TOOL = 100
 
         // Czasy animacji w ms. Krótkie: mają wygładzać, nie spowalniać. Litera wchodzi niezależnie od nich.
-        private const val BUBBLE_IN = 70f
+        private const val DROP = 30f            // promień kropli z literą (dp)
+        private const val BUBBLE_IN = 90f
         private const val BUBBLE_MIN = 70L      // dymek widać co najmniej tyle, nawet przy szybkim stuknięciu
         private const val BUBBLE_OUT = 110f
         private const val TRAIL_OUT = 200f
@@ -1736,7 +1741,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             if (presses.any { x -> x.key === p.key }) continue
             if (p.swiping) { p.trail?.let { t -> drawTrail(c, t, a) }; continue }
             // Tylko okolica dymka albo menu: mała warstwa rysuje się szybciej niż cały widok.
-            if (p.variants != null) rect.set(p.popup) else rect.set(p.key.l, 0f, p.key.r, p.key.b)
+            if (p.variants != null) rect.set(p.popup) else rect.set(p.key.l - 2 * DROP * dp, 0f, p.key.r + 2 * DROP * dp, p.key.b)
             rect.inset(-12 * dp, -4 * dp)
             c.saveLayerAlpha(rect, (255 * a).toInt())
             if (p.variants != null) drawVariants(c, p) else drawPreview(c, p.key, f.label, 1f)
@@ -2093,35 +2098,49 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         c.drawText(s, x, y - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
     }
 
-    /** Dymek nad klawiszem: szeroka głowa płynnie przechodząca w klawisz. [open]: wyrasta z klawisza. */
+    /**
+     * Podgląd litery: kropla, która wyrasta z przyciemnionego klawisza. Czubek zostaje na klawiszu,
+     * więc przy brzegu ekranu kropla lekko się pochyla. [open]: od 0 do 1, jak daleko już wyrosła.
+     */
     private fun drawPreview(c: Canvas, k: Key, label: String, open: Float) {
-        // Już pierwsza klatka jest czytelna: zaczynamy od połowy wysokości, nie od zera.
+        // Już pierwsza klatka jest czytelna: zaczynamy od połowy, nie od zera.
         val g = 0.5f + 0.5f * open
-        val grow = 9 * dp * g
-        val top = k.t + ((k.t - 54 * dp).coerceAtLeast(1 * dp) - k.t) * g
-        val left = (k.l - grow).coerceAtLeast(2 * dp)
-        val right = (k.r + grow).coerceAtMost(width - 2 * dp)
-        val neck = k.t - 10 * dp * g
-        val rr = 9 * dp
+        val r = DROP * dp * (0.75f + 0.25f * open)
+        val up = (k.t - 60 * dp).coerceAtLeast(1.5f * dp) + DROP * dp
+        val x = k.cx.coerceIn(r + 2 * dp, width - r - 2 * dp)
+        val y = k.cy + (up - k.cy) * g
+        rect.set(k.l, k.t, k.r, k.b)
+        fill.color = theme.special
+        c.drawRoundRect(rect, radius, radius, fill)
+        // Układ kropli: środek w zerze, czubek na osi w dół, potem obrót w stronę klawisza.
+        val dx = k.cx - x
+        val dy = k.b - 7 * dp - y
+        val d = maxOf(hypot(dx, dy), r * 1.3f)
+        val tip = 3.5f * dp
         path.reset()
-        path.moveTo(left + rr, top)
-        path.lineTo(right - rr, top)
-        path.quadTo(right, top, right, top + rr)
-        path.lineTo(right, neck)
-        path.cubicTo(right, neck + 9 * dp, k.r, neck + 6 * dp, k.r, neck + 18 * dp)
-        path.lineTo(k.r, k.b - radius)
-        path.quadTo(k.r, k.b, k.r - radius, k.b)
-        path.lineTo(k.l + radius, k.b)
-        path.quadTo(k.l, k.b, k.l, k.b - radius)
-        path.lineTo(k.l, neck + 18 * dp)
-        path.cubicTo(k.l, neck + 6 * dp, left, neck + 9 * dp, left, neck)
-        path.lineTo(left, top + rr)
-        path.quadTo(left, top, left + rr, top)
+        rect.set(-r, -r, r, r)
+        path.arcTo(rect, 145f, 250f, true)
+        val a = Math.toRadians(35.0)
+        val sx = (r * cos(a)).toFloat()
+        val sy = (r * sin(a)).toFloat()
+        val n = (d - sy) * 0.42f
+        // Bok schodzi po stycznej do koła i kończy się miękkim, zaokrąglonym czubkiem.
+        path.cubicTo(sx - n * 0.57f, sy + n * 0.82f, tip * 1.6f, d - n * 0.75f, tip, d - tip)
+        path.quadTo(0f, d + tip * 0.6f, -tip, d - tip)
+        path.cubicTo(-tip * 1.6f, d - n * 0.75f, -sx + n * 0.57f, sy + n * 0.82f, -sx, sy)
         path.close()
+        c.save()
+        c.translate(x, y)
+        c.rotate(-Math.toDegrees(atan2(dx, dy).toDouble()).toFloat())
+        // Miękki cień z trzech obrysów, żeby kropla odcinała się od klawiszy.
+        val w = stroke.strokeWidth
+        stroke.color = 0x16000000
+        for (i in 1..3) { stroke.strokeWidth = i * 2 * dp; c.drawPath(path, stroke) }
+        stroke.strokeWidth = w
         fill.color = theme.bubble
         c.drawPath(path, fill)
-        outline(c)
-        text(c, label, (left + right) / 2, (top + neck) / 2 + 2 * dp, 24f + 8f * open, theme.text)
+        c.restore()
+        text(c, label, x, y, 26f + 8f * open, theme.text)
     }
 
     private fun outline(c: Canvas) {
@@ -2148,14 +2167,15 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         c.save()
         c.scale(s0, s0, p.key.cx, p.popup.bottom)
         path.reset()
-        path.addRoundRect(p.popup, 9 * dp, 9 * dp, Path.Direction.CW)
+        val round = 16 * dp
+        path.addRoundRect(p.popup, round, round, Path.Direction.CW)
         fill.color = theme.bubble
         c.drawPath(path, fill)
         outline(c)
         val hl = p.popup.left + selectedPos(p) * p.cellW
         rect.set(hl + 3 * dp, p.popup.top + 3 * dp, hl + p.cellW - 3 * dp, p.popup.bottom - 3 * dp)
         fill.color = theme.accent
-        c.drawRoundRect(rect, 7 * dp, 7 * dp, fill)
+        c.drawRoundRect(rect, round - 3 * dp, round - 3 * dp, fill)
         list.forEachIndexed { i, s ->
             val slot = if (p.reversed) list.size - 1 - i else i
             val l = p.popup.left + slot * p.cellW

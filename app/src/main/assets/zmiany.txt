@@ -1,3 +1,11 @@
+# 1.9.1 (92)
+- Nowy podgląd wciskanej litery i cyfry: większa kropla, która wyrasta z klawisza. Przy brzegu ekranu lekko się pochyla.
+- Menu z dodatkowymi znakami (np. ę, é) ma bardziej zaokrąglone rogi.
+
+English:
+* A new preview of the letter or digit you press: a larger droplet that grows out of the key. Near the edge of the screen it leans slightly.
+* The menu with extra characters (e.g. é, è) has rounder corners.
+
 # 1.9.0 (91)
 - Mikrofon stoi teraz na stałe po prawej stronie paska nad klawiszami. Miejsce po nim na dole zajmuje spacja. Jeśli przy spacji nie było kropki ani przecinka, pojawia się kropka.
 - Podczas dyktowania mikrofon świeci w kółku. Można go wyłączyć w ustawieniach: „Pisanie głosem”.

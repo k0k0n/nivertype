@@ -4,7 +4,17 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.9.0 (91)
+## 1.9.1 (92)
+
+- A new preview of the letter or digit you press: a larger droplet that grows out of the key. Near the edge of the screen it leans slightly.
+- The menu with extra characters (e.g. é, è) has rounder corners.
+
+**Polski**
+
+- Nowy podgląd wciskanej litery i cyfry: większa kropla, która wyrasta z klawisza. Przy brzegu ekranu lekko się pochyla.
+- Menu z dodatkowymi znakami (np. ę, é) ma bardziej zaokrąglone rogi.
+
+## 1.9.0 (91) – 2026-12-30
 
 - The microphone now has a permanent place on the right side of the bar above the keys. The space bar takes over its old spot. If there was no period or comma next to the space bar, a period appears there.
 - The microphone lights up while you dictate. You can turn it off in settings: “Voice typing”.
