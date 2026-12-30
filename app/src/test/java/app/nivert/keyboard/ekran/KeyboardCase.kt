@@ -21,7 +21,7 @@ abstract class KeyboardCase {
     open fun potem(co: String, a: Any?) = Unit
 
     fun nowa(
-        p: Prefs = Prefs(bottom = BottomRow(Extra.EMOJI, Extra.MIC)),
+        p: Prefs = Prefs(bottom = BottomRow(Extra.EMOJI, Extra.COMMA)),
         enter: String? = null,
         dymki: Boolean = true,
     ) {

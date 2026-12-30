@@ -307,4 +307,16 @@ class ServiceTest : ServiceCase() {
         assertEquals(h, fr.height)
         assertEquals(1080, k.width)
     }
+
+    @Test
+    fun mikrofonNieWHaslach() {
+        fun jest() = view.pole("mic") as Boolean
+        field(zwykle)
+        assertTrue(jest())
+        field(haslo)
+        assertFalse(jest())
+        ustawienie(Settings.MIC, false)
+        field(zwykle)
+        assertFalse(jest())
+    }
 }

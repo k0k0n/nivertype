@@ -604,6 +604,7 @@ class SetupActivity : Activity() {
         ) {
             if (micAllowed()) info(t(R.string.microphone), t(R.string.allowed))
             else action(t(R.string.allow_the_microphone)) { askMic() }
+            toggle(t(R.string.microphone_above_the_keys), Settings.load(sp).mic) { put(Settings.MIC, it) }
             toggle(t(R.string.on_this_phone_only_offline), Settings.load(sp).voiceOffline) { put(Settings.VOICE_OFFLINE, it) }
         }
     }
@@ -1030,7 +1031,6 @@ class SetupActivity : Activity() {
         Extra.EMOJI -> t(R.string.emoji)
         Extra.PERIOD -> t(R.string.period)
         Extra.COMMA -> t(R.string.comma)
-        Extra.MIC -> t(R.string.microphone)
     }
 
     private fun versionName() = packageManager.getPackageInfo(packageName, 0).versionName ?: ""

@@ -77,6 +77,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         private const val SEARCH_CLEAR = -2
         private const val RESULTS = 48f
         /** Numery miejsc w pasku: przycisk otwierający ikony i kolejne ikony. */
+        private const val SLOT_MIC = 98
         private const val SLOT_TOGGLE = 99
         private const val SLOT_TOOL = 100
 
@@ -295,7 +296,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     private val toolHold = Runnable {
         toolHeld = true
         buzz(HapticFeedbackConstants.LONG_PRESS)
-        showNote(if (stripSlot == SLOT_TOGGLE) t(R.string.show_or_hide_the_icons) else tools.getOrNull(stripSlot - SLOT_TOOL)?.about ?: return@Runnable)
+        showNote(if (stripSlot == SLOT_MIC) t(R.string.voice_typing) else if (stripSlot == SLOT_TOGGLE) t(R.string.show_or_hide_the_icons) else tools.getOrNull(stripSlot - SLOT_TOOL)?.about ?: return@Runnable)
     }
 
     // Schowek: karty przewijane jak siatka emoji. [clipArmed]: przytrzymana karta pokazuje „Przypnij” i „Usuń”.
@@ -596,8 +597,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             Layouts.clipBar(width.toFloat(), gridBottom, rowH, gapX, gapY)
         } else {
             Layouts.build(page, width.toFloat(), strip, rowH, gapX, gapY,
-                // Dyktowanie wpisuje do aplikacji, nie do szukania.
-                if (searchMode) prefs.bottom.without(Extra.MIC) else prefs.bottom, digitsH, keysLang)
+                prefs.bottom, digitsH, keysLang)
         }
         checkStrip()
         if (height > 0 && height != wantedHeight()) requestLayout()
@@ -694,6 +694,12 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             if (gridPointer < 0) gridDown(e, index)
             return
         }
+        if (micW > 0f && x >= stripR && y < stripH - 4 * dp && voiceText == null && !stripTaken) {
+            clearNote()
+            finishTyping()
+            pressStrip(e.getPointerId(index), SLOT_MIC)
+            return
+        }
         if ((searchMode || rowShown()) && y >= rowT && y < strip - 4 * dp) {
             if (!searchMode) { if (note != null && barH == 0f) { clearNote(); return }; finishTyping() }
             // „?123” po spacji wraca na litery, a tam rzędu może już nie być.
@@ -711,11 +717,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             val slot = slotAt(x)
             if (slot < 0 || (slot < SLOT_TOGGLE && wordInSlot(slot) == null)) return
             finishTyping()
-            stripPointer = e.getPointerId(index)
-            stripSlot = slot
-            toolHeld = false
-            if (slot >= SLOT_TOGGLE) timers.postDelayed(toolHold, 400)
-            invalidate()
+            pressStrip(e.getPointerId(index), slot)
             return
         }
         clearNote()
@@ -763,7 +765,6 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             }
             KeyType.EMOJI_TAB -> scrollToCategory(key.label)
             // Stuknięcie: dyktowanie, przytrzymanie: najczęstsze znaki.
-            KeyType.MIC -> if (!searchMode) after(p, 320) { openVariants(p, TextLogic.micVariants) }
             KeyType.ENTER -> Unit
         }
         invalidate()
@@ -883,6 +884,14 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         }
     }
 
+    private fun pressStrip(pointer: Int, slot: Int) {
+        stripPointer = pointer
+        stripSlot = slot
+        toolHeld = false
+        if (slot >= SLOT_MIC) timers.postDelayed(toolHold, 400)
+        invalidate()
+    }
+
     private fun upOnStrip(x: Float, y: Float) {
         val slot = stripSlot
         stripPointer = -1
@@ -893,6 +902,12 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         if (toolHeld) { toolHeld = false; return }
         // Palec zjechał z podpowiedzi: nic nie wstawiamy.
         if (y > stripH || slotAt(x) != slot) return
+        if (slot == SLOT_MIC) {
+            buzz(HapticFeedbackConstants.KEYBOARD_TAP)
+            lastLetter = 0
+            out.onMic()
+            return
+        }
         if (slot >= SLOT_TOGGLE) {
             buzz(HapticFeedbackConstants.KEYBOARD_TAP)
             if (slot == SLOT_TOGGLE) { toolsOpen = !toolsOpen; return }
@@ -908,20 +923,32 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     // ---------- Podpowiedzi ----------
 
     /** Miejsce na przycisk ikon po lewej; stałe, żeby podpowiedzi nie skakały. */
+    // Mikrofon stoi zawsze po prawej, także gdy na pasku są podpowiedzi, ikony albo emoji.
+    private var mic = false
+    private val micW get() = if (mic && !searchMode && !panel()) 44 * dp else 0f
+    private val stripR get() = width - micW
+
+    fun setMic(on: Boolean) {
+        if (on == mic) return
+        mic = on
+        invalidate()
+    }
+
     private val stripL get() = if (tools.isEmpty()) 0f else 34 * dp
 
     private fun toolsShown() = tools.isNotEmpty() && (toolsOpen || (toolsIdle && suggestions.isEmpty()))
 
     private fun slotAt(x: Float): Int {
         if (width <= 0) return -1
+        if (micW > 0f && x >= stripR) return SLOT_MIC
         if (toolsShown()) {
             // Otwarte ręcznie: pierwsze miejsce zamyka i wraca do podpowiedzi.
             val first = if (toolsOpen) 1 else 0
-            val i = (x * (tools.size + first) / width).toInt().coerceIn(0, tools.size + first - 1)
+            val i = (x * (tools.size + first) / stripR).toInt().coerceIn(0, tools.size + first - 1)
             return if (i < first) SLOT_TOGGLE else SLOT_TOOL + i - first
         }
         if (x < stripL) return SLOT_TOGGLE
-        return ((x - stripL) * 3 / (width - stripL)).toInt().coerceIn(0, 2)
+        return ((x - stripL) * 3 / (stripR - stripL)).toInt().coerceIn(0, 2)
     }
 
     /** Najlepsza na środku, druga po lewej, trzecia po prawej. */
@@ -974,7 +1001,6 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
                 typedWhileShiftHeld = false
             }
             KeyType.EMOJI -> if (!p.consumed) openEmoji()
-            KeyType.MIC -> p.variants?.let { type(it[p.selected]) } ?: out.onMic()
             KeyType.BACKSPACE, KeyType.PAGE, KeyType.EMOJI_TAB -> Unit
         }
         invalidate()
@@ -1110,7 +1136,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     }
 
     private fun maxScroll(): Float {
-        if (!panel()) return maxOf(0f, rowItems.size * resultCell - (width - resultsL))
+        if (!panel()) return maxOf(0f, rowItems.size * resultCell - (rowR() - resultsL))
         val content = if (clipMode) ((clips.size + clipCols - 1) / clipCols) * clipH + 4 * dp else grid().rows * cell
         return maxOf(0f, content - (gridBottom - gridTop))
     }
@@ -1524,6 +1550,8 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     private fun rowShown() = !searchMode && !panel() && (barH > 0f || rowInStrip())
     private fun rowInStrip() = barH == 0f && !searchMode && !panel() && page != Page.LETTERS && prefs.emojiInSymbols && emojiRow &&
         !stripTaken && voiceText == null
+    /** Rząd emoji w pasku kończy się przed mikrofonem. */
+    private fun rowR() = if (rowInStrip()) stripR else width.toFloat()
     private val rowT get() = if (barH > 0f && !searchMode) stripH - 4 * dp else 0f
 
     private fun refreshQuick() {
@@ -1646,11 +1674,11 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         val mid = resultsMid
         val items = rowItems
         c.save()
-        c.clipRect(resultsL, mid - 24 * dp, width.toFloat(), mid + 24 * dp)
+        c.clipRect(resultsL, mid - 24 * dp, rowR(), mid + 24 * dp)
         var i = (resultScroll / resultCell).toInt()
         while (i < items.size) {
             val l = resultsL + i * resultCell - resultScroll
-            if (l > width) break
+            if (l > rowR()) break
             if (i == rowSlot) {
                 rect.set(l + 2 * dp, mid - 20 * dp, l + resultCell - 2 * dp, mid + 20 * dp)
                 fill.color = theme.special
@@ -1812,6 +1840,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         else {
             if (rowShown() && !(rowInStrip() && (note != null || cursorMode))) drawEmojiRow(c)
             if (!cursorMode && !(stripTaken && stripFree) && (note != null || !rowInStrip())) drawStrip(c)
+            if (!cursorMode && !(stripTaken && stripFree)) drawMic(c)
         }
         // Przesuwanie kursora spacją: napisy na klawiszach gasną i wracają.
         if (cursorMode != labelsHidden) { labelsHidden = cursorMode; labelsSince = now }
@@ -1878,7 +1907,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     /** Przy szukaniu emoji enter nie wysyła, tylko wraca do pisania. */
     private val enterText get() = if (searchMode) t(R.string.done) else enterLabel
 
-    private fun isAction(k: Key) = (k.type == KeyType.ENTER && enterText != null) || (k.type == KeyType.MIC && voiceText != null)
+    private fun isAction(k: Key) = k.type == KeyType.ENTER && enterText != null
 
     private fun drawKeyShape(c: Canvas, k: Key, l: Float, r: Float) {
         val pressed = presses.any { it.key === k }
@@ -1939,7 +1968,6 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             KeyType.BACKSPACE -> backspaceIcon(c, x, k.cy, ink)
             KeyType.GLOBE -> globeIcon(c, x, k.cy, ink)
             KeyType.EMOJI -> emojiIcon(c, x, k.cy, ink)
-            KeyType.MIC -> micIcon(c, x, k.cy, ink)
             KeyType.EMOJI_TAB -> Unit
         }
     }
@@ -1981,7 +2009,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         }
         val t = ease(progress(stripSince, STRIP_CHANGE))
         if (t >= 1f) { drawStripContent(c); return }
-        c.saveLayerAlpha(0f, 0f, width.toFloat(), stripH, (255 * t).toInt())
+        c.saveLayerAlpha(0f, 0f, stripR, stripH, (255 * t).toInt())
         c.translate(0f, 6 * dp * (1 - t))
         drawStripContent(c)
         c.restore()
@@ -1996,8 +2024,8 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     private fun drawNote(c: Canvas, v: String) {
         var size = 15f
         textPaint.textSize = size * dp
-        while (size > 11f && textPaint.measureText(v) > width - 24 * dp) { size -= 0.5f; textPaint.textSize = size * dp }
-        text(c, v, width / 2f, (stripH - 4 * dp) / 2, size, theme.text)
+        while (size > 11f && textPaint.measureText(v) > stripR - 24 * dp) { size -= 0.5f; textPaint.textSize = size * dp }
+        text(c, v, stripR / 2f, (stripH - 4 * dp) / 2, size, theme.text)
     }
 
     private fun drawStripContent(c: Canvas) {
@@ -2005,8 +2033,8 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             // Dyktowanie: widać koniec rozpoznanego tekstu, stuknięcie kończy.
             var shown = v
             textPaint.textSize = 16 * dp
-            while (shown.length > 2 && textPaint.measureText(shown) > width - 32 * dp) shown = "…" + shown.drop(2)
-            text(c, shown, width / 2f, (stripH - 4 * dp) / 2, 16f, theme.text)
+            while (shown.length > 2 && textPaint.measureText(shown) > stripR - 32 * dp) shown = "…" + shown.drop(2)
+            text(c, shown, stripR / 2f, (stripH - 4 * dp) / 2, 16f, theme.text)
             return
         }
         note?.let { drawNote(c, it); return }
@@ -2019,7 +2047,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         val pill = suggestions.isNotEmpty() && keepWord != null
         if (pill != pillOn) { pillOn = pill; pillSince = now }
         if (suggestions.isEmpty()) { stripWords.fill(null); return }
-        val w = (width - stripL) / 3f
+        val w = (stripR - stripL) / 3f
         val mid = (stripH - 4 * dp) / 2
         for (slot in 0..2) {
             val raw = wordInSlot(slot)
@@ -2206,9 +2234,21 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         c.drawRoundRect(rect, radius, radius, fill)
     }
 
+    /** Podczas słuchania mikrofon jest w kółku koloru akcentu. */
+    private fun drawMic(c: Canvas) {
+        if (micW <= 0f) return
+        val x = stripR + micW / 2
+        val y = (stripH - 4 * dp) / 2
+        if (voiceText != null) {
+            fill.color = theme.accent
+            c.drawCircle(x, y, 17 * dp, fill)
+        } else if (stripSlot == SLOT_MIC) toolBack(c, stripR, width.toFloat())
+        micIcon(c, x, y, if (voiceText != null) 0xFFFFFFFF.toInt() else theme.text)
+    }
+
     private fun drawTools(c: Canvas) {
         val first = if (toolsOpen) 1 else 0
-        val w = width / (tools.size + first).toFloat()
+        val w = stripR / (tools.size + first)
         val y = (stripH - 4 * dp) / 2
         if (toolsOpen) {
             if (stripSlot == SLOT_TOGGLE) toolBack(c, 0f, w)

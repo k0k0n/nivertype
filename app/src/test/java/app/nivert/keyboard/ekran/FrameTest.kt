@@ -199,25 +199,19 @@ class FrameTest {
         assertEquals(listOf("onText[q]"), log)
     }
 
+    /** Do 1.8 mikrofon stał obok spacji. Po aktualizacji jest w pasku, a na dole zostaje co najmniej kropka. */
     @Test
-    fun mikrofon() {
+    fun mikrofonPrzechodziDoPaska() {
         val sp = Settings.prefs(app)
-        sp.edit().putString("lewy_klawisz", "EMOJI").putString("prawy_klawisz", "MIC").commit()
-        val b = Settings.load(sp).bottom
-        assertEquals(BottomRow(Extra.EMOJI, Extra.NONE, Extra.MIC), b)
-        val v = KeyboardView(app, nasluch(log))
-        v.applySettings(Settings.load(sp))
-        v.uloz()
-        v.startField(Page.LETTERS, null, true)
-        v.setTools(Tool.idle, true)
-        v.obraz()
-        ms(1000)
-        v.zapisz("ramka_mikrofon")
-        Settings.setBottom(sp, b.with(2, Extra.MIC))
-        assertEquals(
-            "świadomy wybór zostaje",
-            BottomRow(Extra.EMOJI, Extra.MIC),
-            Settings.load(sp).bottom,
-        )
+        fun po(l: String, l2: String, r: String): BottomRow {
+            sp.edit().putString("lewy_klawisz", l).putString(Settings.LEFT2, l2).putString("prawy_klawisz", r).commit()
+            return Settings.load(sp).bottom
+        }
+        assertEquals(BottomRow(Extra.EMOJI, Extra.PERIOD), po("EMOJI", "MIC", "PERIOD"))
+        assertEquals(BottomRow(Extra.EMOJI, Extra.PERIOD), po("EMOJI", "MIC", "NONE"))
+        assertEquals(BottomRow(Extra.EMOJI, Extra.PERIOD), po("EMOJI", "NONE", "MIC"))
+        assertEquals(BottomRow(Extra.EMOJI, Extra.NONE, Extra.COMMA), po("EMOJI", "COMMA", "MIC"))
+        assertEquals("kto sam nie chciał kropki, nie dostaje jej", BottomRow(Extra.EMOJI, Extra.NONE), po("EMOJI", "NONE", "NONE"))
+        assertTrue(Settings.load(sp).mic)
     }
 }

@@ -9,6 +9,7 @@ import android.graphics.Shader
 import android.os.SystemClock
 import android.view.MotionEvent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -145,7 +146,7 @@ class TouchTest : KeyboardCase() {
                     v.pole("rowH") as Float,
                     v.pole("gapX") as Float,
                     v.pole("gapY") as Float,
-                    Prefs(bottom = BottomRow(Extra.EMOJI, Extra.MIC)).bottom,
+                    Prefs(bottom = BottomRow(Extra.EMOJI, Extra.COMMA)).bottom,
                     0f,
                 )
                 .first { it.label == "m" }
@@ -175,7 +176,7 @@ class TouchTest : KeyboardCase() {
 
     @Test
     fun wyglad() {
-        nowa(Prefs(bottom = BottomRow(Extra.EMOJI, Extra.MIC)))
+        nowa(Prefs(bottom = BottomRow(Extra.EMOJI, Extra.COMMA)))
         v.setTools(Tool.idle, true)
         ustalony()
         v.setTools(Tool.selection, true)
@@ -242,7 +243,7 @@ class TouchTest : KeyboardCase() {
         ms(600)
         ustalony()
         ev(UP, 850f, y)
-        assertEquals("przytrzymany mikrofon daje znaki", listOf("onText[.]"), log)
+        assertEquals("przytrzymany przecinek daje kropkę", listOf("onText[.]"), log)
         v.startField(Page.NUMBERS, null, true)
         ustalony()
         v.setTools(emptyList(), true)
@@ -306,5 +307,48 @@ class TouchTest : KeyboardCase() {
             przycisk(200f, 400f, 100f),
         )
         plansza("pinezki", 3)
+    }
+
+    /** Mikrofon na stałe po prawej stronie paska: przy podpowiedziach, ikonach i na stronie ze znakami. */
+    @Test
+    fun mikrofonWPasku() {
+        nowa(Prefs(emojiInSymbols = true))
+        v.setMic(true)
+        v.setTools(Tool.idle, true)
+        val x = v.width - 40f
+        fun mikrofon(co: String) {
+            ustalony()
+            log.clear()
+            tap(x, 50f)
+            assertEquals(co, listOf("onMic[]"), log.map { it.removeSuffix("[]") + "[]" })
+        }
+        mikrofon("ikony")
+        v.setTools(Tool.idle, false)
+        v.setSuggestions(listOf("co", "ty", "ja"))
+        mikrofon("podpowiedzi")
+        log.clear()
+        tap(v.width - 200f, 50f)
+        assertEquals("trzecie słowo tuż obok mikrofonu", listOf("onSuggestion[ja]"), log)
+        v.startField(Page.NUMBERS, null, true)
+        mikrofon("znaki i rząd emoji")
+        v.startField(Page.LETTERS, null, true)
+        log.clear()
+        ev(DOWN, x, 50f)
+        ms(600)
+        ev(UP, x, 50f)
+        assertEquals("przytrzymanie tylko mówi, co to", emptyList<String>(), log)
+        ms(3000)
+        v.setVoice("Słucham…")
+        ustalony()
+        log.clear()
+        tap(300f, 50f)
+        assertEquals("stuknięcie gdziekolwiek w pasku kończy", 1, log.size)
+        v.setVoice(null)
+        v.setMic(false)
+        ustalony()
+        log.clear()
+        tap(x, 50f)
+        assertTrue("$log", log.none { it.startsWith("onMic") })
+        plansza("mikrofon", 3)
     }
 }

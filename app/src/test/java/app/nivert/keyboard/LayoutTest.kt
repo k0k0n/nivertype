@@ -88,24 +88,19 @@ class LayoutTest {
     }
 
     @Test
-    fun mikrofonPoLewej() {
-        val b = BottomRow(Extra.EMOJI, Extra.MIC).micToLeft()
-        assertEquals(BottomRow(Extra.EMOJI, Extra.NONE, Extra.MIC), b)
-        assertEquals(BottomRow(Extra.MIC, Extra.NONE), BottomRow(Extra.NONE, Extra.MIC).micToLeft())
-        assertEquals(BottomRow(Extra.EMOJI, Extra.PERIOD), BottomRow(Extra.EMOJI, Extra.PERIOD).micToLeft())
+    fun dolnyRzad() {
+        val b = BottomRow(Extra.EMOJI, Extra.NONE, Extra.COMMA)
         fun row(e: BottomRow) = rowsOf(Layouts.build(Page.LETTERS, width, top, rowH, 16f, 30f, e)).last()
-        val old = row(BottomRow(Extra.EMOJI, Extra.MIC))
         val now = row(b)
-        assertEquals(listOf(KeyType.PAGE, KeyType.EMOJI, KeyType.MIC, KeyType.SPACE, KeyType.ENTER), now.map { it.type })
-        // Spacja sięga entera, jest szersza niż wcześniej, a 123 i enter stoją w miejscu.
+        assertEquals(listOf(KeyType.PAGE, KeyType.EMOJI, KeyType.CHAR, KeyType.SPACE, KeyType.ENTER), now.map { it.type })
+        // Spacja sięga entera i rośnie, gdy klawisz obok znika.
         val s = now[3]
         assertEquals(now[4].cellL, s.cellR, 0.01f)
-        assertTrue(s.cellR - s.cellL > old[2].cellR - old[2].cellL)
-        assertEquals(old[4].cellL, now[4].cellL, 0.5f)
-        assertEquals(old[0].cellR, now[0].cellR, 0.5f)
+        val wide = row(BottomRow(Extra.EMOJI, Extra.NONE))[2]
+        assertTrue(wide.cellR - wide.cellL > s.cellR - s.cellL)
         // Wybór w ustawieniach: ten sam klawisz nie stoi w dwóch miejscach.
-        assertEquals(BottomRow(Extra.MIC, Extra.NONE), b.with(0, Extra.MIC))
-        assertEquals(BottomRow(Extra.NONE, Extra.NONE, Extra.MIC), b.with(0, Extra.NONE))
+        assertEquals(BottomRow(Extra.COMMA, Extra.NONE), b.with(0, Extra.COMMA))
+        assertEquals(BottomRow(Extra.NONE, Extra.NONE, Extra.COMMA), b.with(0, Extra.NONE))
     }
 
     @Test
@@ -372,7 +367,7 @@ class LayoutTest {
 
     @Test
     fun stronyZeZnakamiJakWGboard() {
-        fun rows(p: Page) = rowsOf(Layouts.build(p, width, top, rowH, 16f, 30f, BottomRow(Extra.EMOJI, Extra.NONE, Extra.MIC)))
+        fun rows(p: Page) = rowsOf(Layouts.build(p, width, top, rowH, 16f, 30f, BottomRow(Extra.EMOJI, Extra.NONE, Extra.COMMA)))
             .map { r -> r.joinToString(" ") { if (it.type == KeyType.CHAR || it.type == KeyType.PAGE) it.label else it.type.name } }
         assertEquals(
             listOf("1 2 3 4 5 6 7 8 9 0", "@ # zł _ & - + ( ) /", "=\\< * \" ' : ; ! ? BACKSPACE", "ABC , SPACE . ENTER"),

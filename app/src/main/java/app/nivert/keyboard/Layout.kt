@@ -3,13 +3,12 @@ package app.nivert.keyboard
 // Czysty Kotlin, bez zależności od Androida: układ klawiszy i logika tekstu.
 
 /** EMOJI otwiera panel emoji, EMOJI_TAB to kategoria na dolnym pasku panelu. */
-enum class KeyType { CHAR, SHIFT, BACKSPACE, ENTER, SPACE, PAGE, GLOBE, EMOJI, EMOJI_TAB, MIC }
+enum class KeyType { CHAR, SHIFT, BACKSPACE, ENTER, SPACE, PAGE, GLOBE, EMOJI, EMOJI_TAB }
 enum class Page { LETTERS, NUMBERS, SYMBOLS }
 
 /** Klawisz dodatkowy obok spacji, wybierany w ustawieniach. */
 enum class Extra(private val titleId: Int) {
-    NONE(R.string.none), GLOBE(R.string.globe_switch_keyboard), EMOJI(R.string.emoji_hold_switch_keyboard), PERIOD(R.string.period_hold), COMMA(R.string.comma),
-    MIC(R.string.microphone_hold);
+    NONE(R.string.none), GLOBE(R.string.globe_switch_keyboard), EMOJI(R.string.emoji_hold_switch_keyboard), PERIOD(R.string.period_hold), COMMA(R.string.comma);
 
     val title: String get() = t(titleId)
 }
@@ -17,17 +16,7 @@ enum class Extra(private val titleId: Int) {
 /** Co stoi obok spacji: po lewej do dwóch klawiszy ([left2] bliżej spacji), po prawej jeden. */
 data class BottomRow(val left: Extra = Extra.GLOBE, val right: Extra = Extra.NONE, val left2: Extra = Extra.NONE) {
 
-    /** Mikrofon z prawej strony spacji przechodzi na lewą: prawy kciuk trafiał w niego przy pisaniu. */
-    fun micToLeft(): BottomRow = when {
-        right != Extra.MIC -> this
-        left == Extra.NONE -> copy(left = Extra.MIC, right = Extra.NONE)
-        else -> copy(left2 = Extra.MIC, right = Extra.NONE)
-    }
-
     fun all() = listOf(left, left2, right)
-
-    fun without(e: Extra): BottomRow =
-        all().map { if (it == e) Extra.NONE else it }.let { BottomRow(left = it[0], left2 = it[1], right = it[2]) }
 
     /** Nowy klawisz na miejscu [i] (jak w [all]). Ten sam w innym miejscu znika, żeby nie było dwóch. */
     fun with(i: Int, e: Extra): BottomRow {
@@ -69,7 +58,6 @@ object Layouts {
         Extra.EMOJI -> Spec(KeyType.EMOJI, weight = weight)
         Extra.PERIOD -> Spec(KeyType.CHAR, ".", weight)
         Extra.COMMA -> Spec(KeyType.CHAR, ",", weight)
-        Extra.MIC -> Spec(KeyType.MIC, weight = weight)
     }
 
     private fun rows(page: Page, extras: BottomRow, lang: Lang): List<List<Spec>> {
@@ -199,8 +187,6 @@ object TextLogic {
         "$" to "€ £ ¥ zł", "\"" to "“ ” « »",
     ).mapValues { it.value.split(" ").filter(String::isNotEmpty) }
 
-    /** Przytrzymany mikrofon: znaki bez wchodzenia w „123”, gdy obok spacji nie ma kropki. */
-    val micVariants = listOf(".", ",", "?", "!", ":", ";", "-")
 
     /** Cyfry pod górnym rzędem liter: q to 1, p to 0. */
     fun digitOf(label: String): String? =

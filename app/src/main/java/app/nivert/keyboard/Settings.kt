@@ -43,6 +43,8 @@ data class Prefs(
     val nextWords: Boolean = true,
     val learnPairs: Boolean = true,
     val voiceOffline: Boolean = true,
+    /** Mikrofon na stałe po prawej stronie paska nad klawiszami. */
+    val mic: Boolean = true,
     val tools: Boolean = true,
     val clipboard: Boolean = true,
     val sound: Boolean = false,
@@ -101,6 +103,7 @@ object Settings {
     const val NEXT_WORDS = "nastepne_slowo"
     const val LEARN_PAIRS = "uczenie_par"
     const val VOICE_OFFLINE = "glos_offline"
+    const val MIC = "mikrofon_w_pasku"
     /** Kiedy przywrócono domyślne (żeby klawiatura zauważyła). */
     const val RESET = "przywrocono"
     const val TOOLS = "pasek_ikon"
@@ -196,6 +199,7 @@ object Settings {
             nextWords = sp.getBoolean(NEXT_WORDS, d.nextWords),
             learnPairs = sp.getBoolean(LEARN_PAIRS, d.learnPairs),
             voiceOffline = sp.getBoolean(VOICE_OFFLINE, d.voiceOffline),
+            mic = sp.getBoolean(MIC, d.mic),
             tools = sp.getBoolean(TOOLS, d.tools),
             clipboard = sp.getBoolean(CLIPBOARD, d.clipboard),
             sound = sp.getBoolean(SOUND, d.sound),
@@ -226,11 +230,11 @@ object Settings {
         setHand(sp, if (hand(sp.getString(HAND, null), Hand.OFF) == Hand.OFF) hand(sp.getString(HAND_SIDE, null), Hand.RIGHT) else Hand.OFF)
 
     private fun bottom(sp: SharedPreferences, d: BottomRow): BottomRow {
-        val left = extra(sp.getString(LEFT, null), d.left)
-        val right = extra(sp.getString(RIGHT, null), d.right)
-        // Zapis sprzed 0.37 nie zna drugiego miejsca: wtedy mikrofon z prawej idzie na lewo.
-        val second = sp.getString(LEFT2, null) ?: return BottomRow(left, right).micToLeft()
-        return BottomRow(left, right, extra(second, d.left2))
+        // Do 1.8 mikrofon stał obok spacji. Teraz jest w pasku, a jego miejsce bierze spacja.
+        val mic = EXTRAS.any { sp.getString(it, null) == OLD_MIC }
+        val b = BottomRow(extra(sp.getString(LEFT, null), d.left), extra(sp.getString(RIGHT, null), d.right), extra(sp.getString(LEFT2, null), d.left2))
+        // Pod przytrzymanym mikrofonem były kropka i przecinek. Bez nich na dole nie zostałby żaden znak.
+        return if (mic && b.right == Extra.NONE && b.all().none { it == Extra.PERIOD || it == Extra.COMMA }) b.copy(right = Extra.PERIOD) else b
     }
 
     fun setBottom(sp: SharedPreferences, b: BottomRow) {
@@ -240,5 +244,7 @@ object Settings {
     }
 
     private fun extra(name: String?, default: Extra) =
-        Extra.values().firstOrNull { it.name == name } ?: default
+        if (name == OLD_MIC) Extra.NONE else Extra.values().firstOrNull { it.name == name } ?: default
+
+    private const val OLD_MIC = "MIC"
 }

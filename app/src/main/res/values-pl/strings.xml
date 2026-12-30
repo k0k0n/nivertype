@@ -111,8 +111,9 @@
     <string name="there_are_no_images_in">W folderze „%1$s” nie ma obrazów. Zrzuty są zwykle w „Screenshots”, w „DCIM” albo „Pictures”.</string>
     <string name="pick_another_folder">Wskaż inny folder</string>
     <string name="whole_storage">Cała pamięć</string>
-    <string name="add_a_microphone_key_in">Dodaj klawisz mikrofonu w „Klawisze obok spacji”. Mowę rozpoznaje systemowa usługa (np. Google). Offline dźwięk nie wychodzi z telefonu; bez tej opcji, gdy brak modelu na telefonie, usługa może wysłać dźwięk do swojego serwera. Klawiatura nic nie zapisuje.</string>
+    <string name="add_a_microphone_key_in">Mikrofon jest po prawej stronie paska nad klawiszami. Stuknij i mów, a drugie stuknięcie kończy. Mowę rozpoznaje systemowa usługa (np. Google). Offline dźwięk nie wychodzi z telefonu; bez tej opcji, gdy brak modelu na telefonie, usługa może wysłać dźwięk do swojego serwera. Klawiatura nic nie zapisuje.</string>
     <string name="microphone">Mikrofon</string>
+    <string name="microphone_above_the_keys">Mikrofon nad klawiszami</string>
     <string name="allowed">Dozwolony</string>
     <string name="allow_the_microphone">Zezwól na mikrofon</string>
     <string name="on_this_phone_only_offline">Tylko na telefonie (offline)</string>
@@ -226,7 +227,6 @@
     <string name="globe_switch_keyboard">Globus (zmiana klawiatury)</string>
     <string name="emoji_hold_switch_keyboard">Emoji (przytrzymaj: zmiana klawiatury)</string>
     <string name="period_hold">Kropka (przytrzymaj: , ? ! : ; -)</string>
-    <string name="microphone_hold">Mikrofon (przytrzymaj: . , ? ! : ; -)</string>
     <string name="clipboard_recently_copied">Schowek: ostatnio skopiowane</string>
     <string name="paste_the_last_copied_item">Wklej: ostatnio skopiowana rzecz</string>
     <string name="select_all_text_in_the">Zaznacz cały tekst w polu</string>
@@ -299,12 +299,12 @@
     <string name="look_and_sound">Wygląd, dźwięk i wibracje</string>
     <string name="onehanded_mode_left_right_narrow">tryb jednej ręki po lewej po prawej wąska kciuk wysokość rozmiar rząd cyfr nad literami cyfry liczby dymek z literą wibracja haptyka dźwięk klawiszy zaokrąglone rogi klawiatury</string>
     <string name="keys_next_to_space">Klawisze obok spacji</string>
-    <string name="left_right_emoji_period_comma">po lewej po prawej emoji kropka przecinek mikrofon globus dolny rząd enter</string>
+    <string name="left_right_emoji_period_comma">po lewej po prawej emoji kropka przecinek globus dolny rząd enter</string>
     <string name="remember_recent_clear_smileys_emoticons">zapamiętuj ostatnie emoji wyczyść buźki emotikony emotikonki pasek emoji nad klawiszami szybki dostęp przy znakach symbolach wielkość emoji rozmiar większe</string>
     <string name="bar_and_clipboard">Pasek i schowek</string>
     <string name="icons_above_keys_clipboard_history">ikony nad klawiszami historia schowka przypięte teksty wklej kopiuj cofnij obrazy zrzut zrzuty ekranu screen screeny folder pokazuj w schowku</string>
     <string name="voice_typing">Pisanie głosem</string>
-    <string name="microphone_dictation_speech_allow_offline">mikrofon dyktowanie mowa zezwól tylko na telefonie offline</string>
+    <string name="microphone_dictation_speech_allow_offline">mikrofon nad klawiszami dyktowanie mowa zezwól tylko na telefonie offline</string>
     <string name="learn_new_words_pairs_remembered">ucz się nowych słów par zapamiętane pary usuń nauka</string>
     <string name="data_backup">Kopia danych</string>
     <string name="backup_password_save_load_file">kopia zapasowa backup hasło zapisz wczytaj plik przywróć</string>

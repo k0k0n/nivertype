@@ -1,3 +1,11 @@
+# 1.9.0 (91)
+- Mikrofon stoi teraz na stałe po prawej stronie paska nad klawiszami. Miejsce po nim na dole zajmuje spacja. Jeśli przy spacji nie było kropki ani przecinka, pojawia się kropka.
+- Podczas dyktowania mikrofon świeci w kółku. Można go wyłączyć w ustawieniach: „Pisanie głosem”.
+
+English:
+* The microphone now has a permanent place on the right side of the bar above the keys. The space bar takes over its old spot. If there was no period or comma next to the space bar, a period appears there.
+* The microphone lights up while you dictate. You can turn it off in settings: “Voice typing”.
+
 # 1.8.0 (90)
 - Autokorekta bierze pod uwagę, gdzie dokładnie trafił palec. Litera wciśnięta na krawędzi klawisza podpowiada, o którą sąsiednią chodziło. Miejsca dotknięć są tylko w pamięci i znikają przy zmianie pola.
 - Próbny model języka układa też podpowiedzi, następne słowa i wybiera słowa przy pisaniu gestem. Włączysz go w ustawieniach: „Próbny model języka”.

@@ -112,8 +112,9 @@
     <string name="there_are_no_images_in">There are no images in “%1$s”. Screenshots are usually in “Screenshots”, inside “DCIM” or “Pictures”.</string>
     <string name="pick_another_folder">Pick another folder</string>
     <string name="whole_storage">Whole storage</string>
-    <string name="add_a_microphone_key_in">Add a microphone key in “Keys next to space”. Speech is recognized by a system service (e.g. Google), in the language you are typing in. Offline, the audio never leaves your phone; without this option, if the phone has no speech model, the service may send the audio to its server. The keyboard saves nothing.</string>
+    <string name="add_a_microphone_key_in">The microphone is on the right side of the bar above the keys. Tap it and speak; tap again to finish. Speech is recognized by a system service (e.g. Google), in the language you are typing in. Offline, the audio never leaves your phone; without this option, if the phone has no speech model, the service may send the audio to its server. The keyboard saves nothing.</string>
     <string name="microphone">Microphone</string>
+    <string name="microphone_above_the_keys">Microphone above the keys</string>
     <string name="allowed">Allowed</string>
     <string name="allow_the_microphone">Allow the microphone</string>
     <string name="on_this_phone_only_offline">On this phone only (offline)</string>
@@ -227,7 +228,6 @@
     <string name="globe_switch_keyboard">Globe (switch keyboard)</string>
     <string name="emoji_hold_switch_keyboard">Emoji (hold: switch keyboard)</string>
     <string name="period_hold">Period (hold: , ? ! : ; -)</string>
-    <string name="microphone_hold">Microphone (hold: . , ? ! : ; -)</string>
     <string name="clipboard_recently_copied">Clipboard: recently copied</string>
     <string name="paste_the_last_copied_item">Paste the last copied item</string>
     <string name="select_all_text_in_the">Select all text in the field</string>
@@ -300,12 +300,12 @@
     <string name="look_and_sound">Look, sound and vibration</string>
     <string name="onehanded_mode_left_right_narrow">one-handed mode left right narrow thumb height size number row digits letter bubble popup vibration haptic key sound rounded corners appearance</string>
     <string name="keys_next_to_space">Keys next to space</string>
-    <string name="left_right_emoji_period_comma">left right emoji period comma microphone globe bottom row enter spacebar</string>
+    <string name="left_right_emoji_period_comma">left right emoji period comma globe bottom row enter spacebar</string>
     <string name="remember_recent_clear_smileys_emoticons">remember recent clear smileys emoticons bar above keys quick access symbols size bigger</string>
     <string name="bar_and_clipboard">Bar and clipboard</string>
     <string name="icons_above_keys_clipboard_history">icons above keys clipboard history pinned texts paste copy undo images screenshots folder toolbar</string>
     <string name="voice_typing">Voice typing</string>
-    <string name="microphone_dictation_speech_allow_offline">microphone dictation speech allow offline on phone only</string>
+    <string name="microphone_dictation_speech_allow_offline">microphone above the keys dictation speech allow offline on phone only</string>
     <string name="learn_new_words_pairs_remembered">learn new words pairs remembered delete</string>
     <string name="data_backup">Data backup</string>
     <string name="backup_password_save_load_file">backup password save load file restore</string>

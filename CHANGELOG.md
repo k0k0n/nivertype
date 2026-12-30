@@ -4,7 +4,17 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.8.0 (90)
+## 1.9.0 (91)
+
+- The microphone now has a permanent place on the right side of the bar above the keys. The space bar takes over its old spot. If there was no period or comma next to the space bar, a period appears there.
+- The microphone lights up while you dictate. You can turn it off in settings: “Voice typing”.
+
+**Polski**
+
+- Mikrofon stoi teraz na stałe po prawej stronie paska nad klawiszami. Miejsce po nim na dole zajmuje spacja. Jeśli przy spacji nie było kropki ani przecinka, pojawia się kropka.
+- Podczas dyktowania mikrofon świeci w kółku. Można go wyłączyć w ustawieniach: „Pisanie głosem”.
+
+## 1.8.0 (90) – 2026-12-29
 
 - Autocorrect now considers where exactly your finger landed. A letter hit at the edge of its key hints which neighbor you meant. Touch positions stay in memory only and disappear when you switch fields.
 - The trial language model also ranks suggestions, next words and swiped words, in Polish. Turn it on in settings: “Trial language model”.

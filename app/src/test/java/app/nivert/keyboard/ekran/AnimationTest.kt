@@ -287,7 +287,7 @@ class AnimationTest : KeyboardCase() {
     @Config(qualifiers = JASNY)
     @Test
     fun strona() {
-        nowa(Prefs(bottom = BottomRow(Extra.EMOJI, Extra.PERIOD, Extra.MIC)))
+        nowa(Prefs(bottom = BottomRow(Extra.EMOJI, Extra.PERIOD, Extra.COMMA)))
         v.setTools(Tool.idle, true)
         spokoj()
         val d = v.height - 60f

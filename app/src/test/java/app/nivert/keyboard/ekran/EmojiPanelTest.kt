@@ -21,7 +21,7 @@ import app.nivert.keyboard.Tool
 class EmojiPanelTest : KeyboardCase() {
     override val stuk = 30L
 
-    private val dol = BottomRow(Extra.EMOJI, Extra.NONE, Extra.MIC)
+    private val dol = BottomRow(Extra.EMOJI, Extra.NONE, Extra.COMMA)
     private val ostatnie = listOf("😂", "❤️", "👍")
     private val emoji =
         EmojiSearch.parse(
@@ -68,7 +68,6 @@ class EmojiPanelTest : KeyboardCase() {
             "wyższa: ${v.height} $h0",
             v.height == h0 + (48 * d).toInt() || v.height == h0 + (48 * d).toInt() + 1,
         )
-        assertTrue("bez mikrofonu", keys.none { it.type == KeyType.MIC })
         log.clear()
         for (x in "serc") key(x.toString())
         assertTrue(log.toString(), log.none { it.startsWith("onText") })

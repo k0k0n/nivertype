@@ -1887,6 +1887,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         v.setSwipeEnabled(suggestOn && prefs.swipe && d != null)
         // Ikony: w hasłach ich nie ma. Przy pustym pasku tylko między słowami, żeby nie migały.
         val tools = if (!prefs.tools || isPassword()) emptyList() else if (hasSelection) Tool.selection else Tool.idle
+        v.setMic(prefs.mic && isText() && !isPassword())
         v.setTools(
             tools.filter {
                 when (it) {
