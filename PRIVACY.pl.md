@@ -11,17 +11,17 @@ Nivertype nie ma konta, reklam ani narzędzi śledzących. Autor nie prowadzi se
 | `api.github.com` i serwery plików GitHuba | aktualizacje | samo pytanie o najnowsze wydanie i pobranie pliku |
 
 GitHub widzi też adres IP, jak przy zwykłym otwarciu strony. Klawiatura sprawdza aktualizacje w tle co kilka godzin
-i gdy o to poprosisz. Sprawdzanie w tle wyłączysz w **Ustawienia → Aktualizacje**.
+i gdy o to poprosisz. Sprawdzanie w tle wyłączysz w aplikacji, w **Aktualizacjach**.
 
 ## Zgody
 | Zgoda | Do czego |
 |---|---|
-| Mikrofon | pisanie głosem, dopiero po dotknięciu klawisza |
+| Mikrofon | pisanie głosem, dopiero po stuknięciu mikrofonu nad klawiszami |
 | Powiadomienia | informacja o nowej wersji |
 | Instalowanie aplikacji | aktualizacje Nivertype |
 | Folder ze zrzutami ekranu | zrzuty w schowku; tylko odczyt folderu, który wskażesz |
 
-Mowę rozpoznaje usługa systemu, domyślnie na telefonie. Jeśli wyłączysz „Tylko na telefonie”, usługa (np. Google) może wysłać nagranie na swój serwer.
+Mowę rozpoznaje usługa systemu, domyślnie na telefonie. Jeśli wyłączysz „Tylko na telefonie (offline)”, usługa (np. Google) może wysłać nagranie na swój serwer.
 
 ## Co klawiatura zapisuje na telefonie
 - Nauczone słowa i pary słów, Twoje skróty, przypięte teksty i ostatnie emoji. Usuniesz je w ustawieniach, a uczenie się można wyłączyć.

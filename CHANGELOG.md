@@ -4,7 +4,7 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.9.3 (94)
+## 1.9.3 (94) – 2026-12-30
 
 - The new version notification has a “What’s new?” button with the list of changes. Tapping the notification itself downloads and installs right away.
 - The update screen also shows the list of changes before installing.

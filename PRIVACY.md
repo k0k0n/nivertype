@@ -11,12 +11,12 @@ Nivertype has no accounts, ads or trackers. The author runs no server and receiv
 | `api.github.com` and GitHub's file servers | updates | a request for the latest release and the file download |
 
 GitHub also sees your IP address, as when you open any web page. The keyboard checks for updates in the background every few hours
-and whenever you ask it to. You can turn background checks off in the update settings.
+and whenever you ask it to. You can turn background checks off in the app, under **Updates**.
 
 ## Permissions
 | Permission | Used for |
 |---|---|
-| Microphone | voice typing, only after you tap the key |
+| Microphone | voice typing, only after you tap the microphone above the keys |
 | Notifications | news about a new version |
 | Installing apps | Nivertype updates |
 | Screenshots folder | screenshots in the clipboard; read-only access to the folder you choose |

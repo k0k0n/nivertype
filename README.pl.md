@@ -15,13 +15,15 @@ Od autora launchera [Nivert](https://github.com/k0k0n/nivert).
 
 ## Co potrafi
 - Autokorekta po polsku: ogonki, literówki, zgubione spacje i poprawki z sąsiednich słów
-- Pisanie po angielsku z własnym słownikiem i autokorektą; język zmienia przesunięcie palcem po spacji
+- Pisanie po angielsku z własnym słownikiem i autokorektą; język zmienia przesunięcie palcem po spacji, a oba mogą też działać naraz
+- Poprawki biorą pod uwagę, gdzie dokładnie trafił palec
+- Próbny model języka polskiego, który ocenia poprawki i podpowiedzi po całym zdaniu, w telefonie (domyślnie wyłączony)
 - Pisanie gestem i podpowiadanie następnego słowa
 - Emoji z szukaniem po polsku i angielsku
 - Historia schowka i przypięte teksty
 - Zamiana skrótów na całe zdania
 - Tryb jednej ręki, rząd cyfr, własne klawisze obok spacji, regulowana wysokość
-- Pisanie głosem, domyślnie rozpoznawane na telefonie
+- Pisanie głosem z mikrofonu nad klawiszami, domyślnie rozpoznawane na telefonie
 - Aplikacja po polsku i angielsku, razem z językiem telefonu
 - Kopia nauczonych słów do pliku zaszyfrowanego hasłem
 
@@ -30,9 +32,9 @@ Android 10 lub nowszy.
 
 1. Pobierz plik `Nivertype.apk` z [ostatniego wydania](https://github.com/k0k0n/nivertype/releases/latest).
 2. Otwórz go i pozwól przeglądarce albo menedżerowi plików instalować aplikacje.
-3. Otwórz **Nivertype** i przejdź „Pierwsze kroki”: włącz klawiaturę i wybierz ją.
+3. Otwórz **Nivertype**. Krótki przewodnik pomoże włączyć klawiaturę, wybrać ją i wypróbować. Wrócisz do niego w Ustawienia → Przewodnik.
 
-Kolejne wersje znajdziesz w **Ustawienia → Aktualizacje**. Klawiatura sprawdza je sama co kilka godzin, na Wi-Fi od razu pobiera i mówi o nich powiadomieniem. Każdą z tych rzeczy możesz wyłączyć.
+Klawiatura sama szuka nowych wersji co kilka godzin, na Wi-Fi od razu je pobiera i pokazuje powiadomienie. Stuknij je, żeby zainstalować, albo „Co nowego?”, żeby najpierw przeczytać zmiany. Sprawdzanie i pobieranie wyłączysz w aplikacji, w **Aktualizacjach**.
 
 ## Prywatność i bezpieczeństwo
 - Internet służy tylko do aktualizacji. Kod sieciowy jest w jednym pakiecie (`ota`) i działa w osobnym procesie, a budowanie się nie uda, jeśli pojawi się gdzie indziej.
@@ -60,6 +62,7 @@ Kotlin bez Compose, rysowanie na `Canvas`, `minSdk 29`, `targetSdk 36`, Java 17.
 - `KeyboardView.kt`: wygląd, dotyk, kolory (`Theme`)
 - `KeyboardService.kt`: połączenie z systemem i polem tekstowym
 - `Suggest.kt`, `Neighbors.kt`, `Swipe.kt`: podpowiedzi, autokorekta i pisanie gestem
+- `Touches.kt`, `WordModel.kt`: miejsca dotknięć i model języka
 - `Lang.kt`: różnice między językami pisania
 - `SetupActivity.kt` i `ui/`: ustawienia
 - `res/values` i `res/values-pl`: teksty po angielsku i polsku, w kodzie przez `t()`
@@ -100,6 +103,10 @@ Corpora from Movie and TV Subtitles*, LREC 2016) i NLLB v1 (teksty z internetu, 
 słownika, bez wulgaryzmów; samego tekstu nie zapisujemy.
 
 Angielskie `pary_en.txt` i `kontekst_en.bin` powstają tak samo z angielskich części tych korpusów (z NLLB pierwsze 9 GB).
+
+## Model języka
+`app/src/main/assets/model.bin` (polski, w aplikacji domyślnie wyłączony) powstaje skryptami `tools/model_dane.py`, `tools/model_ucz.py`
+i `tools/model_zapis.py` z tekstów OpenSubtitles v2024 i NLLB v1 z OPUS. W pliku są same wagi, bez tekstów.
 
 ## Emoji
 `app/src/main/assets/emoji_pl.txt` i `emoji_en.txt` (nazwy i słowa kluczowe do szukania emoji) powstają

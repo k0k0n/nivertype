@@ -27,13 +27,15 @@ Details: [PRIVACY.md](PRIVACY.md). Report vulnerabilities privately as described
 
 ## Features
 - Polish autocorrect: diacritics, typos, missing spaces and fixes based on neighbouring words
-- English typing with its own dictionary and autocorrect; swipe along the space bar to switch
+- English typing with its own dictionary and autocorrect; swipe along the space bar to switch, or use both languages at once
+- Corrections take into account where exactly your finger landed
+- Trial Polish language model that ranks corrections and suggestions by the whole sentence, on the phone (off by default)
 - Swipe typing and next-word suggestions
 - Emoji search in Polish and English
 - Clipboard history and pinned texts
 - Text shortcuts that expand to whole sentences
 - One-handed mode, number row, custom keys next to the space bar, adjustable height
-- Voice typing, recognized on the phone by default
+- Voice typing from the microphone above the keys, recognized on the phone by default
 - The app is in English and Polish and follows the phone's language
 - Password-encrypted backup of learned words
 
@@ -44,7 +46,7 @@ Android 10 or newer.
 2. Open it and allow your browser or file manager to install apps.
 3. Open **Nivertype**. A short guide walks you through turning the keyboard on, selecting it and trying it out. You can open it again in Settings → Guide.
 
-Later versions appear in the app's update settings. The keyboard checks every few hours, downloads on Wi-Fi and shows a notification. You can turn each of these off.
+The keyboard checks for new versions every few hours, downloads them on Wi-Fi and shows a notification. Tap it to install, or tap “What’s new?” to read the changes first. You can turn checks and downloads off in the app, under **Updates**.
 
 ## Reporting bugs
 Open an [issue](https://github.com/k0k0n/nivertype/issues/new/choose) in English or Polish with your phone model, Android version and Nivertype version.
@@ -63,6 +65,7 @@ Kotlin without Compose, drawn on `Canvas`, `minSdk 29`, `targetSdk 36`, Java 17.
 - `KeyboardView.kt`: look, touch, colors (`Theme`)
 - `KeyboardService.kt`: connection to the system and the text field
 - `Suggest.kt`, `Neighbors.kt`, `Swipe.kt`: suggestions, autocorrect and swipe typing
+- `Touches.kt`, `WordModel.kt`: touch positions and the language model
 - `Lang.kt`: differences between typing languages
 - `SetupActivity.kt` and `ui/`: settings
 - `res/values` and `res/values-pl`: English and Polish texts, read with `t()`
