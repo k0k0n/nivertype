@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.view.View
 import java.io.File
+import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,6 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowLooper
 import app.nivert.keyboard.Changes
 import app.nivert.keyboard.SetupActivity
@@ -118,6 +120,34 @@ class OtaScreenTest {
         b.zapisz("ota_blad")
         stan(UpdateState(Stage.LATEST))
         assertTrue("Masz najnowszą wersję" in b.teksty() && "Sprawdź aktualizacje" in b.teksty())
+    }
+
+    /** Światło rysuje się tylko w ruchu: nie między błyskami, nie w tle i nie po przerwaniu. */
+    @Test
+    fun swiatloStoiGdyNicSieNieDzieje() {
+        // Bez tego Robolectric kończy każdą animację w jednej klatce.
+        ShadowChoreographer.setPaused(true)
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+        val a = karta(Stage.DOWNLOADING, postep = 0.42f)
+        val s = a.pole("card")!!.pole("light") as View
+        fun blyska(n: Long): Boolean { var ruch = false; repeat((n / 16).toInt()) { ms(16); val x = s.pole("sweep") as Float; if (x > 0f && x < 1f) ruch = true }; return ruch }
+        assertEquals(0.42f, s.pole("level") as Float, 0.001f)
+        assertTrue(blyska(2100))
+        while (s.pole("sweep") as Float != 1f) ms(16)
+        ms(32)
+        assertFalse("przerwa", blyska(700))
+        assertTrue("wraca co 2 sekundy", blyska(400))
+        s.onVisibilityAggregated(false)
+        assertFalse("w tle", blyska(4000))
+        s.onVisibilityAggregated(true)
+        assertTrue(blyska(100))
+        stan(Updates.state.to(Stage.INSTALLING))
+        klatki(900)
+        assertEquals(1f, s.pole("level") as Float, 0.001f)
+        Updates.notInstalled("Przerwane")
+        klatki(400)
+        assertEquals(0f, s.pole("level") as Float, 0f)
+        assertFalse("po przerwaniu", blyska(3000))
     }
 
     /** Zaproszenie w Ustawieniach samo odjeżdża, a palcem w górę od razu. */

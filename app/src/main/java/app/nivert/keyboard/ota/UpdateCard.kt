@@ -5,15 +5,10 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.Shader
 import android.graphics.Typeface
-import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
-import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -63,11 +58,11 @@ internal class UpdateWords(s: UpdateState, installed: String) {
     }
 }
 
-/** Karta na ekranie aktualizacji: stan, postęp i jedyny przycisk. Pobieranie wypełnia ją wodą. */
+/** Karta na ekranie aktualizacji: stan, postęp i jedyny przycisk. Pobieranie wypełnia ją światłem. */
 @SuppressLint("ViewConstructor")
 internal class UpdateCard(ctx: Context, private val installed: String, onButton: (Stage) -> Unit) : FrameLayout(ctx) {
     private val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-    private val water = WaterView(ctx)
+    private val light = LightView(ctx, ctx.dp(CORNER))
     private val title = label(ctx, "", 17f, Tokens.TEXT, medium)
     private val subtitle = label(ctx, "", 13f, Tokens.SECONDARY).apply { setPadding(0, ctx.dpi(3f), 0, 0) }
     private val note = label(ctx, "", 14f, Tokens.TEXT).apply { setLineSpacing(0f, 1.15f); setPadding(ctx.dpi(2f), ctx.dpi(10f), ctx.dpi(2f), 0) }
@@ -79,7 +74,7 @@ internal class UpdateCard(ctx: Context, private val installed: String, onButton:
     private var stage = Stage.IDLE
 
     init {
-        background = GlassDrawable(ctx.dp(22f), 0f)
+        background = GlassDrawable(ctx.dp(CORNER), 0f)
         clipToOutline = true
         val names = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
@@ -98,7 +93,7 @@ internal class UpdateCard(ctx: Context, private val installed: String, onButton:
             addView(note)
             addView(button, LinearLayout.LayoutParams(-1, ctx.dpi(48f)).apply { topMargin = ctx.dpi(12f) })
         }
-        addView(water, LayoutParams(-1, -1))
+        addView(light, LayoutParams(-1, -1))
         addView(column, LayoutParams(-1, -2))
         button.setOnClickListener { onButton(stage) }
     }
@@ -110,25 +105,29 @@ internal class UpdateCard(ctx: Context, private val installed: String, onButton:
         subtitle.text = words.subtitle
         note.text = s.note
         note.visibility = if (s.note.isEmpty()) GONE else VISIBLE
-        water.fill(
+        light.fill(
             when (s.stage) {
-                Stage.DOWNLOADING -> s.progress.coerceAtLeast(0.06f)
+                Stage.DOWNLOADING -> s.progress.coerceAtLeast(0.02f)
                 Stage.INSTALLING -> 1f
                 else -> 0f
             },
         )
         button.text = words.button.orEmpty()
         button.visibility = if (words.button == null) GONE else VISIBLE
-        // Niebieski przycisk ginąłby w wodzie.
+        // Niebieski przycisk ginąłby w świetle.
         val quiet = s.stage == Stage.DOWNLOADING
-        // Szary podpis na wodzie byłby za blady.
+        // Szary podpis na świetle byłby za blady.
         subtitle.setTextColor(if (quiet || s.stage == Stage.INSTALLING) Tokens.TEXT else Tokens.SECONDARY)
         button.setTextColor(if (quiet) Tokens.TEXT else Tokens.ON_ACCENT)
         button.background = GlassDrawable(context.dp(24f), 0f, if (quiet) veil() else Tokens.ACCENT)
     }
 
-    /** Półprzezroczysty odcień: widać przez niego wodę. */
+    /** Półprzezroczysty odcień: widać przez niego światło. */
     private fun veil() = if (Tokens.dark) Color.argb(46, 255, 255, 255) else Color.argb(22, 0, 0, 0)
+
+    private companion object {
+        const val CORNER = 22f
+    }
 }
 
 /** Znak Nivertype: trzy klawisze i spacja. [play] wciska je po kolei, jakby ktoś coś napisał. */
@@ -170,66 +169,6 @@ internal class MarkView(ctx: Context) : View(ctx) {
 
     override fun onDetachedFromWindow() {
         run?.cancel()
-        super.onDetachedFromWindow()
-    }
-}
-
-/** Woda w karcie podnosi się razem z pobieraniem. Stoi w miejscu, gdy w telefonie wyłączono animacje. */
-@SuppressLint("ViewConstructor")
-internal class WaterView(ctx: Context) : View(ctx) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val path = Path()
-    private var level = 0f
-    private var goal = 0f
-    private var rise: ValueAnimator? = null
-
-    fun fill(to: Float) {
-        if (to == goal) return
-        goal = to
-        rise?.cancel()
-        rise = ValueAnimator.ofFloat(level, to).apply {
-            duration = 700
-            interpolator = DecelerateInterpolator(1.6f)
-            addUpdateListener { level = it.animatedValue as Float; invalidate() }
-            start()
-        }
-    }
-
-    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-        val a = Tokens.ACCENT
-        fun tone(alpha: Int) = Color.argb(alpha, Color.red(a), Color.green(a), Color.blue(a))
-        paint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), tone(if (Tokens.dark) 90 else 60), tone(if (Tokens.dark) 170 else 110), Shader.TileMode.CLAMP)
-    }
-
-    override fun onDraw(c: Canvas) {
-        if (level <= 0.001f || width == 0) return
-        val t = SystemClock.uptimeMillis() % 60_000 / 1000f
-        // Pełna szklanka chowa fale nad górną krawędzią.
-        val tall = context.dp(3.5f)
-        val top = height - level * (height + 3 * tall)
-        wave(c, top - tall * 0.8f, tall, t * 1.1f + 2f)
-        wave(c, top, tall, -t * 1.5f)
-        if (ValueAnimator.areAnimatorsEnabled() && isShown) postInvalidateOnAnimation()
-    }
-
-    private fun wave(c: Canvas, top: Float, tall: Float, at: Float) {
-        val long = context.dp(120f)
-        val step = context.dp(6f)
-        path.rewind()
-        path.moveTo(0f, height.toFloat())
-        var x = 0f
-        while (x <= width + step) {
-            val a = (x / long * 2 * PI).toFloat()
-            path.lineTo(x, top + tall * (0.7f * sin(a + at) + 0.3f * sin(a * 1.9f - at * 0.7f)))
-            x += step
-        }
-        path.lineTo(width + step, height.toFloat())
-        path.close()
-        c.drawPath(path, paint)
-    }
-
-    override fun onDetachedFromWindow() {
-        rise?.cancel()
         super.onDetachedFromWindow()
     }
 }

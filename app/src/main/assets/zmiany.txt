@@ -1,3 +1,9 @@
+# 1.10.1 (97)
+- Okno aktualizacji: zamiast wody kartę wypełnia światło, od lewej do prawej, razem z pobieraniem. Podczas instalacji świeci cała karta.
+
+English:
+* Update screen: light now fills the card from left to right as the file downloads, instead of water. The whole card glows during installation.
+
 # 1.10.0 (96)
 - Nowość w próbnym modelu języka: gdy wcześniejsze słowo nie pasuje do zdania, na pasku pojawia się np. „napisze → napiszę”. Stuknięcie poprawia, a backspace cofa. Samo nic się nie zmienia.
 - Podpowiedź pominięta trzy razy znika. Model włączysz w ustawieniach: „Próbny model języka”.

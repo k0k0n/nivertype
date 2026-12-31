@@ -4,7 +4,15 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.10.0 (96)
+## 1.10.1 (97)
+
+- Update screen: light now fills the card from left to right as the file downloads, instead of water. The whole card glows during installation.
+
+**Polski**
+
+- Okno aktualizacji: zamiast wody kartę wypełnia światło, od lewej do prawej, razem z pobieraniem. Podczas instalacji świeci cała karta.
+
+## 1.10.0 (96) – 2026-12-31
 
 - New in the trial language model: when an earlier word doesn’t fit the sentence, the bar shows e.g. “napisze → napiszę”. Tap to change it, backspace to undo. Nothing changes on its own.
 - A hint you ignore three times goes away. Turn the model on in settings: “Trial language model”. Polish only.
