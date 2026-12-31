@@ -66,6 +66,8 @@ enum class Lang(
             "powiedzila" to "powiedziała", "ostania" to "ostatnia", "wygladzasz" to "wyglądasz",
             "rzadnych" to "żadnych", "rzadnego" to "żadnego", "rzadnej" to "żadnej", "rzadnym" to "żadnym",
             "rzadna" to "żadna", "zadem" to "żaden", "milliony" to "miliony", "niom" to "nią",
+            // Skrót bez samogłosek, z sąsiednim klawiszem na początku.
+            "fzn" to "tzn", "rzn" to "tzn",
         )
         private val EN_FIXED = mapOf(
             "alot" to "a lot", "aswell" to "as well", "noone" to "no one", "infact" to "in fact", "incase" to "in case",
@@ -83,7 +85,7 @@ enum class Lang(
         )
         private val PL_SHORT = (
             "nwm nmg wgl jbc pzdr btw bdb spk thx tks pls plz mhm hmm brb wtf kck dzk dzks npm ztcp rly srly tbh nvm " +
-                "tldr txt pdf xdd mgr dst ndst tzn tzw pkt szt str tys mld mln mjr ppłk płk grr brr wrr pst psst bzz trr " +
+                "tldr txt pdf xdd mgr dst ndst pkt szt str tys mld mln mjr ppłk płk grr brr wrr pst psst bzz trr " +
                 "dkg dag wlkp snp smh jkbc kmwtw cdn cnd vlc gps gsm www wrz lst dsc ktp kpt ssd hdd usb rtv pkp pks zus nfz prl bmw kfc hbo"
             ).split(' ').toSet()
         private val EN_SHORT = (

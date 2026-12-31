@@ -25,4 +25,11 @@ class GluedAndTest {
         for (w in listOf("nuć", "toń", "ość", "lwi", "buc", "wiś", "gam", "śle")) assertNull(w, fix(w))
         assertEquals("testujemy", fix("testujemu"))
     }
+
+    @Test
+    fun dwaKlawiszeWKrotkimSlowie() {
+        for ((typed, good) in listOf("twgk" to "tego", "ksst" to "jest", "kpge" to "mogę", "kedt" to "jest", "workflor" to "workflow", "fzn" to "tzn"))
+            assertEquals(typed, good, fix(typed))
+        for (w in listOf("sudo", "vera", "toji", "nwm", "pzdr", "tldr", "tzn", "tzw")) assertNull(w, fix(w))
+    }
 }

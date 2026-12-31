@@ -360,7 +360,7 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         // Bez samogłosek to zwykle skrót ("nwm", "pzdr"). Poprawiamy tylko trafienie w sąsiedni klawisz
         // zamiast w samogłoskę i tylko na bardzo częste słowo: "jwst" -> "jest", "gdt" -> "gdy".
         if (low.none { it in VOWELS }) {
-            return if (known < 0 && low !in lang.shortForms) noVowel(key, fits)?.let { Words.matchCase(it, typed) } else null
+            return if (known < 0 && low !in lang.shortForms) (noVowel(key, fits) ?: twoKeys(key, TWO_KEYS_BARE, fits))?.let { Words.matchCase(it, typed) } else null
         }
 
         // "nie" z czasownikiem napisane razem: "niewiem" -> "nie wiem", "niemam" -> "nie mam".
@@ -434,6 +434,8 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         split(low, SPLIT_RANK)?.let { return Words.matchCase(it, typed) }
         if (deep) splitLong(low, pair)?.let { return Words.matchCase(it, typed) }
         if (deep && pair != null) splitPlain(low)?.let { return Words.matchCase(it, typed) }
+        // „kpge”, „kedt”. Dwie samogłoski to często imię albo nazwa: „vera”, „sudo”.
+        if (marks.isEmpty() && low.count { it in VOWELS } == 1) twoKeys(key, TWO_KEYS_RANK, fits)?.let { return Words.matchCase(it, typed) }
         if (deep && low.length >= 5) twoEdits(key, marks, fits)?.let { return Words.matchCase(it, typed) }
         if (deep) (splitLoose(low) ?: splitTiny(low))?.let { return Words.matchCase(it, typed) }
         return null
@@ -751,6 +753,22 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         return best
     }
 
+    /** Dwa chybione klawisze w krótkim słowie: „twgk” -> „tego”, „ksst” -> „jest”. Tylko na najczęstsze słowa. */
+    private fun twoKeys(key: String, limit: Int, fits: ((String) -> Float)?): String? {
+        if (key.length !in 4..5) return null
+        var best: String? = null
+        var bestCost = Int.MAX_VALUE
+        for (r in 0 until minOf(limit, words.size)) {
+            val w = words[r]
+            if (w.length != key.length) continue
+            val k = Words.fold(w)
+            if (!Typos.onlyNeighbors(key, k, 2)) continue
+            val c = if (fits == null) r else closer(r, fits(w))
+            if (c < bestCost) { bestCost = c; best = w }
+        }
+        return best
+    }
+
     /** Dwie literówki: przeglądamy słowa na tę samą literę i podobnej długości. */
     private fun twoEdits(key: String, marks: String, fits: ((String) -> Float)?): String? {
         var best: String? = null
@@ -1031,6 +1049,9 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         private const val HIDDEN_RANK = 100_000
         private const val VOWELS = "aeiouyąęó"
         /** Słowo bez samogłosek poprawiamy tylko na słowo z tylu najczęstszych (bliżej, gdy pasuje do poprzedniego). */
+        /** Miejsce słowa w [twoKeys]: gdy wpisane nie ma samogłosek i gdy je ma. */
+        private const val TWO_KEYS_BARE = 1000
+        private const val TWO_KEYS_RANK = 300
         private const val NO_VOWEL_RANK = 1500
         /** To, co wygląda na nieznaną odmianę, poprawiamy tylko na słowo z tylu najczęstszych. */
         private const val INFLECTED_RANK = 1000

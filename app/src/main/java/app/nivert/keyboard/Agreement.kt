@@ -34,6 +34,9 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
         return listOf("a", "ą").all { dict.contains(s + it) } && (dict.contains(s + "y") || dict.contains(s + "i"))
     }
 
+    /** „napisze”, ale nie „wole”: obok są „napiszę” i „napiszesz”. */
+    private fun firstPerson(w: String) = w.length > 2 && w.endsWith("e") && dict.contains(w.dropLast(1) + "ę") && dict.contains(w + "sz")
+
     /** „samotnie” od „samotny” to nie „samotnia”. */
     private fun adverb(w: String) = w.endsWith("nie") && dict.contains(w.dropLast(2) + "y")
 
@@ -61,6 +64,8 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
             if ((!keepA || x == a) && (!keepB || y == b)) return x to y
         }
         if (!keepA && a in DOTTED) return "$a." to b
+        // „ja napisze” -> „ja napiszę”, „ja nie chce” -> „ja nie chcę”.
+        if (!keepB && (a == "ja" || before == "ja" && a in AFTER_I) && firstPerson(b)) return a to b.dropLast(1) + "ę"
         if (!keepB) {
             // „co chwile”, „na chwile” -> „na chwilę”.
             if (b == "chwile" && a in MOMENT) return a to "chwilę"
@@ -138,6 +143,7 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
     override fun join(before: String, a: String, b: String): String? = when {
         before == "w" && a == "między" && b in TIME -> "międzyczasie"
         a == b && a in TWICE -> a
+        b in WOULD && a in COULD && dict.contains(a + b) -> a + b
         else -> phrase(before, a, b)?.singleOrNull()
     }
 
@@ -157,6 +163,13 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
         private val VERB = listOf("ć", "m", "my", "sz")
         /** Po nich „ze” to zawsze „że” bez kropki. */
         private val SAYS = setOf("widać", "wiem", "wiesz", "wiadomo", "myślę", "mówi", "mówił", "mówiła", "uważam", "szkoda", "wydaje", "widzę", "dlatego", "okazuje", "pamiętaj", "mimo", "tylko", "chyba", "zauważyłem", "zauważyłam", "możliwe", "pewne")
+        /** „Ja też chce”, „ja się ucze”: między „ja” a czasownikiem. */
+        private val AFTER_I = setOf("nie", "też", "się", "już", "to", "tylko", "zawsze", "teraz", "zaraz", "tego", "ci", "cię", "go")
+        /** „Mogło by” -> „mogłoby”. Innych czasowników nie sklejamy, bo „zadzwonił by zapytać” to „żeby”. */
+        private val WOULD = setOf("by", "bym", "byś", "byśmy", "byście")
+        private val COULD = listOf("mog", "by", "chcia", "mia", "musia", "wola", "przyda", "powin").flatMap { s ->
+            if (s == "powin") listOf("powinno") else listOf("ł", "ła", "ło", "ły").map { s + it } + (if (s == "mog") "mogli" else if (s == "by") "byli" else s.dropLast(1) + "eli")
+        }.toSet() + "mógł"
         private val WITH = setOf("z", "ze", "pod", "nad", "przed", "między", "za")
         private val BEING = setOf("jest", "jestem", "jesteś", "była", "byłam", "byłaś", "będzie", "będę", "będziesz", "zostanie", "zostanę", "została", "zostałam", "być", "zostać")
         /** Po nich zaczyna się nowe zdanie, więc mianownik jest dobry: „książka, którą mama kupiła”. */
@@ -166,7 +179,7 @@ class Agreement(private val dict: Dictionary, private val near: Neighbors, priva
         /** „z daleka”, „z grubsza”: stare zwroty, które wyglądają jak mianownik. */
         private val SET_PHRASES = setOf("daleka", "bliska", "wolna", "cicha", "lekka", "grubsza", "osobna", "głupia", "rzadka", "nagła", "dawna", "prosta", "pełna", "sucha", "gorąca", "pusta", "czysta", "niska", "wysoka", "polska", "ruska", "francuska", "angielska", "niemiecka", "włoska", "wiejska", "cudzoziemska", "obca", "świecka", "pańska", "chińska", "japońska", "amerykańska")
         /** Skróty, które przed następnym słowem dostają kropkę. */
-        private val DOTTED = setOf("np", "itd", "itp", "tj")
+        private val DOTTED = setOf("np", "itd", "itp", "tj", "tzn", "tzw")
         /** Tych słów nikt nie pisze celowo dwa razy pod rząd. */
         private val TWICE = setOf("a", "i", "w", "z", "na", "do", "od", "że", "się", "jest", "dla", "ale", "żeby")
         private const val VOWELS = "aeiouyąęó"

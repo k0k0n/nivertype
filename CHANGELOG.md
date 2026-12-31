@@ -4,6 +4,18 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
+## 1.9.4 (95)
+
+- Polish autocorrect fixes short words with two missed keys: “twgk” → “tego”, “ksst” → “jest”.
+- It corrects “ja napisze” to “ja napiszę” and “mogło by” to “mogłoby”.
+- It adds the period to “tzn.” and “tzw.” and knows the word “workflow”.
+
+**Polski**
+
+- Autokorekta poprawia krótkie słowa z dwoma chybionymi klawiszami: „twgk” → „tego”, „ksst” → „jest”.
+- „Ja napisze” zmienia na „ja napiszę”, a „mogło by” na „mogłoby”.
+- Dopisuje kropkę do „tzn.” i „tzw.” i zna słowo „workflow”.
+
 ## 1.9.3 (94) – 2026-12-30
 
 - The new version notification has a “What’s new?” button with the list of changes. Tapping the notification itself downloads and installs right away.

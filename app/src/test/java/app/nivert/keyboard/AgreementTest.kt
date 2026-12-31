@@ -25,6 +25,19 @@ class AgreementTest {
     }
 
     @Test
+    fun jaIBy() {
+        assertEquals("jak ja napiszę żebyś", type("jak ja napisze żebyś"))
+        assertEquals("ja też chcę", type("ja też chce"))
+        assertEquals("skrót tzn. taki", type("skrót tzn taki"))
+        for (ok in listOf("ja wole widzę", "ona ja napisała", "on też chce", "moja mama napisze")) assertEquals(ok, type(ok))
+        assertEquals("mogłoby", g.join("co", "mogło", "by"))
+        assertEquals("chciałbym", g.join("", "chciał", "bym"))
+        assertEquals("moglibyśmy", g.join("", "mogli", "byśmy"))
+        assertEquals("mógłby", g.join("", "mógł", "by"))
+        for (a in listOf("zadzwonił", "poszedł", "można", "warto", "szkoła", "trzeba")) assertNull(a, g.join("", a, "by"))
+    }
+
+    @Test
     fun zgubioneOgonkiZTekstowUzytkownikow() {
         for ((typed, good) in listOf(
             "wydaj z ta aktualizacja" to "wydaj z tą aktualizacją",

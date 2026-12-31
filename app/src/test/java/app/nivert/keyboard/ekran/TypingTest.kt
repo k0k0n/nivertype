@@ -679,14 +679,14 @@ class TypingTest : ServiceCase() {
         ustawienie(Settings.MODEL, true)
         czekajAz("model") { pack.pole("model") != null }
         field(zwykle)
-        type("nie kpge ")
-        assertEquals("nie kpge ", t())
+        type("nie kige ")
+        assertEquals("nie kige ", t())
         type("tego ")
         assertEquals("nie mogę tego ", t())
         s.onBackspace(false)
-        assertEquals("nie kpge tego", t())
+        assertEquals("nie kige tego", t())
         type(" zmienić ")
-        assertEquals("nie kpge tego zmienić ", t())
+        assertEquals("nie kige tego zmienić ", t())
         // Reguły odmiany mają pierwszeństwo, a pojedyncze litery i hasła zostają.
         for ((wpisane, jest) in listOf("angielskim i polskim jest " to "angielskim i polskim jest ", "polecenie v przekaże " to "polecenie v przekaże ")) {
             field(zwykle)
@@ -694,12 +694,12 @@ class TypingTest : ServiceCase() {
             assertEquals(jest, t())
         }
         field(haslo)
-        type("nie kpge tego ")
-        assertEquals("nie kpge tego ", t())
+        type("nie kige tego ")
+        assertEquals("nie kige tego ", t())
         ustawienie(Settings.MODEL, false)
         field(zwykle)
-        type("nie kpge tego ")
-        assertEquals("nie kpge tego ", t())
+        type("nie kige tego ")
+        assertEquals("nie kige tego ", t())
     }
 
     /** Zlepione słowa, z których drugie jest rzadsze. „Nie” i przyimki mogą być początkiem jednego słowa. */
