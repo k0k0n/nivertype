@@ -44,6 +44,8 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         /** Mikrofon: start albo stop pisania głosem. */
         fun onMic()
         fun onSuggestion(word: String)
+        /** Stuknięta podpowiedź do wcześniejszego słowa („pisze → piszę”). */
+        fun onSentenceHint()
         /** Wybrane emoji (z siatki albo z wyników szukania). */
         fun onEmoji(emoji: String)
         /** Otwarto panel emoji: szukanie mogło być zwolnione z pamięci. */
@@ -436,12 +438,23 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
 
     /** [keep]: wpisane słowo, które autokorekta zmieni; pokazujemy je w cudzysłowie po lewej. */
     fun setSuggestions(list: List<String>, keep: String?) {
-        if (list == suggestions && keep == keepWord) return
+        if (list == suggestions && keep == keepWord && hint == null) return
         suggestions = list
+        hint = null
         keepWord = keep
         stripSlot = -1
         invalidate()
     }
+
+    /** Podpowiedź do wcześniejszego słowa: zajmuje dwa miejsca z trzech, obok zostaje najlepsze następne słowo. */
+    fun setSentenceHint(word: String, better: String) {
+        if (hint == word to better || stripSlot >= 0) return
+        hint = word to better
+        hintSince = SystemClock.uptimeMillis()
+        invalidate()
+    }
+    private var hint: Pair<String, String>? = null
+    private var hintSince = 0L
 
     fun setRecentEmoji(list: List<String>) {
         recent = list
@@ -922,6 +935,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             return
         }
         lastLetter = 0
+        if (slot == 0 && hint != null) { out.onSentenceHint(); return }
         wordInSlot(slot)?.let(out::onSuggestion)
     }
 
@@ -941,7 +955,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
 
     private val stripL get() = if (tools.isEmpty()) 0f else 34 * dp
 
-    private fun toolsShown() = tools.isNotEmpty() && (toolsOpen || (toolsIdle && suggestions.isEmpty()))
+    private fun toolsShown() = tools.isNotEmpty() && (toolsOpen || (toolsIdle && suggestions.isEmpty() && hint == null))
 
     private fun slotAt(x: Float): Int {
         if (width <= 0) return -1
@@ -953,11 +967,13 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             return if (i < first) SLOT_TOGGLE else SLOT_TOOL + i - first
         }
         if (x < stripL) return SLOT_TOGGLE
-        return ((x - stripL) * 3 / (stripR - stripL)).toInt().coerceIn(0, 2)
+        val slot = ((x - stripL) * 3 / (stripR - stripL)).toInt().coerceIn(0, 2)
+        return if (hint != null && slot == 1) 0 else slot
     }
 
     /** Najlepsza na środku, druga po lewej, trzecia po prawej. */
     private fun wordInSlot(slot: Int): String? {
+        hint?.let { return if (slot == 0) it.second else if (slot == 2) suggestions.firstOrNull() else null }
         keepWord?.let { return if (slot == 0) it else suggestions.getOrNull(slot - 1) }
         return suggestions.getOrNull(intArrayOf(1, 0, 2)[slot])
     }
@@ -2051,10 +2067,11 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         }
         val pill = suggestions.isNotEmpty() && keepWord != null
         if (pill != pillOn) { pillOn = pill; pillSince = now }
-        if (suggestions.isEmpty()) { stripWords.fill(null); return }
+        if (suggestions.isEmpty() && hint == null) { stripWords.fill(null); return }
         val w = (stripR - stripL) / 3f
         val mid = (stripH - 4 * dp) / 2
-        for (slot in 0..2) {
+        hint?.let { drawHint(c, it.first, it.second, stripL, 2 * w, mid) }
+        for (slot in (if (hint != null) 2 else 0)..2) {
             val raw = wordInSlot(slot)
             val alpha = wordAlpha(slot, raw)
             if (raw == null) continue
@@ -2079,6 +2096,25 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
             while (shown.length > 2 && textPaint.measureText(shown) > w - 12 * dp) shown = shown.dropLast(2) + "…"
             text(c, shown, l + w / 2, mid, size, mix(theme.text and 0x00FFFFFF, theme.text, alpha))
         }
+    }
+
+    /** „pisze → piszę”: stare słowo przygaszone, nowe pełnym kolorem, w kapsułce, żeby nie wyglądało jak następne słowo. */
+    private fun drawHint(c: Canvas, word: String, better: String, l: Float, w: Float, mid: Float) {
+        val on = progress(hintSince, WORD_CHANGE)
+        rect.set(l + 5 * dp, mid - 16 * dp, l + w - 5 * dp, mid + 16 * dp)
+        fill.color = if (stripSlot == 0) theme.key else mix(theme.bg, theme.special, on)
+        c.drawRoundRect(rect, 16 * dp, 16 * dp, fill)
+        var from = "$word  →  "
+        var size = fitSize(from + better, 17f, w - 30 * dp)
+        // Dwa bardzo długie słowa: wystarczy nowe.
+        if (textPaint.measureText(from + better) > w - 30 * dp) { from = "→  "; size = fitSize(from + better, 17f, w - 30 * dp) }
+        textPaint.textSize = size * dp
+        val a = textPaint.measureText(from)
+        val b = textPaint.measureText(better)
+        val x = l + (w - a - b) / 2
+        val soft = mix(theme.special, theme.text, 0.6f)
+        text(c, from, x + a / 2, mid, size, mix(theme.special, soft, on))
+        text(c, better, x + a + b / 2, mid, size, mix(theme.special, theme.text, on))
     }
 
     /** Rozmiar napisu (dp), żeby zmieścił się w [maxW] pikselach; najmniej 11. */

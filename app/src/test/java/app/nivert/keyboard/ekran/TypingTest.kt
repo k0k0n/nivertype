@@ -702,6 +702,35 @@ class TypingTest : ServiceCase() {
         assertEquals("nie kige tego ", t())
     }
 
+    /** Podpowiedź do wcześniejszego słowa: sama nic nie zmienia, stuknięcie poprawia, backspace cofa. */
+    @Test
+    fun podpowiedzDoZdania() {
+        kontekst()
+        fun hint() = s.pole("hint") as app.nivert.keyboard.SentenceHint?
+        ustawienie(Settings.MODEL, true)
+        czekajAz("model") { pack.pole("model") != null }
+        field(zwykle)
+        type("a nie chce żeby ")
+        kursor(t().length)
+        czekajAz("podpowiedź") { hint() != null }
+        assertEquals("chce → chcę", hint()!!.let { "${it.word} → ${it.better}" })
+        assertEquals("a nie chce, żeby ", t())
+        assertEquals("chce" to "chcę", view.pole("hint"))
+        s.onSentenceHint()
+        assertEquals(null, view.pole("hint"))
+        assertEquals("a nie chcę, żeby ", t())
+        s.onBackspace(false)
+        assertEquals("a nie chce, żeby ", t())
+        // Cofnięta już nie wraca.
+        type("to ")
+        kursor(t().length)
+        ms(300)
+        Thread.sleep(300)
+        ms(300)
+        assertEquals(null, hint())
+        ustawienie(Settings.MODEL, false)
+    }
+
     /** Zlepione słowa, z których drugie jest rzadsze. „Nie” i przyimki mogą być początkiem jednego słowa. */
     @Test
     fun zlepioneSlowa() {

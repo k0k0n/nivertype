@@ -4,7 +4,17 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.9.4 (95)
+## 1.10.0 (96)
+
+- New in the trial language model: when an earlier word doesn’t fit the sentence, the bar shows e.g. “napisze → napiszę”. Tap to change it, backspace to undo. Nothing changes on its own.
+- A hint you ignore three times goes away. Turn the model on in settings: “Trial language model”. Polish only.
+
+**Polski**
+
+- Nowość w próbnym modelu języka: gdy wcześniejsze słowo nie pasuje do zdania, na pasku pojawia się np. „napisze → napiszę”. Stuknięcie poprawia, a backspace cofa. Samo nic się nie zmienia.
+- Podpowiedź pominięta trzy razy znika. Model włączysz w ustawieniach: „Próbny model języka”.
+
+## 1.9.4 (95) – 2026-12-31
 
 - Polish autocorrect fixes short words with two missed keys: “twgk” → “tego”, “ksst” → “jest”.
 - It corrects “ja napisze” to “ja napiszę” and “mogło by” to “mogłoby”.

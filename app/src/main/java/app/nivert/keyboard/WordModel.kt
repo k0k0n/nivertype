@@ -189,6 +189,26 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
         return out
     }
 
+    // Szukanie podobnych słów jest najdroższe, a po każdej spacji pytamy prawie o te same.
+    private val close = object : LinkedHashMap<String, List<Near>>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, List<Near>>) = size > 24
+    }
+
+    /**
+     * Słowo ze słownika, które pasuje do zdania lepiej niż [word], i o ile lepiej (powyżej zera [better] zmieniłby je sam).
+     * Do podpowiedzi, z jednego wątku naraz.
+     */
+    @Synchronized
+    fun doubt(word: String, before: List<String>, after: List<String>): Pair<String, Float>? {
+        if (word.length !in 2..LONGEST) return null
+        val r = row(word)
+        if (r == UNKNOWN) return null
+        val h = expect(before, after)
+        val old = score(h, r) + KEEP + AS_TYPED
+        return close.getOrPut(word) { near(word) }.filter { it.word != word }
+            .map { it.word to score(h, it.row) - SLIP * it.slips - old }.maxByOrNull { it.second }
+    }
+
     /** „takwkladaj” -> „tak” „wkładaj”, „drugabezecz” -> „druga” „rzecz”. Jedna strona musi się zgadzać co do litery. */
     private fun halves(typed: String): List<Triple<String, String, Float>> {
         val out = ArrayList<Pair<Float, Triple<String, String, Float>>>()

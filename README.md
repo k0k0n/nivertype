@@ -29,7 +29,7 @@ Details: [PRIVACY.md](PRIVACY.md). Report vulnerabilities privately as described
 - Polish autocorrect: diacritics, typos, missing spaces and fixes based on neighbouring words
 - English typing with its own dictionary and autocorrect; swipe along the space bar to switch, or use both languages at once
 - Corrections take into account where exactly your finger landed
-- Trial Polish language model that ranks corrections and suggestions by the whole sentence, on the phone (off by default)
+- Trial Polish language model that reads the whole sentence and suggests fixes to earlier words, on the phone (off by default)
 - Swipe typing and next-word suggestions
 - Emoji search in Polish and English
 - Clipboard history and pinned texts

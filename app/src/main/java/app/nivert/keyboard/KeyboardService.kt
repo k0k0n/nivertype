@@ -460,6 +460,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             originals.clear()
             settled.clear()
             undone = null
+            asked.clear()
             returned = true
         }
         // Skopiowane, gdy klawiatura nie działała (system mógł ją zamknąć).
@@ -495,6 +496,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         images.shutdown()
         clips.clear()
         saveWords()
+        doubts.shutdownNow()
         disk.shutdown()   // zlecone zapisy jeszcze się wykonają
         super.onDestroy()
     }
@@ -1929,6 +1931,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
                 after?.firstOrNull()?.isLetterOrDigit() != true
             ) n.suggest(prev, if (prefs.learnPairs) pairs else null, like = if (prefs.context) fixer?.like(prev, Words.pairBefore(before)?.first.orEmpty()) else null).let { nextWords(it, prev) }.map(d::display) else emptyList()
             v.setSuggestions(list)
+            if (word.isEmpty() && after?.firstOrNull()?.isLetterOrDigit() != true) askSentence(ic)
             return
         }
         // Po geście: w pasku inne słowa pasujące do tego samego ruchu.
@@ -1958,6 +1961,62 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             // Zapamiętana literówka: poprawka zostaje pod ręką, a wybranie jej cofa zapamiętanie.
             v.setSuggestions((listOf(word) + listOfNotNull(secondChoice(d, word, before, emptySet())) + list).distinct().take(3))
         } else v.setSuggestions(list)
+    }
+
+    // Podpowiedzi do całego zdania liczymy obok, żeby pisanie nie czekało.
+    private val doubts = Executors.newSingleThreadExecutor()
+    private var hints: Pair<WordModel, SentenceHints>? = null
+    private var hintText = ""
+    private var hint: SentenceHint? = null
+    /** Ile razy pokazaliśmy daną podpowiedź w tym polu. Kto ją pomija, nie chce jej widzieć po każdym słowie. */
+    private val asked = HashMap<String, Int>()
+
+    /** Czy któreś wcześniejsze słowo nie pasuje do zdania: „jak ja napisze to” -> na pasku „napisze → napiszę”. */
+    private fun askSentence(ic: InputConnection) {
+        val m = pack.model ?: return
+        val d = dict ?: return
+        if (hintOnly || !isPlainText() || doubts.isShutdown) return
+        val text = ic.getTextBeforeCursor(LEFT, 0)?.toString() ?: return
+        if (text.isEmpty() || text.last().isLetterOrDigit()) return
+        if (text == hintText) {   // odświeżenie bez pisania: bez migania
+            hint?.let { view?.setSentenceHint(it.word, it.better) }
+            return
+        }
+        hintText = text
+        hint = null
+        val finder = hints?.takeIf { it.first === m }?.second ?: SentenceHints(m, d).also { hints = m to it }
+        val leave = kept + chosen + d.lang.shortForms
+        val tired = asked.filterValues { it >= ASK_TIMES }.keys.toSet()
+        val two = both()
+        val inMain = pack === packs[base]
+        doubts.execute {
+            val h = finder.find(text, text.length >= LEFT, { it in leave || two?.foreign(it, inMain) == true }) { a, b -> "$a $b" in tired } ?: return@execute
+            main.post {
+                if (hintText != text || currentInputConnection?.getTextBeforeCursor(LEFT, 0)?.toString() != text) return@post
+                hint = h
+                asked.merge("${h.word.lowercase()} ${h.better.lowercase()}", 1, Int::plus)
+                view?.setSentenceHint(h.word, h.better)
+            }
+        }
+    }
+
+    override fun onSentenceHint() {
+        val h = hint ?: return
+        val ic = currentInputConnection ?: return
+        typing()
+        val text = ic.getTextBeforeCursor(LEFT, 0)?.toString()
+        if (text != hintText) { refreshSuggestions(); return }   // tekst zdążył się zmienić
+        val tail = text.substring(h.at)
+        val now = h.better + tail.drop(h.word.length)
+        choose(h.better)
+        settle(h.better)
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(tail.length, 0)
+        ic.commitText(now, 1)
+        ic.endBatchEdit()
+        hint = null
+        lastFix = Fix(tail, now, "", listOf(h.word))
+        refreshSuggestions()
     }
 
     /** Propozycje dla słowa, na którym stoi kursor. Samo nic się nie zmienia, dopiero po stuknięciu. */
@@ -2077,6 +2136,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         /** Tyle znaków przed kursorem czytamy, żeby zgłoszona poprawka miała swoje zdanie. */
         /** Tyle tekstu przed kursorem wystarcza modelowi na pięć słów. */
         private const val LEFT = 128
+        private const val ASK_TIMES = 3
         private const val SENTENCE = 160
         /** Słowo tak częste, że zaraz po kropce i nieznanym słowie to raczej ciąg dalszy zdania. */
         private const val COMMON = 3000

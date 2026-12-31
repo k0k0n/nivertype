@@ -17,7 +17,7 @@ Od autora launchera [Nivert](https://github.com/k0k0n/nivert).
 - Autokorekta po polsku: ogonki, literówki, zgubione spacje i poprawki z sąsiednich słów
 - Pisanie po angielsku z własnym słownikiem i autokorektą; język zmienia przesunięcie palcem po spacji, a oba mogą też działać naraz
 - Poprawki biorą pod uwagę, gdzie dokładnie trafił palec
-- Próbny model języka polskiego, który ocenia poprawki i podpowiedzi po całym zdaniu, w telefonie (domyślnie wyłączony)
+- Próbny model języka polskiego, który czyta całe zdanie i podpowiada poprawki do wcześniejszych słów, w telefonie (domyślnie wyłączony)
 - Pisanie gestem i podpowiadanie następnego słowa
 - Emoji z szukaniem po polsku i angielsku
 - Historia schowka i przypięte teksty
