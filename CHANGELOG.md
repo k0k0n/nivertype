@@ -7,10 +7,12 @@ Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsk
 ## 1.10.1 (97)
 
 - Update screen: light now fills the card from left to right as the file downloads, instead of water. The whole card glows during installation.
+- Fixed: an error could appear a moment after you cancelled a download.
 
 **Polski**
 
 - Okno aktualizacji: zamiast wody kartę wypełnia światło, od lewej do prawej, razem z pobieraniem. Podczas instalacji świeci cała karta.
+- Naprawione: po anulowaniu pobierania mógł chwilę później wyskoczyć błąd.
 
 ## 1.10.0 (96) – 2026-12-31
 

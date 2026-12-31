@@ -82,6 +82,7 @@ object Updates {
         }
     }
 
+    @Synchronized
     fun cancel() {
         if (state.stage != Stage.DOWNLOADING) return
         round++
@@ -146,23 +147,39 @@ object Updates {
         installWhenReady = true
         val mine = round
         set(state.to(Stage.DOWNLOADING))
-        queue.execute { guarded { fetch(Ota(app), mine) } }
+        queue.execute { load(Ota(app), mine) }
+    }
+
+    internal fun load(ota: Ota, mine: Int = round) = guarded {
+        try {
+            fetch(ota, mine)
+        } catch (e: Exception) {
+            // Połączenie zerwane już po „Anuluj” nikogo nie obchodzi.
+            if (mine != round) throw Cancelled()
+            throw e
+        }
+    }
+
+    /** Następny krok pobierania, chyba że ktoś je właśnie anulował. */
+    @Synchronized
+    private fun step(mine: Int, stage: Stage, part: Float = 0f) {
+        if (mine != round) throw Cancelled()
+        set(state.to(stage, part))
     }
 
     private fun fetch(ota: Ota, mine: Int) {
         val u = state.update ?: return
-        if (mine != round) throw Cancelled()
-        set(state.to(Stage.DOWNLOADING))
+        step(mine, Stage.DOWNLOADING)
         var shown = 0
         ota.download(u.asset) { part ->
             if (mine != round) throw Cancelled()
             val percent = (part * 100).toInt()
-            if (percent != shown) { shown = percent; set(state.to(Stage.DOWNLOADING, part)) }
+            if (percent != shown) { shown = percent; step(mine, Stage.DOWNLOADING, part) }
         }
         // Zły podpis wychodzi od razu, a nie dopiero przy instalacji.
         ota.checked(u.asset)
-        if (mine != round) throw Cancelled()
-        if (installWhenReady) installHere(ota) else set(state.to(Stage.READY))
+        step(mine, if (installWhenReady) Stage.INSTALLING else Stage.READY)
+        if (state.stage == Stage.INSTALLING) install(ota)
     }
 
     /** Od razu w tym wątku: zadanie w tle nie może się skończyć, zanim odda plik systemowi. */

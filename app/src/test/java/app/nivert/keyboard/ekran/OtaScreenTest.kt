@@ -107,6 +107,16 @@ class OtaScreenTest {
         assertTrue("Aktualizuj" in a.teksty())
     }
 
+    /** Połączenie zerwane tuż po „Anuluj” nie zmienia już ekranu na „Nie udało się”. */
+    @Test
+    fun bladPoAnulowaniuMilczy() {
+        stan(UpdateState(Stage.AVAILABLE, wydanie(30)))
+        Updates.load(Ota(app) { Updates.cancel(); throw java.io.IOException("zerwane") })
+        assertEquals(Stage.AVAILABLE, Updates.state.stage)
+        Updates.load(Ota(app) { throw java.io.IOException("zerwane") })
+        assertEquals("bez anulowania błąd ma być widać", Stage.ERROR, Updates.state.stage)
+    }
+
     @Test
     fun instalacja() {
         val a = karta(Stage.INSTALLING)
