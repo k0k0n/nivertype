@@ -32,7 +32,7 @@
     <string name="after_a_space_in_polish">after a space, e.g. “good” → “morning”</string>
     <string name="autocorrect">Autocorrect</string>
     <string name="corrections_from_nearby_words">Corrections from nearby words</string>
-    <string name="language_model">Trial language model</string>
+    <string name="language_model">Language model</string>
     <string name="language_model_why">Reads the whole sentence. When an earlier word doesn’t fit, the bar shows e.g. “pisze → piszę”: tap to change it. It keeps learning from what you type. Polish only, runs on your phone, offline</string>
     <string name="eg_polish_u_rb_i">e.g. “i think your right” → “I think you\'re right”; needs autocorrect</string>
     <string name="also_in_stubborn_apps">Also in stubborn apps</string>
@@ -298,7 +298,7 @@
     <string name="update">Update</string>
     <string name="cancel">Cancel</string>
     <string name="suggestions_and_autocorrect">Suggestions and autocorrect</string>
-    <string name="word_next_word_typos_correction">neural network ai trial language model sentence word next word typos correction accents sign-in passwords manager autofill google login context nearby spelling notes keep not working stubborn apps everywhere</string>
+    <string name="word_next_word_typos_correction">neural network ai language model sentence word next word typos correction accents sign-in passwords manager autofill google login context nearby spelling notes keep not working stubborn apps everywhere</string>
     <string name="typing">Typing</string>
     <string name="swipe_gesture_glide_commas_conjunctions">swipe gesture glide commas conjunctions capital letter sentence period two spaces smart punctuation quotes dash</string>
     <string name="text_replacement">Text replacement</string>

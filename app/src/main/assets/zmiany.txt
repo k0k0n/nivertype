@@ -1,6 +1,6 @@
 # 1.11.0 (99)
 - Klawiatura uczy się cały czas: Twoje słowa i połączenia słów wpływają teraz na poprawki, gesty, pasek i następne słowo, tym mocniej, im więcej piszesz.
-- Model języka uczy się dalej w telefonie, słowo po słowie, z tego, co piszesz. Działa, gdy model jest włączony.
+- Model języka uczy się dalej w telefonie, słowo po słowie, z tego, co piszesz. Od teraz jest włączony u wszystkich, a wyłączysz go w ustawieniach.
 - Klawiatura uczy się, gdzie trafia Twój palec. Jeśli zwykle chybiasz w tę samą stronę, litera przy krawędzi zamieni się na tę, o którą chodziło.
 - Uczy się na błędach: gdy dwa razy poprawisz tę samą literówkę, następnym razem zrobi to za Ciebie.
 - Poprawka cofnięta dwa razy już nie wraca, także w innych aplikacjach.
@@ -8,7 +8,7 @@
 
 English:
 * The keyboard keeps learning: your words and word pairs now shape corrections, swipes, the suggestion bar and the next word, more so the more you type.
-* The language model keeps learning on the phone, word by word, from what you type. Works when the model is on.
+* The language model keeps learning on the phone, word by word, from what you type. It is now on for everyone and can be turned off in the settings (Polish only).
 * The keyboard learns where your finger lands. If you usually miss to the same side, a tap near the edge becomes the letter you meant.
 * It learns from mistakes: once you correct the same slip twice, it does it for you next time.
 * A correction you undo twice stops coming back, in other apps too.

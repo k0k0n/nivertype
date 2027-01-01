@@ -57,8 +57,12 @@ abstract class ServiceCase {
         }
     }
 
+    /** Model języka wczytuje się w tle, więc w testach reguł jest wyłączony, a [TypingModelTest] puszcza je drugi raz z nim. */
+    open val zModelem = false
+
     @Before
     fun start() {
+        Settings.prefs(app).edit().putBoolean(Settings.MODEL, zModelem).commit()
         SystemClock.setCurrentTimeMillis(System.currentTimeMillis())
         jezyki("pl")
         s = Robolectric.buildService(KeyboardService::class.java).create().get()
@@ -76,6 +80,7 @@ abstract class ServiceCase {
     fun kontekst(p: Any = pack) {
         p.ustaw("next", next)
         p.ustaw("fixer", fixer)
+        if (zModelem && p === pack) czekajAz("model") { pack.pole("model") != null }
     }
 
     /** Nowe pole tekstowe z kursorem na końcu [text]. */

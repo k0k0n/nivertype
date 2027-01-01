@@ -26,7 +26,7 @@ import org.robolectric.shadows.ShadowLooper
 
 /** Pisanie w prawdziwym polu: poprawki, spacje, kontekst i cofanie. */
 @RunWith(RobolectricTestRunner::class)
-class TypingTest : ServiceCase() {
+open class TypingTest : ServiceCase() {
     @Test
     fun cofanie() {
         type("uzywa ")
@@ -552,6 +552,7 @@ class TypingTest : ServiceCase() {
     @Test
     fun poprawkaPrzedGestem() {
         kontekst()
+        ustawienie(Settings.MODEL, false)
         val keys = HashMap<Char, Pt>()
         listOf("qwertyuiop" to 0f, "asdfghjkl" to 0.5f, "zxcvbnm" to 1.5f).forEachIndexed { r, (l, o) ->
             l.forEachIndexed { i, c -> keys[c] = Pt(108f * (i + o + 0.5f), 163f * (r + 0.5f)) }
@@ -714,6 +715,22 @@ class TypingTest : ServiceCase() {
         ustawienie(Settings.MODEL, false)
     }
 
+    /** „hestem” po „pisałem” model woli zmienić na „jestem”. Kto dwa razy to cofnie albo poprawi, ma spokój. */
+    @Test
+    fun modelSluchaPoprawek() {
+        kontekst()
+        ustawienie(Settings.MODEL, true)
+        czekajAz("model") { pack.pole("model") != null }
+        field(zwykle)
+        type("nie pisałem hestem więc ")
+        assertEquals("nie pisałem jestem więc ", t())
+        val m = s.pole("mistakes") as Mistakes
+        repeat(2) { m.learn("hestem", "gestem") }
+        field(zwykle)
+        type("nie pisałem hestem więc ")
+        assertEquals("nie pisałem gestem więc ", t())
+    }
+
     /** Ktoś zwykle pisze „na pulpicie”: po dwóch literach ma to w pasku, a po „na” od razu. */
     @Test
     fun nawykiWPasku() {
@@ -767,6 +784,7 @@ class TypingTest : ServiceCase() {
     @Test
     fun powodBrakuPoprawki() {
         kontekst()
+        ustawienie(Settings.MODEL, false)
         Reasons.clear()
         fun powod() = Reasons.last.firstOrNull()?.reason
         field(zwykle)
@@ -875,10 +893,11 @@ class TypingTest : ServiceCase() {
         Reasons.clear()
     }
 
-    /** Model języka: wyłączony na start, poprawia dopiero po następnym słowie, a backspace go cofa. */
+    /** Model języka: poprawia dopiero po następnym słowie, a backspace go cofa. */
     @Test
     fun modelJezyka() {
         kontekst()
+        ustawienie(Settings.MODEL, false)
         field(zwykle)
         type("brakuje seny poprawić ")
         assertEquals("brakuje seny poprawić ", t())

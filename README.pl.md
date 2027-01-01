@@ -17,7 +17,7 @@ Od autora launchera [Nivert](https://github.com/k0k0n/nivert).
 - Autokorekta po polsku: ogonki, literówki, zgubione spacje i poprawki z sąsiednich słów
 - Pisanie po angielsku z własnym słownikiem i autokorektą; język zmienia przesunięcie palcem po spacji, a oba mogą też działać naraz
 - Poprawki biorą pod uwagę, gdzie dokładnie trafił palec
-- Próbny model języka polskiego, który czyta całe zdanie i podpowiada poprawki do wcześniejszych słów, w telefonie (domyślnie wyłączony)
+- Model języka polskiego, który czyta całe zdanie i podpowiada poprawki do wcześniejszych słów, i uczy się dalej w telefonie (można go wyłączyć)
 - Pisanie gestem i podpowiadanie następnego słowa
 - Emoji z szukaniem po polsku i angielsku
 - Historia schowka i przypięte teksty
@@ -62,7 +62,8 @@ Kotlin bez Compose, rysowanie na `Canvas`, `minSdk 29`, `targetSdk 36`, Java 17.
 - `KeyboardView.kt`: wygląd, dotyk, kolory (`Theme`)
 - `KeyboardService.kt`: połączenie z systemem i polem tekstowym
 - `Suggest.kt`, `Neighbors.kt`, `Swipe.kt`: podpowiedzi, autokorekta i pisanie gestem
-- `Touches.kt`, `WordModel.kt`: miejsca dotknięć i model języka
+- `Touches.kt`, `Aim.kt`, `WordModel.kt`, `ModelLesson.kt`: miejsca dotknięć, zwykłe chybienia palca, model języka i to, czego uczy się w telefonie
+- `Habits.kt`, `Mistakes.kt`: nawyki w pisaniu i nauka na poprawkach
 - `Lang.kt`: różnice między językami pisania
 - `SetupActivity.kt` i `ui/`: ustawienia
 - `res/values` i `res/values-pl`: teksty po angielsku i polsku, w kodzie przez `t()`
@@ -105,7 +106,7 @@ słownika, bez wulgaryzmów; samego tekstu nie zapisujemy.
 Angielskie `pary_en.txt` i `kontekst_en.bin` powstają tak samo z angielskich części tych korpusów (z NLLB pierwsze 9 GB).
 
 ## Model języka
-`app/src/main/assets/model.bin` (polski, w aplikacji domyślnie wyłączony) powstaje skryptami `tools/model_dane.py`, `tools/model_ucz.py`
+`app/src/main/assets/model.bin` (polski) powstaje skryptami `tools/model_dane.py`, `tools/model_ucz.py`
 i `tools/model_zapis.py` z tekstów OpenSubtitles v2024 i NLLB v1 z OPUS. W pliku są same wagi, bez tekstów.
 
 ## Emoji

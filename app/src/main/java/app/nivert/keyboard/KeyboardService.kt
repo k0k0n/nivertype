@@ -1789,6 +1789,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val head = text.dropLast(a.length + b.length + 1)
         val before = Words.sentenceBefore(head, text.length >= 128).lowercase().split(' ').map { w -> w.trim { !it.isLetter() } }.filter { it.isNotEmpty() }
         val better = m.better(typed.lowercase(), a.lowercase(), before.takeLast(5), listOf(b.lowercase()), touch = view?.touches?.of(typed)) ?: return null
+        // Ktoś już pokazał, o co mu tu chodzi.
+        if (prefs.learning && (a.lowercase() in mistakes.wanted(typed) || better.joinToString(" ") in mistakes.refused(typed))) return null
         val now = better.mapIndexed { i, w -> if (i == 0) Words.matchCase(d.display(w), typed) else d.display(w) }.joinToString(" ")
         val tail = "$a $b"
         ic.beginBatchEdit()
@@ -1898,7 +1900,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         done.lastOrNull()?.takeIf { it.word == f.fixed }?.let { done[done.lastIndex] = Done(it.head, f.typed, f.typed) }
         if (f.words.isNotEmpty()) {
             val (was, now) = lastWords(f.fixed, 9) to lastWords(f.typed, 9)
-            if (was.size == now.size) for (i in was.indices) if (was[i] != now[i]) heardWrong(was[i], now[i])
+            if (was.size == now.size) for (i in was.indices) if (was[i] != now[i]) {
+                heardWrong(was[i], now[i])
+                if (canLearn() && dict?.isFoldTwin(now[i]) != true) mistakes.refuse(now[i], was[i])
+            }
             for (w in f.words) if (dict?.contains(w) == true) kept += w.lowercase() else if (dict?.isFoldTwin(w) != true) keep(w)
             return true
         }

@@ -29,7 +29,7 @@ Details: [PRIVACY.md](PRIVACY.md). Report vulnerabilities privately as described
 - Polish autocorrect: diacritics, typos, missing spaces and fixes based on neighbouring words
 - English typing with its own dictionary and autocorrect; swipe along the space bar to switch, or use both languages at once
 - Corrections take into account where exactly your finger landed
-- Trial Polish language model that reads the whole sentence and suggests fixes to earlier words, on the phone (off by default)
+- Polish language model that reads the whole sentence and suggests fixes to earlier words, and keeps learning on the phone (can be turned off)
 - Swipe typing and next-word suggestions
 - Emoji search in Polish and English
 - Clipboard history and pinned texts
@@ -65,7 +65,8 @@ Kotlin without Compose, drawn on `Canvas`, `minSdk 29`, `targetSdk 36`, Java 17.
 - `KeyboardView.kt`: look, touch, colors (`Theme`)
 - `KeyboardService.kt`: connection to the system and the text field
 - `Suggest.kt`, `Neighbors.kt`, `Swipe.kt`: suggestions, autocorrect and swipe typing
-- `Touches.kt`, `WordModel.kt`: touch positions and the language model
+- `Touches.kt`, `Aim.kt`, `WordModel.kt`, `ModelLesson.kt`: touch positions, usual finger misses, the language model and what it learns on the phone
+- `Habits.kt`, `Mistakes.kt`: typing habits and learning from corrections
 - `Lang.kt`: differences between typing languages
 - `SetupActivity.kt` and `ui/`: settings
 - `res/values` and `res/values-pl`: English and Polish texts, read with `t()`
@@ -84,7 +85,7 @@ Word lists are built by the scripts in `tools/`. The files contain words, hashes
 | `slowa_en.txt` (English, about 169,000 words) | [SCOWL](http://wordlist.aspell.net) (Kevin Atkinson, `licencje/SCOWL.txt`), FrequencyWords and wordfreq (CC BY-SA 4.0) |
 | `czasowniki_en.txt` (forms of English verbs) | `english-pos-dict` from LanguageTool (LGPL 2.1, `licencje/LGPL-2.1.txt`) |
 | `pary*.txt`, `kontekst*.bin` (next words and context) | word-pair counts from OPUS: OpenSubtitles v2024 (P. Lison, J. Tiedemann, *OpenSubtitles2016: Extracting Large Parallel Corpora from Movie and TV Subtitles*, LREC 2016) and NLLB v1 |
-| `model.bin` (Polish language model, off by default) | trained with `tools/model_*.py` on OpenSubtitles v2024 and NLLB v1 from OPUS |
+| `model.bin` (Polish language model) | trained with `tools/model_*.py` on OpenSubtitles v2024 and NLLB v1 from OPUS |
 | `emoji_pl.txt`, `emoji_en.txt` | [Unicode CLDR](https://github.com/unicode-org/cldr) (Unicode License v3, `licencje/UNICODE-LICENSE.txt`), flag names added by hand |
 
 ## License

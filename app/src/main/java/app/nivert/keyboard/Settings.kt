@@ -57,8 +57,8 @@ data class Prefs(
     val roundTop: Boolean = true,
     val autofill: Boolean = true,
     val context: Boolean = true,
-    /** Mały model języka, na razie próbny, więc wyłączony. */
-    val model: Boolean = false,
+    /** Mały model języka ([WordModel]), na razie tylko polski. */
+    val model: Boolean = true,
     /** Także w polach, które proszą o brak podpowiedzi, a wyglądają na zwykły tekst (Notatki Google). */
     val everywhere: Boolean = true,
     /** Folder ze zrzutami ekranu (adres z systemowego okna) albo null. */

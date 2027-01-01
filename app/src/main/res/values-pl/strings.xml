@@ -31,7 +31,7 @@
     <string name="after_a_space_in_polish">po spacji, np. „dzień” → „dobry”</string>
     <string name="autocorrect">Autokorekta</string>
     <string name="corrections_from_nearby_words">Poprawki z sąsiednich słów</string>
-    <string name="language_model">Próbny model języka</string>
+    <string name="language_model">Model języka</string>
     <string name="language_model_why">Czyta całe zdanie. Gdy wcześniejsze słowo nie pasuje, na pasku pojawia się np. „pisze → piszę”: stuknij, żeby zmienić. Uczy się dalej z tego, co piszesz. Tylko polski, działa w telefonie, bez internetu</string>
     <string name="eg_polish_u_rb_i">np. „u rób” → „i rób”; wymaga autokorekty</string>
     <string name="also_in_stubborn_apps">Także w opornych aplikacjach</string>
@@ -297,7 +297,7 @@
     <string name="update">Aktualizuj</string>
     <string name="cancel">Anuluj</string>
     <string name="suggestions_and_autocorrect">Podpowiedzi i autokorekta</string>
-    <string name="word_next_word_typos_correction">sieć neuronowa si sztuczna inteligencja próbny model języka zdanie słów następnego słowa literówki poprawianie ogonki logowanie hasła z menedżera autouzupełnianie google login poprawki z kontekstu sąsiednich zdanie ortografia notatki keep nie działa także w opornych aplikacjach wszędzie</string>
+    <string name="word_next_word_typos_correction">sieć neuronowa si sztuczna inteligencja model języka zdanie słów następnego słowa literówki poprawianie ogonki logowanie hasła z menedżera autouzupełnianie google login poprawki z kontekstu sąsiednich zdanie ortografia notatki keep nie działa także w opornych aplikacjach wszędzie</string>
     <string name="typing">Pisanie</string>
     <string name="swipe_gesture_glide_commas_conjunctions">gestem gesty przeciąganie swipe przecinki przed spójnikami wielka litera na początku zdania kropka po dwóch spacjach inteligentna interpunkcja cudzysłów myślnik</string>
     <string name="text_replacement">Zamiana tekstu</string>
