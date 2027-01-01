@@ -109,11 +109,11 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
 
     /**
      * O ile bitów (log2) słowo jest po [before] częstsze niż w ogóle, jak [ContextFixer.fits]. Zdanie liczymy raz,
-     * potem każde słowo jest tanie. Null: na początku zdania model nic nie wie.
+     * potem każde słowo jest tanie. [after]: słowa, które już stoją dalej. Null: bez sąsiadów model nic nie wie.
      */
-    fun fits(before: List<String>): ((String) -> Float)? {
-        if (before.isEmpty()) return null
-        val h = expect(before, emptyList())
+    fun fits(before: List<String>, after: List<String> = emptyList()): ((String) -> Float)? {
+        if (before.isEmpty() && after.isEmpty()) return null
+        val h = expect(before, after)
         val all = total(h)
         return { w ->
             val r = row(w)

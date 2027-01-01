@@ -1,3 +1,13 @@
+# 1.10.2 (98)
+- Pisanie gestem: przecinki wstawiają się same, jak przy stukaniu („wiem, że”, „dom, w którym”).
+- Słowo z gestu może się poprawić, gdy następne pokaże, że chodziło o inne o podobnym ruchu. Lepiej wychodzą też ogonki.
+- Backspace zaraz po geście kasuje słowo, a drugi cofa poprawkę.
+
+English:
+* Swipe typing (Polish): commas now go in on their own, as they do when you tap.
+* A swiped word can correct itself when the next one shows you meant a similar word. Accents come out right more often.
+* Backspace right after a swipe removes the word; a second one undoes the correction.
+
 # 1.10.1 (97)
 - Okno aktualizacji: zamiast wody kartę wypełnia światło, od lewej do prawej, razem z pobieraniem. Podczas instalacji świeci cała karta.
 - Naprawione: po anulowaniu pobierania mógł chwilę później wyskoczyć błąd.

@@ -71,7 +71,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     /** [words]: słowa zmienione przez kontekst, po cofnięciu zostają w spokoju. */
     private class Fix(val typed: String, val fixed: String, val sep: String, val words: List<String> = emptyList())
 
-    // Słowa z gestu i z paska: ktoś je wybrał, więc kontekst ich nie zmienia.
+    // Słowa z paska: ktoś je wybrał, więc kontekst ich nie zmienia.
     private val chosen = ArrayList<String>()
 
     // Ostatnie słowo z gestu i jego alternatywy (w pasku). Backspace zaraz potem kasuje całe słowo.
@@ -81,7 +81,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private val originals = ArrayList<Pair<String, String>>()
     /** Słowa zmienione przez reguły: model ich nie cofa. */
     private val settled = ArrayList<String>()
-    private class Swiped(val word: String, val alternatives: List<String>)
+    /** [before]: co klawiatura zmieniła tuż przed gestem (przecinek). Cofnie to drugi backspace, pierwszy kasuje słowo. */
+    private class Swiped(val word: String, val alternatives: List<String>, val before: Fix? = null)
+    /** Ostatnie słowa z gestu i inne, do których ten sam ruch też pasuje: tylko na takie wolno je zmienić. */
+    private val traces = ArrayList<Pair<String, List<Swipe.Hit>>>()
     // Słowo z gestu jest ze słownika: autokorekta go nie rusza (także rzadkiego).
     private var swipedWord: String? = null
     // Powrót kursorem na gotowe słowo: jego kawałki przed kursorem i za nim. Stuknięcie w pasku zmienia całe.
@@ -458,6 +461,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             rejected.clear()
             chosen.clear()
             originals.clear()
+            traces.clear()
             settled.clear()
             undone = null
             asked.clear()
@@ -672,14 +676,20 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         lastSpace = 0
         autoSpace = false
         val ic = currentInputConnection ?: return
-        if (!wholeWord && undoFix()) return
-        lastFix = null
         val sw = swiped
+        val fix = lastFix
+        // Zaraz po geście backspace kasuje słowo z gestu, a nie poprawkę słowa przed nim.
+        val word = sw != null && (fix == null || fix.fixed.endsWith(" ${sw.word}") && fix.typed.endsWith(" ${sw.word}"))
+        if (!wholeWord && !word && undoFix()) return
+        lastFix = null
         swiped = null
         if (sw != null && Words.currentWord(ic.getTextBeforeCursor(48, 0)) == sw.word &&
             ic.getSelectedText(0).isNullOrEmpty()
         ) {
             ic.deleteSurroundingText(sw.word.length, 0)
+            // Zmiana wcześniejszego słowa nie znika z pamięci: cofa ją następny backspace.
+            lastFix = fix?.takeIf { it.typed.endsWith(" ${sw.word}") && it.fixed.endsWith(" ${sw.word}") }
+                ?.let { Fix(it.typed.dropLast(sw.word.length), it.fixed.dropLast(sw.word.length), "", it.words - sw.word) } ?: sw.before
             return
         }
         if (wholeWord && ic.getSelectedText(0).isNullOrEmpty()) {
@@ -1473,17 +1483,24 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     }
 
     // Ostatnio policzone zdanie: przy kolejnych literach tego samego słowa model już nie liczy.
-    private var modelFor: Pair<WordModel, List<String>>? = null
-    private var modelFits: ((String) -> Float)? = null
+    private var modelFor: WordModel? = null
+    private val modelFits = LinkedHashMap<List<String>, (String) -> Float>()
 
     /** Model języka: jak słowa pasują do zdania [left]. Null, gdy wyłączony. */
     private fun modelFits(m: WordModel, left: CharSequence): ((String) -> Float)? {
         val before = lastWords(left)
-        if (modelFor?.let { it.first === m && it.second == before } != true) {
-            modelFits = m.fits(before)
-            modelFor = m to before
+        return modelAfter(m, before)
+    }
+
+    // Przy geście wraca pytanie o poprzednie miejsce w zdaniu, więc pamiętamy więcej niż jedno.
+    private fun modelAfter(m: WordModel, before: List<String>): ((String) -> Float)? {
+        if (modelFor !== m) modelFits.clear()
+        modelFor = m
+        modelFits[before]?.let { return it }
+        return m.fits(before)?.also {
+            if (modelFits.size == 3) modelFits.remove(modelFits.keys.first())
+            modelFits[before] = it
         }
-        return modelFits
     }
 
     /** Do pięciu ostatnich słów bieżącego zdania, małymi literami. */
@@ -1542,8 +1559,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     /**
      * Poprawka z sąsiednich słów: "u rób" -> "i rób". Patrzy na dwa ostatnie słowa i jedno przed nimi.
      * [last]: ostatnie słowo właśnie zmieniła autokorekta (wpisane, poprawione). [sep]: znak, który zaraz wejdzie.
+     * [comma]: przed przedostatnim słowem właśnie stanął przecinek.
      */
-    private fun contextFix(last: Pair<String, String>?, sep: String): Fix? {
+    private fun contextFix(last: Pair<String, String>?, sep: String, comma: Boolean = false): Fix? {
         if (!prefs.context || !correctOn()) return null
         val f = fixer ?: return null
         val d = dict ?: return null
@@ -1577,6 +1595,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         }
         val keepA = keep(a, firstA, sentenceStart(text.dropLast(b.length + 1), a)) || Words.inAddress(text.dropLast(b.length + 1), a)
         val keepB = last != null && firstB == null || keep(b, firstB, false)
+        val traceA = trace(a)
+        val traceB = trace(b)
+        if (!keepA && traceA != null) secondLook(text, before, a, b, traceA, sep, comma)?.let { return it }
         val joined = if (keepA || keepB) null else f.join(before.lowercase(), a.lowercase(), b.lowercase())
         if (joined != null) {
             ic.beginBatchEdit()
@@ -1592,12 +1613,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             before.lowercase(), a.lowercase(), b.lowercase(),
             keepA = keepA, keepB = keepB,
             typedA = (firstA ?: a).lowercase(), typedB = (firstB ?: b).lowercase(),
-        ) ?: return if (keepA) null else modelFix(text, a, firstA, b, last, sep)
+        ) ?: return if (keepA || traceA != null) null else modelFix(text, a, firstA, b, last, sep)
+        if (traceA != null && x != a.lowercase() && !drawn(a, x, traceA) || traceB != null && y != b.lowercase() && !drawn(b, y, traceB)) return null
         val na = if (x == a.lowercase()) a else Words.matchCase(d.display(x), firstA ?: a)
         val nb = if (y == b.lowercase()) b else Words.matchCase(d.display(y), firstB ?: b)
         ic.beginBatchEdit()
-        ic.deleteSurroundingText(tail.length, 0)
-        ic.commitText("$na $nb", 1)
+        val spare = comma && na != a && text.dropLast(tail.length).endsWith(", ") && !TextLogic.opensClause(na)
+        ic.deleteSurroundingText(tail.length + if (spare) 2 else 0, 0)
+        ic.commitText((if (spare) " " else "") + "$na $nb", 1)
         ic.endBatchEdit()
         val typedLast = if (last != null && last.second == b) last.first else b
         val changed = listOfNotNull(a.takeIf { na != a }, typedLast.takeIf { nb != typedLast })
@@ -1608,7 +1631,51 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         if (na != a && firstA == null && !d.contains(a) && canLearn()) user.unlearn(a)
         if (nb != b && firstB == null && !d.contains(b) && canLearn()) user.unlearn(b)
         explainPair(text, b, "$a $typedLast", "$na $nb")
-        return Fix("$a $typedLast", "$na $nb", sep, changed)
+        return if (spare) Fix(", $a $typedLast", " $na $nb", sep, changed) else Fix("$a $typedLast", "$na $nb", sep, changed)
+    }
+
+    private fun trace(w: String) = traces.lastOrNull { it.first == w.lowercase() }?.second
+
+    /** Czy słowo z gestu [w] wolno zmienić na [to]: te same litery albo ten sam ruch. */
+    private fun drawn(w: String, to: String, trace: List<Swipe.Hit>) =
+        Words.fold(w.lowercase()) == Words.fold(to) || trace.any { it.word.lowercase() == to }
+
+    /** Gest [a] jeszcze raz, gdy znamy już następne słowo: z podobnych ruchów wygrywa słowo pasujące do obu sąsiadów. */
+    private fun secondLook(text: CharSequence, before: String, a: String, b: String, trace: List<Swipe.Hit>, sep: String, comma: Boolean): Fix? {
+        val f = fixer ?: return null
+        val d = dict ?: return null
+        val ic = currentInputConnection ?: return null
+        val low = b.lowercase()
+        val left = lastWords(text.dropLast(a.length + b.length + 1))
+        val both = pack.model?.fits(left, listOf(low))
+        val one = pack.model?.let { modelAfter(it, left) }
+        fun cost(h: Swipe.Hit): Float {
+            val w = h.word.lowercase()
+            var bits = f.fits(w, before)?.invoke(low)?.coerceIn(-LOOK_MAX, LOOK_MAX) ?: 0f
+            bits *= LOOK
+            if (both != null) bits += LOOK_MODEL * (both(w) - (one?.invoke(w) ?: 0f))
+            return h.cost - bits
+        }
+        val now = trace.firstOrNull { it.word.equals(a, true) } ?: return null
+        val better = trace.filter { it !== now && d.contains(it.word) }.minByOrNull(::cost) ?: return null
+        if (cost(better) > cost(now) - LOOK_MARGIN) return null
+        val word = Words.matchCase(better.word, a)
+        val head = text.dropLast(a.length + b.length + 1)
+        // „wiem ze” -> „wiem, że”: przecinek przeszedł już obok, więc wchodzi razem ze słowem.
+        val at = if (commaOn() && !comma) TextLogic.commaAt("$head$word") else null
+        // „wyszedł, że sklepu” -> „wyszedł ze sklepu”: a tutaj znika.
+        val spare = comma && head.endsWith(", ") && !TextLogic.opensClause(word)
+        val from = at ?: if (spare) head.length - 2 else head.length
+        val typed = text.substring(from)
+        val fixed = (if (at != null) "," else "") + (if (spare) " " else head.substring(from)) + "$word $b"
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(typed.length, 0)
+        ic.commitText(fixed, 1)
+        ic.endBatchEdit()
+        traces += word.lowercase() to trace
+        settle(word)
+        explainPair(text, b, "$a $b", "$word $b")
+        return Fix(typed, fixed, sep, listOf(a))
     }
 
     private fun settle(w: String) {
@@ -1766,10 +1833,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         endVoice()
         typing()
         val ic = currentInputConnection ?: return
-        // Stuknięte słowo tuż przed gestem kończy się tutaj: spację wstawiamy sami, więc i poprawka musi wejść teraz.
-        if (swiped == null && ic.getTextBeforeCursor(1, 0)?.lastOrNull()?.isLetter() == true) {
-            autoCorrect()
-            learnWord()
+        // Słowo tuż przed gestem kończy się tutaj: spację wstawiamy sami, więc to, co robi spacja, musi się stać teraz.
+        var early: Fix? = null
+        if (ic.getTextBeforeCursor(1, 0)?.lastOrNull()?.isLetter() == true) {
+            if (swiped == null) {
+                autoDot(autoCorrect(), " ")
+                learnWord()
+            }
+            early = autoComma() ?: autoZe()
+            learnPair(" ")
         }
         // Poprzednie słowo pomaga wybrać między podobnymi ruchami. Czytane na chwilę, nigdzie nie zapisywane.
         val text = ic.getTextBeforeCursor(48, 0)
@@ -1782,32 +1854,39 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             val own = if (prefs.context) p.fixer?.fits(before, before2) else null
             val more = p.model?.let { modelFits(it, ic.getTextBeforeCursor(LEFT, 0) ?: "") }
             val fits: ((String) -> Float)? = if (more == null) own else { w -> (own?.invoke(w) ?: 0f) + 0.5f * more(w) }
-            return Swipe.hits(path, keys, keyW, d, limit = 3, expected = expected, fits = fits).map { Swipe.Hit(d.display(it.word), it.cost) }
+            return Swipe.hits(path, keys, keyW, d, limit = TRACES, expected = expected, fits = fits).map { Swipe.Hit(d.display(it.word), it.cost) }
         }
         val two = both()
         val main = packs[base]
         val other = second
-        val found = if (two == null || main == null || other == null) hits(pack).map { it.word } else {
+        val found = if (two == null || main == null || other == null) hits(pack) else {
             // O słowie decyduje ruch, w obu słownikach naraz. Język zdania tylko rozstrzyga między podobnymi.
             val lean = GESTURE_LEAN * two.context(TwoLanguages.lastWords(ic.getTextBeforeCursor(96, 0) ?: ""))
             val all = (hits(main).map { Triple(it.word, it.cost - lean, main) } + hits(other).map { Triple(it.word, it.cost + lean, other) }).sortedBy { it.second }
             all.firstOrNull()?.let { pack = it.third }
-            all.map { it.first }.distinctBy { it.lowercase() }.take(3)
+            all.map { Swipe.Hit(it.first, it.second) }.distinctBy { it.word.lowercase() }.take(TRACES)
         }
         if (found.isEmpty()) return
         lastSpace = 0
         lastFix = null
         autoSpace = false
-        val cased = found.map { if (capital) it.replaceFirstChar(Char::uppercaseChar) else it }
+        val cased = found.take(3).map { if (capital) it.word.replaceFirstChar(Char::uppercaseChar) else it.word }
         val prev = ic.getTextBeforeCursor(1, 0)?.lastOrNull()
         val space = if (prev != null && (prev.isLetterOrDigit() || prev in PUNCTUATION)) " " else ""
         ic.commitText(space + cased[0], 1)
         Lesson.saw(LessonMove.SWIPE)
-        swiped = Swiped(cased[0], cased.drop(1))
+        // Spacja przed gestem jest już w tekście i kończy cofany kawałek.
+        swiped = Swiped(cased[0], cased.drop(1), early)
         swipedWord = cased[0]
-        choose(cased[0])
-        // Wcześniejsze stuknięte słowo może nie pasować do słowa z gestu.
-        lastFix = contextFix(null, "")
+        traces += cased[0].lowercase() to found
+        while (traces.size > 4) traces.removeAt(0)
+        // Wcześniejsze słowo może nie pasować do słowa z gestu.
+        lastFix = contextFix(null, "", early != null)
+        val now = Words.currentWord(ic.getTextBeforeCursor(48, 0))
+        if (now != cased[0]) {
+            swiped = Swiped(now, (cased - now).take(2))
+            swipedWord = now
+        }
         refreshShift()
         refreshSuggestions()
     }
@@ -1830,10 +1909,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     }
 
     /** Para „poprzednie słowo -> to słowo” po spacji. Tylko znane słowa, żeby nie uczyć się literówek. */
-    private fun learnPair() {
+    private fun learnPair(end: String = "") {
         if (!learnOn || !prefs.learnPairs) return
         val d = dict ?: return
-        val (a, b) = Words.pairBefore(currentInputConnection?.getTextBeforeCursor(96, 0)) ?: return
+        val (a, b) = Words.pairBefore("${currentInputConnection?.getTextBeforeCursor(96, 0) ?: ""}$end") ?: return
         fun known(w: String) = d.contains(w.lowercase()) || user.count(w) >= UserWords.MIN_USES
         if (known(a) && known(b)) pairs.learn(a, b)
     }
@@ -2136,6 +2215,13 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         /** Tyle znaków przed kursorem czytamy, żeby zgłoszona poprawka miała swoje zdanie. */
         /** Tyle tekstu przed kursorem wystarcza modelowi na pięć słów. */
         private const val LEFT = 128
+        /** Tyle słów pamiętamy dla jednego gestu: trzy do paska, reszta na drugie spojrzenie. */
+        private const val TRACES = 6
+        /** Drugie spojrzenie na gest: ile (w kosztach gestu) znaczy bit za pasowanie do następnego słowa i o ile trzeba wygrać. */
+        private const val LOOK = 0.5f
+        private const val LOOK_MAX = 6f
+        private const val LOOK_MODEL = 0.5f
+        private const val LOOK_MARGIN = 1f
         private const val ASK_TIMES = 3
         private const val SENTENCE = 160
         /** Słowo tak częste, że zaraz po kropce i nieznanym słowie to raczej ciąg dalszy zdania. */

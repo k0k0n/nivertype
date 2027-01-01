@@ -174,10 +174,10 @@ class LanguageTest : ServiceCase() {
         for (glowny in listOf("pl,en", "en,pl")) {
             oba(glowny)
             for (zdanie in listOf(
-                "how are you czyli nie znalazło", "testujemy nowy adres grupy how are you", "what are you doing dzisiaj wieczorem", "napisz do mnie when you are ready",
+                "how are you, czyli nie znalazło", "testujemy nowy adres grupy how are you", "what are you doing dzisiaj wieczorem", "napisz do mnie when you are ready",
             )) {
                 field(zwykle)
-                for (w in zdanie.split(' ')) s.onSwipe(Swipe.resample(Swipe.idealPath(Words.fold(w), keys)!!, 60), keys, 108f, false)
+                for (w in zdanie.split(' ')) s.onSwipe(Swipe.resample(Swipe.idealPath(Words.fold(w.trimEnd(',')), keys)!!, 60), keys, 108f, false)
                 assertEquals(glowny, zdanie, t().lowercase())
             }
         }

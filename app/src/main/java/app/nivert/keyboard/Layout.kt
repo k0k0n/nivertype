@@ -375,6 +375,9 @@ object TextLogic {
         return xe to (if (withComma) "," else "") + " że " + before.substring(ys, ye)
     }
 
+    /** Słowo, przed którym zwykle stoi przecinek. */
+    fun opensClause(word: String) = word.lowercase() in commaWords
+
     /** Słowo kończące się w [end]: (początek, koniec) albo null. */
     private fun wordBefore(s: CharSequence, end: Int): Pair<Int, Int>? {
         var i = end

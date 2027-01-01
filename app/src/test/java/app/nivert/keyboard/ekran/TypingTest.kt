@@ -557,6 +557,49 @@ class TypingTest : ServiceCase() {
         assertEquals("nie pisałem gestem więc", t())
     }
 
+    /** Całe zdanie gestami, bez stukania spacji: przecinki, ogonki i cofanie działają jak przy stukaniu. */
+    @Test
+    fun zdanieGestami() {
+        kontekst()
+        fun gesty(slowa: String) = slowa.split(" ").forEach { gest(it) }
+        gesty("wiem ze jest dobrze")
+        assertEquals("wiem, że jest dobrze", t())
+        s.onText(".")
+        assertEquals("wiem, że jest dobrze.", t())
+        field(zwykle)
+        gesty("dom w ktorym mieszkam")
+        assertEquals("dom, w którym mieszkam", t())
+        field(zwykle)
+        gesty("wyszedl ze sklepu")
+        assertEquals("wyszedł ze sklepu", t())
+        // Pierwszy backspace kasuje słowo z gestu, drugi przecinek, a raz cofnięty już nie wraca.
+        field(zwykle)
+        gesty("wiem ze jest")
+        s.onBackspace(false)
+        assertEquals("wiem, że ", t())
+        s.onBackspace(false)
+        assertEquals("wiem że", t())
+        gest("jest")
+        assertEquals("wiem że jest", t())
+        ustawienie(Settings.COMMAS, false)
+        field(zwykle)
+        gesty("wiem ze jest dobrze")
+        assertEquals("wiem że jest dobrze", t())
+        ustawienie(Settings.COMMAS, true)
+        field(haslo)
+        gesty("wiem ze jest dobrze")
+        assertTrue(t(), ',' !in t())
+    }
+
+    private fun gest(slowo: String) {
+        val keys = HashMap<Char, Pt>()
+        listOf("qwertyuiop" to 0f, "asdfghjkl" to 0.5f, "zxcvbnm" to 1.5f).forEachIndexed { r, (l, o) ->
+            l.forEachIndexed { i, c -> keys[c] = Pt(108f * (i + o + 0.5f), 163f * (r + 0.5f)) }
+        }
+        if (slowo.length > 1) return s.onSwipe(Swipe.resample(Swipe.idealPath(slowo, keys)!!, 60), keys, 108f, false)
+        type(" $slowo ")
+    }
+
     /** Ekran „Dlaczego nie poprawiło?” pokazuje prawdziwy powód, a haseł nie zapisuje. */
     @Test
     fun powodBrakuPoprawki() {

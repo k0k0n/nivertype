@@ -4,7 +4,19 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.10.1 (97)
+## 1.10.2 (98)
+
+- Swipe typing (Polish): commas now go in on their own, as they do when you tap.
+- A swiped word can correct itself when the next one shows you meant a similar word. Accents come out right more often.
+- Backspace right after a swipe removes the word; a second one undoes the correction.
+
+**Polski**
+
+- Pisanie gestem: przecinki wstawiają się same, jak przy stukaniu („wiem, że”, „dom, w którym”).
+- Słowo z gestu może się poprawić, gdy następne pokaże, że chodziło o inne o podobnym ruchu. Lepiej wychodzą też ogonki.
+- Backspace zaraz po geście kasuje słowo, a drugi cofa poprawkę.
+
+## 1.10.1 (97) – 2026-12-31
 
 - Update screen: light now fills the card from left to right as the file downloads, instead of water. The whole card glows during installation.
 - Fixed: an error could appear a moment after you cancelled a download.
