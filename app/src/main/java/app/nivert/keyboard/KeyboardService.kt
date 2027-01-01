@@ -126,6 +126,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private val pairs get() = pack.pairs
     private var user = UserWords()
     private var mistakes = Mistakes()
+    private var aim = Aim()
+    private val aimFile get() = File(noBackupFilesDir, Settings.AIM_FILE)
     private val mistakesFile get() = File(noBackupFilesDir, Settings.MISTAKES_FILE)
     private val userFile get() = File(noBackupFilesDir, Settings.WORDS_FILE)
     private fun pairsFile(l: Lang) = File(noBackupFilesDir, l.learnedPairs)
@@ -172,6 +174,11 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         if (key == Settings.CLEAR_PAIRS) {
             for (p in packs.values) p.pairs = UserPairs()
             for (l in Lang.values()) erase(pairsFile(l))
+            forgetLessons()
+        }
+        if (key == Settings.CLEAR_AIM) {
+            aim = Aim()
+            erase(aimFile)
         }
         if (key == Settings.CLEAR_PINS) {
             pinsRound++
@@ -195,6 +202,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             for (p in packs.values) {
                 val pairs = p.pairs
                 bring(pairs, pairsFile(p.lang), { t -> UserPairs.parse(t) }) { pairs.merge(it) }
+                p.model?.let { bringLesson(p.lang, it) }
             }
             loadPins(instead = true)
             loadShortcuts()
@@ -205,6 +213,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             view?.setRecentEmoji(emptyList())
         }
         prefs = Settings.load(sp)
+        aimView()
         if (prefs.lang != base || prefs.bilingual != (second != null)) switchTo(prefs.lang)
         packs.values.forEach(::loadModel)
         if (prefs.langs != emojiLangs) loadEmoji()
@@ -224,10 +233,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         // Dopiero teraz: o każdej późniejszej kopii powie już nasłuch.
         known = DataFiles.round
         Learned.onForgetWord = { user.forget(it); saveWords() }
-        Learned.onForgetPair = { l, a, b -> packs[l]?.pairs?.forget(a, b); saveWords() }
+        Learned.onForgetPair = { l, a, b -> packs[l]?.let { p ->
+            p.pairs.forget(a, b)
+            p.model?.let { m -> if (!disk.isShutdown) disk.execute { m.forget(b) } }
+        }; saveWords() }
         Learned.onForgetFix = { a, b -> mistakes.forget(a, b); saveWords() }
         val own = mistakes
         bring(own, mistakesFile, { Mistakes.parse(it) }) { own.merge(it) }
+        val spots = aim
+        bring(spots, aimFile, { Aim.parse(it) }) { spots.merge(it) }
         val words = user
         words.expect()
         bring(words, userFile, { UserWords.parse(it) }) { words.restore(it); refreshSuggestions() }
@@ -368,6 +382,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private fun loadModel(p: Pack) {
         val file = p.lang.model ?: return
         if (!prefs.model || !prefs.context) {
+            p.model?.let { saveLesson(p.lang, it) }
             p.model = null
             p.modelAsked = false
             return
@@ -379,6 +394,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             val m = WordModel(assets.open(file).use { it.readBytes() }, d)
             p.nextReady.await()
             p.next?.let { m.offer(it.all()) }
+            bringLesson(p.lang, m)
             // W tym czasie ktoś mógł go wyłączyć.
             main.post { if (p.modelAsked) p.model = m }
         }.start()
@@ -438,6 +454,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         emojiSearch?.let(v::setEmojiSearch)
         v.setRecentEmoji(if (prefs.recentEmoji) recent.items else emptyList())
         view = v
+        aimView()
         window?.window?.let { w ->
             w.navigationBarColor = v.backgroundColorInt
             // Bez tego Android 15+ kładzie na trzech przyciskach nawigacji półprzezroczysty pas w innym kolorze.
@@ -499,6 +516,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
                 showPreview = !isPassword(),
                 emojiRow = isPlainText(),
             )
+            aimView()
         } else view?.updateField(enterLabel(info), showPreview = !isPassword(), emojiRow = isPlainText())
         refreshShift()
         refreshSuggestions()
@@ -522,6 +540,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     }
 
     override fun onFinishInput() {
+        hearOut()
         saveWords()
         super.onFinishInput()
     }
@@ -618,6 +637,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             val fix = autoCorrect()
             learnWord()
             finished(typed)
+            if (text[0] in ".!?") {
+                learnPair(" ")   // ostatnie słowo zdania nie doczeka się spacji
+                sentenceOver = true
+            }
             val dot = autoDot(fix, text)
             val near = contextFix(fix, text) ?: dot
             if (fix != null || near != null) {
@@ -1316,6 +1339,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             else {
                 val first = originals.lastOrNull { it.first == old.lowercase() }?.second ?: old
                 ownFix(first, word, instead = old)
+                heardWrong(old, word)
             }
             return
         }
@@ -1558,8 +1582,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     }
 
     /** Do pięciu ostatnich słów bieżącego zdania, małymi literami. */
-    private fun lastWords(left: CharSequence): List<String> =
-        Words.sentenceBefore("$left ", left.length >= LEFT).lowercase().split(' ').map { w -> w.trim { !it.isLetter() } }.filter { it.isNotEmpty() }.takeLast(5)
+    private fun lastWords(left: CharSequence, most: Int = 5): List<String> =
+        Words.sentenceBefore("$left ", left.length >= LEFT).lowercase().split(' ').map { w -> w.trim { !it.isLetter() } }.filter { it.isNotEmpty() }.takeLast(most)
 
     /** [fits] do paska: z modelem języka właściwe słowo częściej trafia na pasek już po dwóch literach. */
     private fun barFits(before: CharSequence?, word: String): ((String) -> Float)? {
@@ -1743,6 +1767,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         ic.endBatchEdit()
         traces += word.lowercase() to trace
         settle(word)
+        heardWrong(a, word)
         explainPair(text, b, "$a $b", "$word $b")
         return Fix(typed, fixed, sep, listOf(a))
     }
@@ -1872,6 +1897,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         // Policzone tutaj: następna spacja nie liczy tego drugi raz.
         done.lastOrNull()?.takeIf { it.word == f.fixed }?.let { done[done.lastIndex] = Done(it.head, f.typed, f.typed) }
         if (f.words.isNotEmpty()) {
+            val (was, now) = lastWords(f.fixed, 9) to lastWords(f.typed, 9)
+            if (was.size == now.size) for (i in was.indices) if (was[i] != now[i]) heardWrong(was[i], now[i])
             for (w in f.words) if (dict?.contains(w) == true) kept += w.lowercase() else if (dict?.isFoldTwin(w) != true) keep(w)
             return true
         }
@@ -1896,10 +1923,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
      * Tekst przed słowem pamiętamy tylko dla kilku ostatnich słów i tylko w tym polu.
      */
     private fun finished(typed: String) {
-        if (!canLearn() || hintOnly || typed.length < 2) return
+        if (!learnOn || hintOnly || typed.length < 2) return
         val before = currentInputConnection?.getTextBeforeCursor(64, 0) ?: return
         val word = Words.currentWord(before)
         if (word.isEmpty()) return
+        if (prefs.finger && dict?.contains(word.lowercase()) == true) view?.touches?.of(typed)?.teach(aim, word)
+        if (!prefs.learning) return
         val head = before.dropLast(word.length).takeLast(40).toString()
         val old = done.indexOfLast { it.head == head }
         if (old >= 0) {
@@ -2025,8 +2054,75 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val d = dict ?: return
         val (a, b) = Words.pairBefore("${currentInputConnection?.getTextBeforeCursor(96, 0) ?: ""}$end") ?: return
         fun known(w: String) = d.contains(w.lowercase()) || user.count(w) >= UserWords.MIN_USES
-        if (known(a) && known(b)) pairs.learn(a, b)
+        if (!known(a) || !known(b)) return
+        pairs.learn(a, b)
+        hear("${currentInputConnection?.getTextBeforeCursor(LEFT, 0) ?: ""}$end")
     }
+
+    /** Zdanie dla modelu: [words] to jego słowa, ostatnie [fresh] napisane teraz. Tylko w pamięci. */
+    private class Heard(val model: WordModel, val dict: Dictionary, val words: MutableList<String>, val fresh: Int)
+    private var heard: Heard? = null
+    private var sentenceOver = false
+
+    /**
+     * Model uczy się dopiero skończonego zdania. Do tego czasu ktoś może poprawić, skasować albo przyjąć podpowiedź,
+     * a pomyłki nie wolno utrwalić.
+     */
+    private fun hear(text: CharSequence) {
+        val m = pack.model ?: return
+        val words = lastWords(text, Int.MAX_VALUE)
+        if (words.size < 2) return
+        var old = heard
+        if (old != null && (sentenceOver || old.model !== m || words.size < old.words.size && words[0] != old.words[0])) {
+            hearOut()
+            old = null
+        }
+        sentenceOver = false
+        // Dłuższe zdanie przesuwa się w oknie, więc liczba słów przestaje rosnąć.
+        val more = if (old == null) 1 else old.fresh + if (text.length >= LEFT) 1 else words.size - old.words.size
+        heard = Heard(m, dict ?: return, words.toMutableList(), more.coerceIn(1, words.size - 1))
+    }
+
+    /** Słowo w zdaniu zmienione już po napisaniu. */
+    private fun heardWrong(was: String, now: String) {
+        val w = heard?.words ?: return
+        val i = w.lastIndexOf(was.lowercase())
+        if (i >= 0) w[i] = now.lowercase()
+    }
+
+    private fun hearOut() {
+        val h = heard ?: return
+        heard = null
+        if (disk.isShutdown) return
+        disk.execute {
+            for (i in h.words.size - h.fresh until h.words.size) if (h.dict.contains(h.words[i])) h.model.learn(h.words.subList(maxOf(0, i - 5), i), h.words[i])
+        }
+    }
+
+    /** Nauka modelu z pliku. Gdy w pamięci jest jej więcej, zostaje ta z pamięci. */
+    private fun bringLesson(l: Lang, m: WordModel) {
+        val f = File(noBackupFilesDir, l.lesson ?: return)
+        if (!disk.isShutdown) disk.execute { if (f.exists()) runCatching { f.readText() }.getOrNull()?.let(ModelLesson::parse)?.let(m.lesson::take) }
+    }
+
+    private fun saveLesson(l: Lang, m: WordModel) {
+        val f = File(noBackupFilesDir, l.lesson ?: return)
+        if (disk.isShutdown) return
+        val seen = known
+        // Zapis po nauce z tej samej kolejki, a liczenie poza głównym wątkiem.
+        disk.execute {
+            if (m.lesson.dirty && !(runCatching { DataFiles.write(f, m.lesson.serialize(), seen) }.getOrDefault(false))) m.lesson.dirty = true
+        }
+    }
+
+    private fun forgetLessons() {
+        heard = null
+        for (l in Lang.values()) l.lesson?.let { erase(File(noBackupFilesDir, it)) }
+        for (p in packs.values) p.model?.let { m -> if (!disk.isShutdown) disk.execute { m.lesson.clear() } }
+    }
+
+    /** W haśle klawisze są dokładnie tam, gdzie je widać. */
+    private fun aimView() { view?.aim = if (prefs.finger && !isPassword()) aim else null }
 
     private fun recentOn() = learnOn && prefs.recentEmoji
 
@@ -2066,6 +2162,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         for (k in packs.values) k.pairs.let { if (it.dirty && it !in loading) save(pairsFile(k.lang), it.serialize(), it::notSaved) }
         val u = user
         if (u.dirty && u !in loading) save(userFile, u.serialize(), u::notSaved)
+        val spots = aim
+        if (spots.dirty && spots !in loading) save(aimFile, spots.serialize(), spots::notSaved)
+        for (k in packs.values) k.model?.let { saveLesson(k.lang, it) }
         val m = mistakes
         if (m.dirty && m !in loading) save(mistakesFile, m.serialize(), m::notSaved)
     }
@@ -2208,6 +2307,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         ic.endBatchEdit()
         hint = null
         lastFix = Fix(tail, now, "", listOf(h.word))
+        heardWrong(h.word, h.better)
         refreshSuggestions()
     }
 

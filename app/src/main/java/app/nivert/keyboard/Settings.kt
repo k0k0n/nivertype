@@ -42,6 +42,8 @@ data class Prefs(
     val swipe: Boolean = true,
     val nextWords: Boolean = true,
     val learnPairs: Boolean = true,
+    /** Nauka, gdzie trafia palec ([Aim]). */
+    val finger: Boolean = true,
     val voiceOffline: Boolean = true,
     /** Mikrofon na stałe po prawej stronie paska nad klawiszami. */
     val mic: Boolean = true,
@@ -102,6 +104,7 @@ object Settings {
     const val SWIPE = "gesty"
     const val NEXT_WORDS = "nastepne_slowo"
     const val LEARN_PAIRS = "uczenie_par"
+    const val FINGER = "uczenie_palca"
     const val VOICE_OFFLINE = "glos_offline"
     const val MIC = "mikrofon_w_pasku"
     /** Kiedy przywrócono domyślne (żeby klawiatura zauważyła). */
@@ -114,10 +117,14 @@ object Settings {
     const val CLEAR_PINS = "wyczysc_przypiete"
     /** Znacznik czasu: zmiana mówi klawiaturze, żeby zapomniała nauczone pary. */
     const val CLEAR_PAIRS = "wyczysc_pary"
+    /** Znacznik czasu: zmiana mówi klawiaturze, żeby zapomniała, gdzie trafia palec. */
+    const val CLEAR_AIM = "wyczysc_palec"
     /** Znacznik czasu: zmiana mówi klawiaturze, żeby zapomniała nauczone słowa. */
     const val CLEAR_WORDS = "wyczysc_slowa"
     const val WORDS_FILE = "slowa_uzytkownika.txt"
     /** Własne poprawki i cofnięte poprawki klawiatury, patrz [Mistakes]. */
+    /** Zwykłe chybienia palca, patrz [Aim]. */
+    const val AIM_FILE = "palec.txt"
     const val MISTAKES_FILE = "bledy.txt"
     /** Znacznik czasu: wczytano kopię danych, klawiatura czyta swoje pliki od nowa. */
     const val RESTORED = "wczytano_kopie"
@@ -200,6 +207,7 @@ object Settings {
             swipe = sp.getBoolean(SWIPE, d.swipe),
             nextWords = sp.getBoolean(NEXT_WORDS, d.nextWords),
             learnPairs = sp.getBoolean(LEARN_PAIRS, d.learnPairs),
+            finger = sp.getBoolean(FINGER, d.finger),
             voiceOffline = sp.getBoolean(VOICE_OFFLINE, d.voiceOffline),
             mic = sp.getBoolean(MIC, d.mic),
             tools = sp.getBoolean(TOOLS, d.tools),

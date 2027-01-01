@@ -742,7 +742,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
         if (Layouts.hit(keys, x, y) == null) return
         // Najpierw kończymy poprzedni klawisz: spacja może wrócić z „123” na litery, a wtedy pod palcem jest już co innego.
         finishTyping()
-        val key = Layouts.hit(keys, x, y) ?: return
+        val key = hit(x, y) ?: return
         toolsOpen = false
 
         val p = Press(e.getPointerId(index), key)
@@ -808,7 +808,7 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
                     checkSwipe(p, x, y)
                     if (p.swiping) { invalidate(); return }
                 }
-                val k = Layouts.hit(keys, x, y) ?: return
+                val k = hit(x, y) ?: return
                 if (k !== p.key && k.type == KeyType.CHAR) {
                     p.key = k
                     p.at = Pt(x, y)
@@ -1030,13 +1030,29 @@ class KeyboardView(context: Context, private val out: Listener) : View(context) 
     /** Gdzie palec trafiał w ostatnie litery. */
     val touches = Touches()
 
+    /** Gdzie ten ktoś zwykle chybia. Null: nauka wyłączona. */
+    var aim: Aim? = null
+
+    /** Klawisz pod palcem, a przy krawędzi litery ten, w który ktoś raczej celował ([Aim]). */
+    private fun hit(x: Float, y: Float): Key? {
+        val k = Layouts.hit(keys, x, y) ?: return null
+        val a = aim ?: return k
+        val c = k.label.singleOrNull() ?: return k
+        if (page != Page.LETTERS || searchMode || k.type != KeyType.CHAR || c !in 'a'..'z') return k
+        val centers = letterCenters()
+        val q = centers['q'] ?: return k
+        val z = centers['a'] ?: return k
+        val to = a.pick(Touches.sizeOf(keyW(), z.y - q.y), c, Pt(x, y), centers, keyW(), z.y - q.y)
+        return if (to == c) k else letterKeys().firstOrNull { it.label[0] == to } ?: k
+    }
+
     private fun mark(p: Press) {
         if (searchMode) return
         val c = p.key.label.singleOrNull()
         val keys = if (page == Page.LETTERS && p.variants == null && c != null && c in 'a'..'z') letterCenters() else null
         val a = keys?.get('q')
         val z = keys?.get('a')
-        if (c != null && keys != null && a != null && z != null) touches.add(c, p.at, keys, keyW(), z.y - a.y)
+        if (c != null && keys != null && a != null && z != null) touches.add(c, p.at, keys, keyW(), z.y - a.y, aim)
         else touches.add(p.variants?.get(p.selected) ?: p.key.label)
     }
 

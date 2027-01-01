@@ -6,8 +6,8 @@ import java.nio.ByteOrder
 // Czysty Kotlin, bez Androida: mały model języka (`model.bin`, uczy go `tools/model_ucz.py`).
 
 /**
- * Ocenia, które słowo pasuje do pięciu słów przed nim i kilku po nim. Działa w telefonie, bez internetu i niczego nie
- * zapamiętuje. Wiersz 0 to brak słowa, 1 nieznane, dalej słowa od najczęstszego.
+ * Ocenia, które słowo pasuje do pięciu słów przed nim i kilku po nim. Działa w telefonie, bez internetu, i tam też uczy się
+ * dalej ([learn]). Wiersz 0 to brak słowa, 1 nieznane, dalej słowa od najczęstszego.
  */
 class WordModel(data: ByteArray, private val dict: Dictionary) {
     private val rows: Int
@@ -19,6 +19,8 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
     /** Skrót słowa w starszych bitach, numer wiersza w młodszych. */
     private val index: LongArray
     private val layers: List<Layer>
+    /** Czego nauczył się w telefonie. */
+    val lesson: ModelLesson
 
     private class Layer(val weights: FloatArray, val bias: FloatArray)
 
@@ -48,6 +50,7 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
             return FloatArray(n) { b.short * s }
         }
         layers = listOf(CONTEXT * dim to h1, h1 to h2, h2 to dim).map { (a, z) -> Layer(floats(a * z), floats(z)) }
+        lesson = ModelLesson(data.contentHashCode(), h2, dim, rows)
     }
 
     private fun row(w: String): Int {
@@ -64,20 +67,34 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
     fun knows(w: String) = row(w) != UNKNOWN
 
     /** Słowo oczekiwane w miejscu między [before] i [after], jako wektor. */
-    private fun expect(before: List<String>, after: List<String>): FloatArray {
+    private fun expect(before: List<String>, after: List<String>): FloatArray = last(hidden(before, after))
+
+    /** Ostatnia warstwa, razem z nauką z telefonu. */
+    private fun last(x: FloatArray): FloatArray {
+        val l = layers.last()
+        val own = lesson.layer
+        return FloatArray(dim) { i ->
+            val at = i * x.size
+            var s = l.bias[i] + own[dim * x.size + i]
+            for (j in x.indices) s += (l.weights[at + j] + own[at + j]) * x[j]
+            s
+        }
+    }
+
+    private fun hidden(before: List<String>, after: List<String>): FloatArray {
         var x = FloatArray(CONTEXT * dim)
         for (i in 0 until CONTEXT) {
             val w = if (i < SIDE) before.getOrNull(before.size - SIDE + i) else after.getOrNull(i - SIDE)
             val r = if (w == null) 0 else row(w)
             for (j in 0 until dim) x[i * dim + j] = vectors[from + r * dim + j] * scale[r]
         }
-        for ((n, l) in layers.withIndex()) {
+        for (l in layers.dropLast(1)) {
             val y = FloatArray(l.bias.size)
             for (i in y.indices) {
                 var s = l.bias[i]
                 val at = i * x.size
                 for (j in x.indices) s += l.weights[at + j] * x[j]
-                y[i] = if (n < layers.size - 1 && s < 0f) 0f else s
+                y[i] = maxOf(0f, s)
             }
             x = y
         }
@@ -88,7 +105,66 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
         var s = 0f
         val at = from + r * dim
         for (j in 0 until dim) s += h[j] * vectors[at + j]
-        return s * scale[r] + bias[r]
+        s = s * scale[r] + bias[r]
+        val own = lesson.words[r] ?: return s
+        for (j in 0 until dim) s += h[j] * own[j]
+        return s + own[dim]
+    }
+
+    /** Zapomina wszystko, czego nauczył się o słowie [w]. */
+    @Synchronized
+    fun forget(w: String) {
+        if (lesson.words[row(w)] != null) { lesson.words[row(w)] = null; lesson.dirty = true }
+    }
+
+    /**
+     * Uczy się, że po [before] stało [word]. Jeden mały krok, kilka milisekund; z jednego wątku naraz.
+     * Dostrajamy tylko ostatnią warstwę i słowa: to wystarcza, a gotowa wiedza o języku zostaje.
+     */
+    @Synchronized
+    fun learn(before: List<String>, word: String) {
+        val r = row(word)
+        if (r == UNKNOWN || before.isEmpty()) return
+        val x = hidden(before, emptyList())
+        val h = last(x)
+        val n = minOf(COMMON, rows - 2)
+        val p = FloatArray(n) { score(h, it + 2) }
+        val top = p.max()
+        var sum = 0f
+        for (i in p.indices) { p[i] = Math.exp((p[i] - top).toDouble()).toFloat(); sum += p[i] }
+        val mine = minOf(1.0, Math.exp((score(h, r) - top).toDouble()) / sum).toFloat()
+        // W którą stronę powinno pójść oczekiwanie: do tego słowa, a od tych, których model się spodziewał.
+        val g = FloatArray(dim)
+        fun toward(row: Int, part: Float) {
+            val at = from + row * dim
+            val k = part * scale[row]
+            val own = lesson.words[row]
+            for (j in 0 until dim) g[j] += k * vectors[at + j] + if (own == null) 0f else part * own[j]
+        }
+        toward(r, 1f)
+        for (i in p.indices) { p[i] /= sum; if (p[i] > 1e-6f) toward(i + 2, -p[i]) }
+        val far = Math.sqrt(g.sumOf { (it * it).toDouble() }).toFloat()
+        val part = (if (r >= n + 2) 1 - mine else 1f) * minOf(1f, 3f / maxOf(far, 1e-6f))
+        val own = lesson.layer.copyOf()
+        val step = NET_STEP * part / (1 + x.sumOf { (it * it).toDouble() }.toFloat())
+        for (i in 0 until dim) {
+            val s = step * g[i]
+            for (j in x.indices) own[i * x.size + j] += s * x[j]
+            own[dim * x.size + i] += NET_STEP * part * g[i]
+        }
+        val size = 1 + h.sumOf { (it * it).toDouble() }.toFloat()
+        fun nudge(row: Int, by: Float) {
+            val w = lesson.words[row]?.copyOf() ?: FloatArray(dim + 1)
+            for (j in 0 until dim) w[j] += WORD_STEP * by * h[j] / size
+            w[dim] += USE_STEP * by
+            lesson.words[row] = w
+        }
+        nudge(r, 1 - mine)
+        for (i in p.indices) if (p[i] > 0.01f && i + 2 != r) nudge(i + 2, -p[i])
+        lesson.layer = own
+        lesson.steps++
+        if (lesson.steps % FADE_EVERY == 0) lesson.fade(FADE)
+        lesson.dirty = true
     }
 
     /** Wspólna miara dla różnych miejsc w zdaniu. Częste słowa mają prawie całą wagę, więc reszty nie liczymy. */
@@ -263,6 +339,12 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
         /** Bit z miejsca dotknięcia w jednostkach [slips]. */
         private const val TOUCH = 0.23f
         private const val LN2 = 0.6931472f
+        // Nauka w telefonie: kroki dobrane na prawdziwych wiadomościach, sprawdzone na innych.
+        private const val NET_STEP = 0.02f
+        private const val WORD_STEP = 0.5f
+        private const val USE_STEP = 0.1f
+        private const val FADE_EVERY = 100
+        private const val FADE = 0.01f
         /** Słowo z miejsca r trafia się mniej więcej co 10·r słów. */
         private const val USUAL = 3.3f
         private const val FITS = 12f

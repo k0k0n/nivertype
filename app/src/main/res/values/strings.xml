@@ -33,7 +33,7 @@
     <string name="autocorrect">Autocorrect</string>
     <string name="corrections_from_nearby_words">Corrections from nearby words</string>
     <string name="language_model">Trial language model</string>
-    <string name="language_model_why">Reads the whole sentence. When an earlier word doesn’t fit, the bar shows e.g. “pisze → piszę”: tap to change it. Polish only, runs on your phone, offline</string>
+    <string name="language_model_why">Reads the whole sentence. When an earlier word doesn’t fit, the bar shows e.g. “pisze → piszę”: tap to change it. It keeps learning from what you type. Polish only, runs on your phone, offline</string>
     <string name="eg_polish_u_rb_i">e.g. “i think your right” → “I think you\'re right”; needs autocorrect</string>
     <string name="also_in_stubborn_apps">Also in stubborn apps</string>
     <string name="when_an_app_turns_off">when an app turns off suggestions in plain text, e.g. in notes</string>
@@ -133,8 +133,13 @@
     <string name="delete_learned_words">Delete learned words</string>
     <string name="delete_all_learned_words">Delete all learned words?</string>
     <string name="delete_words">Delete words</string>
+    <string name="finger">Finger</string>
+    <string name="finger_why">If you usually land a little beside a letter, the keyboard notices and understands which one you meant. It stores only the average miss for each letter, no text. Off in passwords.</string>
+    <string name="learn_finger">Learn where your finger lands</string>
+    <string name="forget_finger">Forget finger habits</string>
+    <string name="forget_finger_q">Forget where your finger lands?</string>
     <string name="word_pairs">Word pairs</string>
-    <string name="which_word_you_usually_type">Which word you usually type after which, with a count. No sentences or context, only on this phone, never in passwords. A pair shows up in suggestions from its second use. The more you type, the more your habits shape corrections, swipes and suggestions.</string>
+    <string name="which_word_you_usually_type">Which word you usually type after which, with a count. No sentences or context, only on this phone, never in passwords. A pair shows up in suggestions from its second use. The more you type, the more your habits shape corrections, swipes and suggestions. The language model learns from the same words when it is on. Deleting the pairs deletes what it learned too.</string>
     <string name="learn_word_pairs">Learn word pairs</string>
     <string name="learned_pairs">Learned pairs</string>
     <string name="delete_learned_pairs">Delete learned pairs</string>
@@ -307,7 +312,7 @@
     <string name="icons_above_keys_clipboard_history">icons above keys clipboard history pinned texts paste copy undo images screenshots folder toolbar</string>
     <string name="voice_typing">Voice typing</string>
     <string name="microphone_dictation_speech_allow_offline">microphone above the keys dictation speech allow offline on phone only</string>
-    <string name="learn_new_words_pairs_remembered">learn new words pairs remembered delete</string>
+    <string name="learn_new_words_pairs_remembered">learn new words pairs remembered delete where finger lands miss</string>
     <string name="data_backup">Data backup</string>
     <string name="backup_password_save_load_file">backup password save load file restore</string>
     <string name="system_keyboard">System keyboard</string>

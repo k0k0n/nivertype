@@ -24,7 +24,7 @@ i gdy o to poprosisz. Sprawdzanie w tle wyłączysz w aplikacji, w **Aktualizacj
 Mowę rozpoznaje usługa systemu, domyślnie na telefonie. Jeśli wyłączysz „Tylko na telefonie (offline)”, usługa (np. Google) może wysłać nagranie na swój serwer.
 
 ## Co klawiatura zapisuje na telefonie
-- Nauczone słowa i pary słów, samodzielnie poprawione literówki i cofnięte poprawki, Twoje skróty, przypięte teksty i ostatnie emoji. Usuniesz je w ustawieniach, a uczenie się można wyłączyć.
+- Nauczone słowa i pary słów, samodzielnie poprawione literówki i cofnięte poprawki, nauka modelu języka (same liczby, bez tekstu), zwykłe chybienie palca dla każdej litery, Twoje skróty, przypięte teksty i ostatnie emoji. Usuniesz je w ustawieniach, a uczenie się można wyłączyć.
 - Ostatnia odpowiedź GitHuba o najnowszym wydaniu, żeby nie pobierać jej bez potrzeby jeszcze raz.
 - Miejsce, w które trafił palec przy ostatnich literach, jest tylko w pamięci i służy do wyboru poprawki. Znika przy zmianie pola.
 - Historia schowka jest w pamięci, a kopie obrazów w prywatnym katalogu aplikacji. Wszystko znika po godzinie.

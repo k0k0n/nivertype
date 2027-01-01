@@ -11,6 +11,7 @@ import org.robolectric.RobolectricTestRunner
 import app.nivert.keyboard.Key
 import app.nivert.keyboard.KeyType
 import app.nivert.keyboard.Mistakes
+import app.nivert.keyboard.ModelLesson
 import app.nivert.keyboard.NextWords
 import app.nivert.keyboard.ContextFixer
 import app.nivert.keyboard.Pt
@@ -20,6 +21,7 @@ import app.nivert.keyboard.Settings
 import app.nivert.keyboard.Swipe
 import app.nivert.keyboard.UserPairs
 import app.nivert.keyboard.UserWords
+import app.nivert.keyboard.WordModel
 import org.robolectric.shadows.ShadowLooper
 
 /** Pisanie w prawdziwym polu: poprawki, spacje, kontekst i cofanie. */
@@ -637,6 +639,79 @@ class TypingTest : ServiceCase() {
         field(haslo)
         type("mojw ")
         assertEquals(ile, m.all().size)
+    }
+
+    /** Kto stale trafia w lewą część klawisza, dostaje literę, o którą mu chodziło. W haśle liczy się to, co widać. */
+    @Test
+    fun palecSieUczy() {
+        kontekst()
+        view.uloz()
+        fun klawisz(c: Char) = (view.pole("keys") as List<*>).map { it as Key }.first { if (c == ' ') it.type == KeyType.SPACE else it.label.equals(c.toString(), true) }
+        fun stuk(c: Char, dx: Float = -0.25f) = klawisz(c).let { view.stuknij(it.cx + (if (c == ' ') 0f else dx) * (it.cellR - it.cellL), it.cy); ms(80) }
+        field(zwykle)
+        stuk('r', -0.45f)
+        assertEquals("r", t().lowercase())
+        repeat(25) { field(zwykle, text = "no "); "jutro mamy dobre wino ".forEach { stuk(it) } }
+        field(zwykle, text = "no ")
+        stuk('r', 0.45f)
+        assertEquals("prawa krawędź „r” to u niego „t”", "no t", t())
+        field(haslo)
+        stuk('r', 0.45f)
+        assertEquals("r", t())
+        ustawienie(Settings.FINGER, false)
+        field(zwykle, text = "no ")
+        stuk('r', 0.45f)
+        assertEquals("no r", t())
+        ustawienie(Settings.FINGER, true)
+        Settings.prefs(s).edit().putLong(Settings.CLEAR_AIM, 5).apply()
+        field(zwykle, text = "no ")
+        stuk('r', 0.45f)
+        assertEquals("zapomniane", "no r", t())
+    }
+
+    /** Model języka uczy się w trakcie pisania, ale nie w hasłach, nie ze słów skasowanych i nie po wyłączeniu. */
+    @Test
+    fun modelUczySieWPisaniu() {
+        kontekst()
+        ustawienie(Settings.MODEL, true)
+        czekajAz("model") { pack.pole("model") != null }
+        val m = pack.pole("model") as WordModel
+        fun po(ile: Int) = czekajAz("kroki $ile, jest ${m.lesson.steps}") { m.lesson.steps == ile }
+        m.lesson.clear()
+        field(zwykle)
+        type("mam to na pulpicie ")
+        s.onFinishInput()
+        po(3)
+        field(zwykle)
+        type("mam dom ")
+        et.text.delete(4, 8)
+        type("kota ")
+        s.onFinishInput()
+        po(4)
+        // Zdanie poprawione po napisaniu uczy poprawionej wersji, i dopiero gdy jest skończone.
+        field(zwykle)
+        type("mam to na ")
+        assertEquals(2, (s.pole("heard") as Any).pole("fresh"))
+        assertEquals(4, m.lesson.steps)
+        type("stole. no dobra ")
+        po(7)
+        field(haslo)
+        type("mam to na pulpicie ")
+        ustawienie(Settings.LEARN_PAIRS, false)
+        field(zwykle)
+        type("mam to na pulpicie ")
+        s.onFinishInput()
+        ustawienie(Settings.LEARN_PAIRS, true)
+        field(zwykle)
+        type("to jest ")
+        s.onFinishInput()
+        po(9)
+        val plik = java.io.File(s.noBackupFilesDir, "nauka_modelu.txt")
+        czekajAz("plik") { plik.exists() && ModelLesson.parse(plik.readText())?.steps == 9 }
+        Settings.prefs(s).edit().putLong(Settings.CLEAR_PAIRS, 7).apply()
+        po(0)
+        czekajAz("usunięty") { !plik.exists() }
+        ustawienie(Settings.MODEL, false)
     }
 
     /** Ktoś zwykle pisze „na pulpicie”: po dwóch literach ma to w pasku, a po „na” od razu. */

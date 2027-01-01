@@ -32,7 +32,7 @@
     <string name="autocorrect">Autokorekta</string>
     <string name="corrections_from_nearby_words">Poprawki z sąsiednich słów</string>
     <string name="language_model">Próbny model języka</string>
-    <string name="language_model_why">Czyta całe zdanie. Gdy wcześniejsze słowo nie pasuje, na pasku pojawia się np. „pisze → piszę”: stuknij, żeby zmienić. Tylko polski, działa w telefonie, bez internetu</string>
+    <string name="language_model_why">Czyta całe zdanie. Gdy wcześniejsze słowo nie pasuje, na pasku pojawia się np. „pisze → piszę”: stuknij, żeby zmienić. Uczy się dalej z tego, co piszesz. Tylko polski, działa w telefonie, bez internetu</string>
     <string name="eg_polish_u_rb_i">np. „u rób” → „i rób”; wymaga autokorekty</string>
     <string name="also_in_stubborn_apps">Także w opornych aplikacjach</string>
     <string name="when_an_app_turns_off">gdy aplikacja wyłącza podpowiedzi w zwykłym tekście, np. w notatkach</string>
@@ -132,8 +132,13 @@
     <string name="delete_learned_words">Usuń nauczone słowa</string>
     <string name="delete_all_learned_words">Usunąć wszystkie nauczone słowa?</string>
     <string name="delete_words">Usuń słowa</string>
+    <string name="finger">Palec</string>
+    <string name="finger_why">Jeśli zwykle trafiasz trochę obok litery, klawiatura to zauważa i rozumie, o którą chodziło. Zapisuje tylko średnie chybienie dla każdej litery, bez tekstu. W hasłach wyłączone.</string>
+    <string name="learn_finger">Ucz się, gdzie trafia palec</string>
+    <string name="forget_finger">Zapomnij ruchy palca</string>
+    <string name="forget_finger_q">Zapomnieć, gdzie trafia palec?</string>
     <string name="word_pairs">Pary słów</string>
-    <string name="which_word_you_usually_type">Które słowo zwykle piszesz po którym, z licznikiem. Bez zdań i kontekstu, tylko na tym telefonie, nigdy w hasłach. Para pojawia się w podpowiedziach od drugiego użycia. Im więcej piszesz, tym mocniej Twoje nawyki wpływają na poprawki, gesty i podpowiedzi.</string>
+    <string name="which_word_you_usually_type">Które słowo zwykle piszesz po którym, z licznikiem. Bez zdań i kontekstu, tylko na tym telefonie, nigdy w hasłach. Para pojawia się w podpowiedziach od drugiego użycia. Im więcej piszesz, tym mocniej Twoje nawyki wpływają na poprawki, gesty i podpowiedzi. Na tych samych słowach uczy się model języka, jeśli jest włączony. Usunięcie par kasuje też jego naukę.</string>
     <string name="learn_word_pairs">Ucz się par słów</string>
     <string name="learned_pairs">Zapamiętane pary</string>
     <string name="delete_learned_pairs">Usuń nauczone pary</string>
@@ -306,7 +311,7 @@
     <string name="icons_above_keys_clipboard_history">ikony nad klawiszami historia schowka przypięte teksty wklej kopiuj cofnij obrazy zrzut zrzuty ekranu screen screeny folder pokazuj w schowku</string>
     <string name="voice_typing">Pisanie głosem</string>
     <string name="microphone_dictation_speech_allow_offline">mikrofon nad klawiszami dyktowanie mowa zezwól tylko na telefonie offline</string>
-    <string name="learn_new_words_pairs_remembered">ucz się nowych słów par zapamiętane pary usuń nauka</string>
+    <string name="learn_new_words_pairs_remembered">ucz się nowych słów par zapamiętane pary usuń nauka gdzie trafia palec chybienie</string>
     <string name="data_backup">Kopia danych</string>
     <string name="backup_password_save_load_file">kopia zapasowa backup hasło zapisz wczytaj plik przywróć</string>
     <string name="system_keyboard">Klawiatura w systemie</string>

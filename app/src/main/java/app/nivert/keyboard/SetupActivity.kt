@@ -625,9 +625,18 @@ class SetupActivity : Activity() {
             pairs = nav(t(R.string.learned_pairs), learnedPairs().toString()) { open(PAIRS) }
             action(t(R.string.delete_learned_pairs), danger = true) {
                 screen.confirm(t(R.string.delete_all_learned_pairs), t(R.string.this_cant_be_undone), t(R.string.delete_pairs)) {
-                    for (l in Lang.values()) DataFiles.delete(File(noBackupFilesDir, l.learnedPairs))
+                    for (l in Lang.values()) for (f in listOfNotNull(l.learnedPairs, l.lesson)) DataFiles.delete(File(noBackupFilesDir, f))
                     sp.edit().putLong(Settings.CLEAR_PAIRS, System.currentTimeMillis()).apply()
                     pairs.text = "0"
+                }
+            }
+        }
+        screen.group(t(R.string.finger), t(R.string.finger_why)) {
+            toggle(t(R.string.learn_finger), p.finger) { put(Settings.FINGER, it) }
+            action(t(R.string.forget_finger), danger = true) {
+                screen.confirm(t(R.string.forget_finger_q), t(R.string.this_cant_be_undone), t(R.string.forget_finger)) {
+                    DataFiles.delete(File(noBackupFilesDir, Settings.AIM_FILE))
+                    sp.edit().putLong(Settings.CLEAR_AIM, System.currentTimeMillis()).apply()
                 }
             }
         }
@@ -862,6 +871,7 @@ class SetupActivity : Activity() {
 
     private fun currentData() = BackupData(
         read(Settings.WORDS_FILE), read(Lang.PL.learnedPairs), read(Settings.SHORTCUTS_FILE), read(Settings.PINS_FILE), read(Lang.EN.learnedPairs), read(Settings.MISTAKES_FILE),
+        read(Lang.PL.lesson!!),
     )
 
     // Już zaszyfrowana kopia czeka tu, aż użytkownik wybierze miejsce zapisu.
@@ -988,6 +998,7 @@ class SetupActivity : Activity() {
             write(Lang.PL.learnedPairs, after.pairs)
             write(Lang.EN.learnedPairs, after.pairsEn)
             write(Settings.MISTAKES_FILE, after.mistakes)
+            write(Lang.PL.lesson!!, after.lesson)
             write(Settings.SHORTCUTS_FILE, after.shortcuts)
             write(Settings.PINS_FILE, after.pins)
             after.counts().zip(before.counts()) { a, b -> maxOf(0, a - b) }

@@ -6,12 +6,16 @@ Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsk
 
 ## 1.11.0 (99)
 - The keyboard keeps learning: your words and word pairs now shape corrections, swipes, the suggestion bar and the next word, more so the more you type.
+- The language model keeps learning on the phone, word by word, from what you type. Works when the model is on.
+- The keyboard learns where your finger lands. If you usually miss to the same side, a tap near the edge becomes the letter you meant.
 - It learns from mistakes: once you correct the same slip twice, it does it for you next time.
 - A correction you undo twice stops coming back, in other apps too.
 - Your own corrections appear in the list of learned words and can be deleted. Everything stays on the phone.
 
 **Polski**
 - Klawiatura uczy się cały czas: Twoje słowa i połączenia słów wpływają teraz na poprawki, gesty, pasek i następne słowo, tym mocniej, im więcej piszesz.
+- Model języka uczy się dalej w telefonie, słowo po słowie, z tego, co piszesz. Działa, gdy model jest włączony.
+- Klawiatura uczy się, gdzie trafia Twój palec. Jeśli zwykle chybiasz w tę samą stronę, litera przy krawędzi zamieni się na tę, o którą chodziło.
 - Uczy się na błędach: gdy dwa razy poprawisz tę samą literówkę, następnym razem zrobi to za Ciebie.
 - Poprawka cofnięta dwa razy już nie wraca, także w innych aplikacjach.
 - Własne poprawki widać na liście zapamiętanych słów i można je usunąć. Wszystko zostaje w telefonie.
