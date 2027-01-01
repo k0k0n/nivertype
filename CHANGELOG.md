@@ -6,12 +6,14 @@ Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsk
 
 ## 1.10.2 (98)
 
+- Swipes hit the right word much more often: the sentence and the shape of the movement now count for more. Words the keyboard has learned can be swiped too.
 - Swipe typing (Polish): commas now go in on their own, as they do when you tap.
 - A swiped word can correct itself when the next one shows you meant a similar word. Accents come out right more often.
 - Backspace right after a swipe removes the word; a second one undoes the correction.
 
 **Polski**
 
+- Gesty dużo lepiej trafiają w słowa: mocniej liczą się sens zdania i kształt ruchu. Da się też przeciągnąć słowa, których nauczyła się klawiatura.
 - Pisanie gestem: przecinki wstawiają się same, jak przy stukaniu („wiem, że”, „dom, w którym”).
 - Słowo z gestu może się poprawić, gdy następne pokaże, że chodziło o inne o podobnym ruchu. Lepiej wychodzą też ogonki.
 - Backspace zaraz po geście kasuje słowo, a drugi cofa poprawkę.

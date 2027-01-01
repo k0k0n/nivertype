@@ -591,6 +591,23 @@ class TypingTest : ServiceCase() {
         assertTrue(t(), ',' !in t())
     }
 
+    /** Słowo dopisane przez użytkownika da się też przeciągnąć, a po jego wyłączeniu już nie. */
+    @Test
+    fun nauczoneSlowoGestem() {
+        kontekst()
+        repeat(3) { (s.pole("user") as UserWords).learn("grzdylek") }
+        field(zwykle)
+        gest("grzdylek")
+        assertEquals("grzdylek", t())
+        gest("jest")
+        assertEquals("grzdylek jest", t())
+        ustawienie(Settings.LEARNING, false)
+        field(zwykle)
+        gest("grzdylek")
+        assertTrue(t(), t() != "grzdylek")
+        ustawienie(Settings.LEARNING, true)
+    }
+
     private fun gest(slowo: String) {
         val keys = HashMap<Char, Pt>()
         listOf("qwertyuiop" to 0f, "asdfghjkl" to 0.5f, "zxcvbnm" to 1.5f).forEachIndexed { r, (l, o) ->

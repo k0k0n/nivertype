@@ -33,31 +33,46 @@ object Swipe {
     private const val FIRST = 2f
     private const val LAST = 2.5f
     /** Koszt śladu odchylonego (średnio) o jeden klawisz od linii między literami. */
-    private const val SHAPE = 42f
+    private const val SHAPE = 55f
     /** Koszt śladu odchylonego (średnio) o jeden klawisz od całego kształtu słowa, przebytego równym tempem. */
-    private const val WHOLE = 1.5f
+    private const val WHOLE = 3f
     /** Jaką część kary za przesunięcie całego śladu wybaczamy. */
     private const val SHIFT = 0.5f
     /** Waga częstości słowa. */
-    private const val FREQ = 1.8f
+    private const val FREQ = 1.6f
     /** Dodatkowa kara za rzadkość od miejsca [TAIL_FROM]. */
-    private const val TAIL = 0.4f
+    private const val TAIL = 0.9f
     /** Premia za każdą dopasowaną literę: bez niej wygrywają słowa krótkie. */
     private const val BONUS = 1.8f
     /**
      * Premia za słowo, którego spodziewamy się po poprzednim: stała część i część za to, o ile
      * wyżej stoi po tym słowie niż w ogóle („mam” → „nadzieję” to wskazówka, „mam” → „w” prawie nie).
      */
-    private const val NEXT = 2f
-    private const val NEXT_LIFT = 0.9f
-    /** Waga tego, o ile bitów częściej słowo stoi po poprzednim niż w ogóle (3 mln par z [Neighbors]). */
-    private const val CONTEXT = 1f
+    private const val NEXT = 0.5f
+    private const val NEXT_LIFT = 0.22f
+    /**
+     * Ile (w kosztach) znaczy bit za to, że słowo stoi po poprzednim częściej niż w ogóle ([ContextFixer.fits]),
+     * i bit od modelu języka. Wagi dobrane na 13 tysiącach gestów z całych zdań.
+     */
+    private const val PAIRS_ALONE = 0.45f
+    private const val PAIRS = 0.25f
+    private const val MODEL = 0.5f
+    /** Niepasujące słowo traci najwyżej tyle, ile pasujące zyskuje. */
     private const val CONTEXT_MAX = 6f
+
+    /** Jak słowo pasuje do zdania, w kosztach gestu: [pairs] z sąsiednich słów, [model] z modelu języka. */
+    fun fits(pairs: ((String) -> Float)?, model: ((String) -> Float)?): ((String) -> Float)? = when {
+        model != null -> { w -> PAIRS * (pairs?.invoke(w) ?: 0f) + MODEL * model(w) }
+        pairs != null -> { w -> PAIRS_ALONE * pairs(w) }
+        else -> null
+    }
     /**
      * Rzadsze słowa premii nie dostają. Pary uczą się też z pomyłek, więc „hesterami” wpisane dwa razy
      * po tym samym słowie wygrywałoby potem zawsze.
      */
     private const val LIFT_RANK = 60000
+    /** Słowo użytkownika nie wygra samą częstością ze zwykłymi słowami o podobnym ruchu. */
+    private const val LEARNED_RANK = 5000
     /** Tyle spodziewanych następnych słów warto podać do [decode]. */
     const val EXPECTED = 20
     /** Jak daleko od początku i końca śladu (w klawiszach) szukamy pierwszej i ostatniej litery. */
@@ -89,7 +104,7 @@ object Swipe {
      * [keys]: środki klawiszy liter (a-z), [keyW]: szerokość klawisza. Zwraca do [limit] słów,
      * najlepsze pierwsze. [expected]: spodziewane słowa po poprzednim, od najczęstszego; mają
      * pierwszeństwo przy podobnym kształcie, ale nie wygrają z wyraźnie innym ruchem.
-     * [fits]: jak słowo pasuje do poprzedniego ([ContextFixer.fits]), dla słów spoza tej listy.
+     * [fits]: jak słowo pasuje do zdania, z funkcji [Swipe.fits].
      */
     fun decode(
         path: List<Pt>, keys: Map<Char, Pt>, keyW: Float, dict: Dictionary, limit: Int = 3,
@@ -99,10 +114,10 @@ object Swipe {
     /** Słowo i jego koszt: im niższy, tym lepiej pasuje. Koszty z dwóch słowników można porównywać. */
     class Hit(val word: String, val cost: Float)
 
-    /** Jak [decode], ale z kosztami. */
+    /** Jak [decode], ale z kosztami. [learned]: słowa użytkownika spoza słownika (imiona, skróty), też można je przeciągnąć. */
     fun hits(
         path: List<Pt>, keys: Map<Char, Pt>, keyW: Float, dict: Dictionary, limit: Int = 3,
-        expected: List<String> = emptyList(), fits: ((String) -> Float)? = null,
+        expected: List<String> = emptyList(), fits: ((String) -> Float)? = null, learned: UserWords? = null,
     ): List<Hit> {
         if (path.size < 2 || keyW <= 0f) return emptyList()
         val place = IntArray(expected.size) { dict.rankOf(expected[it]) }
@@ -120,6 +135,19 @@ object Swipe {
         // Najpierw częste słowa: szybko ustawiają próg, na którym odpada większość rzadkich.
         val starts = around(u.first(), k, START_R)
         var best = emptyList<Found>()
+        fun offer(cost: Float, word: String, folded: String) {
+            var at = top.size
+            while (at > 0 && top[at - 1].cost > cost) at--
+            top.add(at, Found(cost, word, folded))
+            if (top.size > SHORTLIST) top.removeAt(SHORTLIST)
+        }
+        learned?.forEachReady { word, rank ->
+            val folded = Words.fold(word)
+            if (folded.length < 2 || folded[0] !in starts || folded.last() !in ends || dict.contains(word)) return@forEachReady
+            val cost = letters(folded, trace, near, row, Float.MAX_VALUE)
+            // Zapamiętana literówka zostaje literówką.
+            if (cost < Float.MAX_VALUE && !dict.isFoldTwin(word) && !dict.isClearSlip(word)) offer(cost + rarity(maxOf(rank, LEARNED_RANK)), word, folded)
+        }
         for (among in ROUNDS) {
             // Gorszy niż ostatni na podium już po samych literach: nie ma po co go sprawdzać.
             val podium = if (best.size == limit) best.last().total else Float.MAX_VALUE
@@ -133,14 +161,11 @@ object Swipe {
                 if (freq + letters(folded, trace, trace.rough, short, worst - freq) > worst + ROUNDING) return@forEachBetween
                 val cost = freq + letters(folded, trace, near, row, worst - freq)
                 if (cost >= worst) return@forEachBetween
-                var at = top.size
-                while (at > 0 && top[at - 1].cost > cost) at--
-                top.add(at, Found(cost, word, folded))
-                if (top.size > SHORTLIST) top.removeAt(SHORTLIST)
+                offer(cost, word, folded)
             }
             best = podium(top, limit) {
                 SHAPE * shape(it.folded, near, k, u) + WHOLE * whole(it.folded, k, u) +
-                    if (fits == null) 0f else CONTEXT * (CONTEXT_MAX - fits(it.word).coerceIn(0f, CONTEXT_MAX))
+                    CONTEXT_MAX - (fits?.invoke(it.word)?.coerceIn(-CONTEXT_MAX, CONTEXT_MAX) ?: 0f)
             }
         }
         return best.map { Hit(it.word, it.total) }

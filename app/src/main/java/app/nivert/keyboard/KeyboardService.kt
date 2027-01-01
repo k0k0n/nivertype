@@ -1652,13 +1652,13 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         fun cost(h: Swipe.Hit): Float {
             val w = h.word.lowercase()
             var bits = f.fits(w, before)?.invoke(low)?.coerceIn(-LOOK_MAX, LOOK_MAX) ?: 0f
-            bits *= LOOK
+            bits *= if (both != null) LOOK else LOOK_ALONE
             if (both != null) bits += LOOK_MODEL * (both(w) - (one?.invoke(w) ?: 0f))
             return h.cost - bits
         }
         val now = trace.firstOrNull { it.word.equals(a, true) } ?: return null
         val better = trace.filter { it !== now && d.contains(it.word) }.minByOrNull(::cost) ?: return null
-        if (cost(better) > cost(now) - LOOK_MARGIN) return null
+        if (cost(better) > cost(now) - if (both != null) LOOK_MARGIN else LOOK_MARGIN_ALONE) return null
         val word = Words.matchCase(better.word, a)
         val head = text.dropLast(a.length + b.length + 1)
         // „wiem ze” -> „wiem, że”: przecinek przeszedł już obok, więc wchodzi razem ze słowem.
@@ -1853,8 +1853,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             else p.next?.suggest(before, if (prefs.learnPairs) p.pairs else null, Swipe.EXPECTED).orEmpty()
             val own = if (prefs.context) p.fixer?.fits(before, before2) else null
             val more = p.model?.let { modelFits(it, ic.getTextBeforeCursor(LEFT, 0) ?: "") }
-            val fits: ((String) -> Float)? = if (more == null) own else { w -> (own?.invoke(w) ?: 0f) + 0.5f * more(w) }
-            return Swipe.hits(path, keys, keyW, d, limit = TRACES, expected = expected, fits = fits).map { Swipe.Hit(d.display(it.word), it.cost) }
+            return Swipe.hits(path, keys, keyW, d, limit = TRACES, expected = expected, fits = Swipe.fits(own, more), learned = if (prefs.learning) user else null).map { Swipe.Hit(d.display(it.word), it.cost) }
         }
         val two = both()
         val main = packs[base]
@@ -2218,10 +2217,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         /** Tyle słów pamiętamy dla jednego gestu: trzy do paska, reszta na drugie spojrzenie. */
         private const val TRACES = 6
         /** Drugie spojrzenie na gest: ile (w kosztach gestu) znaczy bit za pasowanie do następnego słowa i o ile trzeba wygrać. */
-        private const val LOOK = 0.5f
+        private const val LOOK = 0.35f
+        private const val LOOK_ALONE = 0.45f
         private const val LOOK_MAX = 6f
-        private const val LOOK_MODEL = 0.5f
+        private const val LOOK_MODEL = 0.45f
         private const val LOOK_MARGIN = 1f
+        private const val LOOK_MARGIN_ALONE = 0.5f
         private const val ASK_TIMES = 3
         private const val SENTENCE = 160
         /** Słowo tak częste, że zaraz po kropce i nieznanym słowie to raczej ciąg dalszy zdania. */
