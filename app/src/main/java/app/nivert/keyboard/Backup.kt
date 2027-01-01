@@ -24,6 +24,8 @@ data class BackupData(
     val pins: String = "",
     /** Nauczone pary angielskie. Osobna część na końcu, więc starsze wersje wczytają resztę kopii. */
     val pairsEn: String = "",
+    /** Własne poprawki ([Mistakes]), też na końcu. */
+    val mistakes: String = "",
 ) {
     /** Ile czego jest: słowa, pary, skróty, przypięte teksty. */
     fun counts() = listOf(
@@ -43,6 +45,7 @@ data class BackupData(
         }.serialize(),
         Clips().also { it.loadPins(pins); it.loadPins(from.pins) }.serializePins(),
         UserPairs.parse(pairsEn).also { it.merge(UserPairs.parse(from.pairsEn)) }.serialize(),
+        Mistakes.parse(mistakes).also { it.merge(Mistakes.parse(from.mistakes)) }.serialize(),
     )
 }
 
@@ -119,7 +122,7 @@ object Backup {
     private fun pack(d: BackupData): ByteArray {
         val out = ByteArrayOutputStream()
         DataOutputStream(out).run {
-            for (part in listOf(d.words, d.pairs, d.shortcuts, d.pins, d.pairsEn)) {
+            for (part in listOf(d.words, d.pairs, d.shortcuts, d.pins, d.pairsEn, d.mistakes)) {
                 val b = part.toByteArray()
                 writeInt(b.size)
                 write(b)
@@ -135,6 +138,6 @@ object Backup {
             if (n < 0 || n > d.available()) throw IOException()
             return String(ByteArray(n).also(d::readFully))
         }
-        return BackupData(part(), part(), part(), part(), if (d.available() > 0) part() else "")
+        return BackupData(part(), part(), part(), part(), if (d.available() > 0) part() else "", if (d.available() > 0) part() else "")
     }
 }

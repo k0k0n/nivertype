@@ -610,6 +610,7 @@ class SetupActivity : Activity() {
             action(t(R.string.delete_learned_words), danger = true) {
                 screen.confirm(t(R.string.delete_all_learned_words), t(R.string.this_cant_be_undone), t(R.string.delete_words)) {
                     DataFiles.delete(File(noBackupFilesDir, Settings.WORDS_FILE))
+                    DataFiles.delete(File(noBackupFilesDir, Settings.MISTAKES_FILE))
                     sp.edit().putLong(Settings.CLEAR_WORDS, System.currentTimeMillis()).apply()
                     count.text = "0"
                 }
@@ -640,6 +641,11 @@ class SetupActivity : Activity() {
             Item(w, if (n < UserWords.MIN_USES) t(R.string.used_once_not_suggested) else null) {
                 DataFiles.change(File(noBackupFilesDir, Settings.WORDS_FILE)) { UserWords.parse(it).apply { forget(w) }.serialize() }
                 Learned.onForgetWord?.invoke(w)
+            }
+        } + Mistakes.parse(read(Settings.MISTAKES_FILE)).all().map { (a, b, n) ->
+            Item("$a → $b", if (n < Mistakes.MIN_USES) t(R.string.fixed_once) else null) {
+                DataFiles.change(File(noBackupFilesDir, Settings.MISTAKES_FILE)) { Mistakes.parse(it).apply { forget(a, b) }.serialize() }
+                Learned.onForgetFix?.invoke(a, b)
             }
         }
     }
@@ -855,7 +861,7 @@ class SetupActivity : Activity() {
     }
 
     private fun currentData() = BackupData(
-        read(Settings.WORDS_FILE), read(Lang.PL.learnedPairs), read(Settings.SHORTCUTS_FILE), read(Settings.PINS_FILE), read(Lang.EN.learnedPairs),
+        read(Settings.WORDS_FILE), read(Lang.PL.learnedPairs), read(Settings.SHORTCUTS_FILE), read(Settings.PINS_FILE), read(Lang.EN.learnedPairs), read(Settings.MISTAKES_FILE),
     )
 
     // Już zaszyfrowana kopia czeka tu, aż użytkownik wybierze miejsce zapisu.
@@ -981,6 +987,7 @@ class SetupActivity : Activity() {
             write(Settings.WORDS_FILE, after.words)
             write(Lang.PL.learnedPairs, after.pairs)
             write(Lang.EN.learnedPairs, after.pairsEn)
+            write(Settings.MISTAKES_FILE, after.mistakes)
             write(Settings.SHORTCUTS_FILE, after.shortcuts)
             write(Settings.PINS_FILE, after.pins)
             after.counts().zip(before.counts()) { a, b -> maxOf(0, a - b) }
@@ -1051,7 +1058,8 @@ class SetupActivity : Activity() {
 
     private fun learnedCount(): Int {
         val f = File(noBackupFilesDir, Settings.WORDS_FILE)
-        return if (f.exists()) f.readLines().count { it.contains('\t') } else 0
+        // Lista pokazuje też własne poprawki.
+        return (if (f.exists()) f.readLines().count { it.contains('\t') } else 0) + Mistakes.parse(read(Settings.MISTAKES_FILE)).all().size
     }
 
     private fun learnedPairs(): Int = Lang.values().sumOf { l ->

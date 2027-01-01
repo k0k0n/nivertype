@@ -180,7 +180,7 @@ class OtaScreenTest {
 
     @Test
     fun zaproszenieZnika() {
-        File(app.noBackupFilesDir, "nowa_wersja.txt").writeText("99")
+        File(app.noBackupFilesDir, "nowa_wersja.txt").writeText("999")
         val a = otworz<SetupActivity>()
         klatki(1800)
         a.uloz()
@@ -258,7 +258,7 @@ class OtaScreenTest {
     @Test
     fun czekaAktualizacja() {
         assertFalse(Ota.waiting(app))
-        File(app.noBackupFilesDir, "nowa_wersja.txt").writeText("99")
+        File(app.noBackupFilesDir, "nowa_wersja.txt").writeText("999")
         assertTrue(Ota.waiting(app))
         val a = otworz<SetupActivity>()
         klatki(1800)

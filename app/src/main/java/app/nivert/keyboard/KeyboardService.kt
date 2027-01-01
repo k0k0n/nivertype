@@ -104,6 +104,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         /** Następne słowo: pary z korpusu napisów i pary nauczone (za zgodą, samo „słowo -> słowo”). */
         @Volatile var next: NextWords? = null
         var pairs = UserPairs()
+        private var habits: Pair<UserPairs, Habits>? = null
+        /** Jak pisze właściciel telefonu. Lista par bywa podmieniana na nową, więc pilnujemy, że to ta sama. */
+        fun habits(): Habits? {
+            val d = dict ?: return null
+            return habits?.takeIf { it.first === pairs }?.second ?: Habits(pairs, d).also { habits = pairs to it }
+        }
     }
 
     // Raz wczytany język zostaje w pamięci, żeby powrót do niego był natychmiastowy.
@@ -119,6 +125,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private val next get() = pack.next
     private val pairs get() = pack.pairs
     private var user = UserWords()
+    private var mistakes = Mistakes()
+    private val mistakesFile get() = File(noBackupFilesDir, Settings.MISTAKES_FILE)
     private val userFile get() = File(noBackupFilesDir, Settings.WORDS_FILE)
     private fun pairsFile(l: Lang) = File(noBackupFilesDir, l.learnedPairs)
     // Emoji: szukanie (dane z CLDR) i ostatnio użyte (za zgodą, same emoji).
@@ -158,6 +166,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         if (key == Settings.CLEAR_WORDS) {
             user = UserWords()
             erase(userFile)
+            mistakes = Mistakes()
+            erase(mistakesFile)
         }
         if (key == Settings.CLEAR_PAIRS) {
             for (p in packs.values) p.pairs = UserPairs()
@@ -180,6 +190,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             known = DataFiles.round
             val words = user
             bring(words, userFile, { t -> UserWords.parse(t) }) { words.merge(it); refreshSuggestions() }
+            val own = mistakes
+            bring(own, mistakesFile, { t -> Mistakes.parse(t) }) { own.merge(it) }
             for (p in packs.values) {
                 val pairs = p.pairs
                 bring(pairs, pairsFile(p.lang), { t -> UserPairs.parse(t) }) { pairs.merge(it) }
@@ -213,6 +225,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         known = DataFiles.round
         Learned.onForgetWord = { user.forget(it); saveWords() }
         Learned.onForgetPair = { l, a, b -> packs[l]?.pairs?.forget(a, b); saveWords() }
+        Learned.onForgetFix = { a, b -> mistakes.forget(a, b); saveWords() }
+        val own = mistakes
+        bring(own, mistakesFile, { Mistakes.parse(it) }) { own.merge(it) }
         val words = user
         words.expect()
         bring(words, userFile, { UserWords.parse(it) }) { words.restore(it); refreshSuggestions() }
@@ -462,6 +477,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             chosen.clear()
             originals.clear()
             traces.clear()
+            done.clear()
             settled.clear()
             undone = null
             asked.clear()
@@ -598,8 +614,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         }
         val punct = text.length == 1 && text[0] in PUNCTUATION
         if (punct) {
+            val typed = Words.currentWord(ic.getTextBeforeCursor(48, 0))
             val fix = autoCorrect()
             learnWord()
+            finished(typed)
             val dot = autoDot(fix, text)
             val near = contextFix(fix, text) ?: dot
             if (fix != null || near != null) {
@@ -639,8 +657,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         }
         if (isPlainText() && !hasSelection && TextLogic.spaceIsExtra(currentInputConnection?.getTextBeforeCursor(12, 0), lang)) return
         lastFix = null
+        val typed = Words.currentWord(currentInputConnection?.getTextBeforeCursor(48, 0))
         val fix = autoCorrect()
         learnWord()
+        finished(typed)
         val ic = currentInputConnection ?: return
         if (fix == null) restoreAddress()
         val dot = autoDot(fix, " ")
@@ -1291,7 +1311,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             lastFix = null
             autoSpace = false
             typing()
+            val old = target?.let { it.first + it.second }.orEmpty()
             if (!replaceTarget(ic, word)) refreshSuggestions()
+            else {
+                val first = originals.lastOrNull { it.first == old.lowercase() }?.second ?: old
+                ownFix(first, word, instead = old)
+            }
             return
         }
         typing()
@@ -1313,6 +1338,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         autoSpace = space.isNotEmpty()
         if (space.isNotEmpty()) autoComma()?.let { lastFix = it }
         if (space.isNotEmpty()) learnPair()
+        if (typed.isNotEmpty()) ownFix(typed, word)
         // Wybrana poprawka: wpisana literówka nie jest jednak czyimś słowem.
         if (word != typed && canLearn() && slipOnly(typed)) user.forget(typed)
         // Wybrane nauczone słowo awansuje. O literówkach decydują same stuknięcia ([keep]).
@@ -1444,7 +1470,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private fun secondChoice(d: Dictionary, typed: String, before: CharSequence?, not: Set<String>): String? {
         val prev = Words.previousWord(before?.dropLast(typed.length))
         val expected = if (prev.isEmpty()) emptyList() else next?.suggest(prev, null, Swipe.EXPECTED).orEmpty()
-        return d.similar(typed, expected, limit = 6, fits = touched(typed, fits(before, typed))).firstOrNull { it.lowercase() !in not }
+        return d.similar(typed, expected, limit = 6, fits = touched(typed, withHabits(before, typed, fits(before, typed)))).firstOrNull { it.lowercase() !in not }
     }
 
     private fun otherPack(): Pack? = if (second == null) null else if (pack === second) packs[base] else second
@@ -1456,13 +1482,27 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val start = sentenceStart(before, typed)
         val not = rejected[typed.lowercase()]
         if (not != null) return if (typed.lowercase() in kept) null else secondChoice(d, typed, before, not)
-        d.correct(typed, learned, kept, start, deep, follows, touched(typed, fits(before, typed)))?.let { return it }
+        if (learned != null) {
+            val low = typed.lowercase()
+            if (low !in kept && !d.contains(low) && user.count(low) < UserWords.SURE_USES) {
+                // Ktoś już sam tak to poprawiał. Przy kilku możliwościach wybiera zdanie.
+                val own = mistakes.wanted(low)
+                val fits = if (own.size > 1) withHabits(before, typed, fits(before, typed)) else null
+                own.maxByOrNull { (w, n) -> n + (fits?.invoke(w) ?: 0f) }?.let { return Words.matchCase(d.display(it.key), typed) }
+            }
+            val refused = mistakes.refused(low)
+            if (refused.isNotEmpty()) {
+                val fix = d.correct(typed, learned, kept, start, deep, follows, touched(typed, withHabits(before, typed, fits(before, typed)))) ?: return null
+                return if (fix.lowercase() !in refused) fix else if (d.isClearSlip(low)) secondChoice(d, typed, before, refused) else null
+            }
+        }
+        d.correct(typed, learned, kept, start, deep, follows, touched(typed, withHabits(before, typed, fits(before, typed))))?.let { return it }
         val o = otherPack() ?: return null
         val e = o.dict ?: return null
         if (typed.length < 4 || d.contains(typed) || d.isFoldTwin(typed) || e.contains(typed)) return null
         val was = pack
         pack = o
-        val fixed = e.correct(typed, learned, kept, start, deep, follows, touched(typed, fits(before, typed)))
+        val fixed = e.correct(typed, learned, kept, start, deep, follows, touched(typed, withHabits(before, typed, fits(before, typed))))
         if (fixed == null) pack = was
         return fixed
     }
@@ -1475,6 +1515,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val left = before?.dropLast(word.length)
         return f?.fits(Words.previousWord(left), Words.pairBefore(left)?.first.orEmpty())
     }
+
+    /** Do [fits] dochodzi to, jak ktoś zwykle pisze ([Habits]). */
+    private fun withHabits(before: CharSequence?, word: String, fits: ((String) -> Float)?, p: Pack = pack): ((String) -> Float)? {
+        val gain = habit(p, Words.previousWord(before?.dropLast(word.length))) ?: return fits
+        return { w -> (fits?.invoke(w) ?: 0f).let { it + gain(w, it) } }
+    }
+
+    private fun habit(p: Pack, prev: String, top: Float = Habits.MOST): ((String, Float) -> Float)? = if (prefs.learnPairs) p.habits()?.gain(prev, top) else null
 
     /** Do pasowania w zdaniu dochodzi miejsce, w które trafiał palec. */
     private fun touched(typed: String, fits: ((String) -> Float)?): ((String) -> Float)? {
@@ -1503,6 +1551,12 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         }
     }
 
+    private fun swipeFits(own: ((String) -> Float)?, model: ((String) -> Float)?, habit: ((String, Float) -> Float)?): ((String) -> Float)? {
+        val fits = Swipe.fits(own, model)
+        if (habit == null) return fits
+        return { w -> (fits?.invoke(w) ?: 0f) + Swipe.HABIT * habit(w, (model ?: own)?.invoke(w) ?: 0f) }
+    }
+
     /** Do pięciu ostatnich słów bieżącego zdania, małymi literami. */
     private fun lastWords(left: CharSequence): List<String> =
         Words.sentenceBefore("$left ", left.length >= LEFT).lowercase().split(' ').map { w -> w.trim { !it.isLetter() } }.filter { it.isNotEmpty() }.takeLast(5)
@@ -1510,14 +1564,25 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     /** [fits] do paska: z modelem języka właściwe słowo częściej trafia na pasek już po dwóch literach. */
     private fun barFits(before: CharSequence?, word: String): ((String) -> Float)? {
         val own = fits(before, word)
-        val m = pack.model ?: return own
-        val left = currentInputConnection?.getTextBeforeCursor(LEFT, 0)?.dropLast(word.length) ?: return own
-        val more = modelFits(m, left) ?: return own
-        return { w -> 0.5f * (own?.invoke(w) ?: 0f) + 0.5f * more(w) }
+        val left = currentInputConnection?.getTextBeforeCursor(LEFT, 0)?.dropLast(word.length)
+        val more = pack.model?.let { m -> if (left == null) null else modelFits(m, left) }
+        return withHabits(before, word, if (more == null) own else { w -> 0.5f * (own?.invoke(w) ?: 0f) + 0.5f * more(w) })
     }
 
-    /** Następne słowa: nauczone i najczęstsze zostają, resztę paska układa model. */
+    /** Następne słowa: nauczone i najczęstsze zostają, resztę paska układa model. Gdy znamy już czyjeś nawyki, decydują wszystkie razem. */
     private fun nextWords(list: List<String>, prev: String): List<String> {
+        val d = dict
+        val habit = habit(pack, prev, NEXT_TOP)
+        if (habit != null && d != null) {
+            val before = currentInputConnection?.getTextBeforeCursor(LEFT, 0)?.let(::lastWords).orEmpty()
+            val m = pack.model?.takeIf { before.isNotEmpty() }
+            val fits = m?.let { modelAfter(it, before) } ?: if (prefs.context) fixer?.fits(prev, before.getOrNull(before.size - 2).orEmpty()) else null
+            val all = list + next?.suggest(prev, pairs, NEXT_POOL).orEmpty() + m?.next(before, 3).orEmpty()
+            return all.distinctBy { it.lowercase() }.sortedByDescending { w ->
+                val f = fits?.invoke(w) ?: 0f
+                f + habit(w, f) - Math.log(d.rankOf(w).let { if (it < 0) NEW_RANK else it } + 10.0).toFloat() / 0.6931472f
+            }.take(3)
+        }
         val m = pack.model ?: return list
         val left = currentInputConnection?.getTextBeforeCursor(LEFT, 0) ?: return list
         val before = lastWords(left)
@@ -1623,6 +1688,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         ic.commitText((if (spare) " " else "") + "$na $nb", 1)
         ic.endBatchEdit()
         val typedLast = if (last != null && last.second == b) last.first else b
+        if (prefs.learning && "$na $nb".lowercase() in mistakes.refused("$a $b")) return null
         val changed = listOfNotNull(a.takeIf { na != a }, typedLast.takeIf { nb != typedLast })
         remember(typedLast, nb)
         if (na != a) settle(na)
@@ -1633,6 +1699,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         explainPair(text, b, "$a $typedLast", "$na $nb")
         return if (spare) Fix(", $a $typedLast", " $na $nb", sep, changed) else Fix("$a $typedLast", "$na $nb", sep, changed)
     }
+
+    /** Para pisana już tyle razy, że to nie pomyłka. */
+    private fun usual(prev: String, word: String) = prefs.learnPairs && prev.isNotEmpty() && pairs.count(prev, word) >= USUAL
 
     private fun trace(w: String) = traces.lastOrNull { it.first == w.lowercase() }?.second
 
@@ -1690,6 +1759,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val ic = currentInputConnection ?: return null
         val typed = firstA ?: a
         if (typed.length < 2 || a.lowercase() in settled) return null
+        // Ktoś po prostu tak pisze.
+        if (usual(Words.previousWord(text.dropLast(a.length + b.length + 1)), a)) return null
         val head = text.dropLast(a.length + b.length + 1)
         val before = Words.sentenceBefore(head, text.length >= 128).lowercase().split(' ').map { w -> w.trim { !it.isLetter() } }.filter { it.isNotEmpty() }
         val better = m.better(typed.lowercase(), a.lowercase(), before.takeLast(5), listOf(b.lowercase()), touch = view?.touches?.of(typed)) ?: return null
@@ -1796,6 +1867,10 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             kept += f.typed.drop(1).lowercase()
             return true
         }
+        // „uzywa” cofnięte po „używa” to zwykle dopisywanie końcówki, nie sprzeciw.
+        if (canLearn() && dict?.isFoldTwin(f.typed) != true) mistakes.refuse(f.typed, f.fixed)
+        // Policzone tutaj: następna spacja nie liczy tego drugi raz.
+        done.lastOrNull()?.takeIf { it.word == f.fixed }?.let { done[done.lastIndex] = Done(it.head, f.typed, f.typed) }
         if (f.words.isNotEmpty()) {
             for (w in f.words) if (dict?.contains(w) == true) kept += w.lowercase() else if (dict?.isFoldTwin(w) != true) keep(w)
             return true
@@ -1810,6 +1885,43 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         }
         if (dict?.isFoldTwin(f.typed) != true) keep(f.typed)
         return true
+    }
+
+    /** Skończone słowo: [head] to tekst przed nim, [typed] co wpisano, [word] co zostało. */
+    private class Done(val head: String, val typed: String, val word: String)
+    private val done = ArrayList<Done>()
+
+    /**
+     * Ktoś skasował słowo i w tym samym miejscu napisał inne: poprzednie było pomyłką, jego albo klawiatury.
+     * Tekst przed słowem pamiętamy tylko dla kilku ostatnich słów i tylko w tym polu.
+     */
+    private fun finished(typed: String) {
+        if (!canLearn() || hintOnly || typed.length < 2) return
+        val before = currentInputConnection?.getTextBeforeCursor(64, 0) ?: return
+        val word = Words.currentWord(before)
+        if (word.isEmpty()) return
+        val head = before.dropLast(word.length).takeLast(40).toString()
+        val old = done.indexOfLast { it.head == head }
+        if (old >= 0) {
+            val was = done[old]
+            while (done.size > old) done.removeAt(old)
+            if (!was.word.equals(word, true)) ownFix(was.typed, word, instead = was.word)
+        }
+        done += Done(head, typed, word)
+        while (done.size > 4) done.removeAt(0)
+    }
+
+    /** „hestem” zmienione własną ręką na „gestem”. Inne słowo w tym miejscu (zmiana zdania) to nie poprawka. */
+    private fun ownFix(typed: String, word: String, instead: String = typed) {
+        val a = typed.lowercase()
+        val b = word.lowercase()
+        val d = dict ?: return
+        if (!canLearn() || a == b || a.length < 3 || d.contains(a) || !d.contains(b) && user.count(b) < UserWords.MIN_USES) return
+        val (fa, fb) = Words.fold(a) to Words.fold(b)
+        if (fa != fb && fb.startsWith(fa) || WordModel.slips(a, b) > OWN_FIX) return
+        mistakes.learn(a, b)
+        // Klawiatura zrobiła z tego co innego ([instead]).
+        if (!instead.equals(typed, true)) mistakes.refuse(a, instead)
     }
 
     /** Zapamiętane słowo, które wygląda na oczywistą literówkę. */
@@ -1853,7 +1965,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             else p.next?.suggest(before, if (prefs.learnPairs) p.pairs else null, Swipe.EXPECTED).orEmpty()
             val own = if (prefs.context) p.fixer?.fits(before, before2) else null
             val more = p.model?.let { modelFits(it, ic.getTextBeforeCursor(LEFT, 0) ?: "") }
-            return Swipe.hits(path, keys, keyW, d, limit = TRACES, expected = expected, fits = Swipe.fits(own, more), learned = if (prefs.learning) user else null).map { Swipe.Hit(d.display(it.word), it.cost) }
+            return Swipe.hits(path, keys, keyW, d, limit = TRACES, expected = expected, fits = swipeFits(own, more, habit(p, before)), learned = if (prefs.learning) user else null).map { Swipe.Hit(d.display(it.word), it.cost) }
         }
         val two = both()
         val main = packs[base]
@@ -1954,6 +2066,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         for (k in packs.values) k.pairs.let { if (it.dirty && it !in loading) save(pairsFile(k.lang), it.serialize(), it::notSaved) }
         val u = user
         if (u.dirty && u !in loading) save(userFile, u.serialize(), u::notSaved)
+        val m = mistakes
+        if (m.dirty && m !in loading) save(mistakesFile, m.serialize(), m::notSaved)
     }
 
     /** Tekst jest czytany tylko na chwilę, żeby znaleźć bieżące słowo. Nic nie jest zapisywane. */
@@ -2019,7 +2133,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         val learned = if (prefs.learning) user else null
         val list = d.suggest(word, learned = learned, fits = barFits(before, word)).let { l ->
             val o = otherPack()?.dict ?: return@let l
-            val f = fits(before, word, otherPack()?.fixer)
+            val f = otherPack()?.let { withHabits(before, word, fits(before, word, it.fixer), it) }
             // Trzecie miejsce dla drugiego języka, a gdy w tym nic nie pasuje, to całe.
             (l.take(2) + o.suggest(word, learned = learned, fits = f).map(o::display).filter { x -> l.none { it.equals(x, true) } } + l.drop(2)).distinct().take(3)
         }
@@ -2214,6 +2328,14 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         /** Tyle znaków przed kursorem czytamy, żeby zgłoszona poprawka miała swoje zdanie. */
         /** Tyle tekstu przed kursorem wystarcza modelowi na pięć słów. */
         private const val LEFT = 128
+        private const val USUAL = 3
+        /** Tyle pomyłek ([WordModel.slips]) może mieć własna poprawka. */
+        private const val OWN_FIX = 2.4f
+        private const val NEXT_POOL = 12
+        /** Przy następnym słowie niczego jeszcze nie wpisano, więc nawyk może ważyć dużo więcej niż przy poprawkach. */
+        private const val NEXT_TOP = 16f
+        /** Nauczone słowo spoza słownika wśród następnych słów: jak średnio częste. */
+        private const val NEW_RANK = 5000
         /** Tyle słów pamiętamy dla jednego gestu: trzy do paska, reszta na drugie spojrzenie. */
         private const val TRACES = 6
         /** Drugie spojrzenie na gest: ile (w kosztach gestu) znaczy bit za pasowanie do następnego słowa i o ile trzeba wygrać. */

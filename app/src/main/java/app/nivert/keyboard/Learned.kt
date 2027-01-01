@@ -6,5 +6,6 @@ package app.nivert.keyboard
  */
 object Learned {
     var onForgetWord: ((String) -> Unit)? = null
+    var onForgetFix: ((String, String) -> Unit)? = null
     var onForgetPair: ((Lang, String, String) -> Unit)? = null
 }

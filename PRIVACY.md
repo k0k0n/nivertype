@@ -24,7 +24,7 @@ and whenever you ask it to. You can turn background checks off in the app, under
 Speech is recognized by a system service, on the phone by default. If you turn off "On this phone only (offline)", the service (for example Google's) may send the recording to its server.
 
 ## What the keyboard stores on your phone
-- Learned words and word pairs, your shortcuts, pinned texts and recent emoji. You can delete them in the settings and turn learning off.
+- Learned words and word pairs, typos you corrected yourself and corrections you undid, your shortcuts, pinned texts and recent emoji. You can delete them in the settings and turn learning off.
 - The last answer from GitHub about the latest release, so it isn't downloaded again without need.
 - Where your finger landed on the last letters is kept in memory only, to pick the right correction. It is cleared when you switch fields.
 - Clipboard history is kept in memory, and copies of images in the app's private folder. All of it disappears after an hour.

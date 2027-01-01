@@ -10,6 +10,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import app.nivert.keyboard.Key
 import app.nivert.keyboard.KeyType
+import app.nivert.keyboard.Mistakes
 import app.nivert.keyboard.NextWords
 import app.nivert.keyboard.ContextFixer
 import app.nivert.keyboard.Pt
@@ -17,7 +18,9 @@ import app.nivert.keyboard.Reason
 import app.nivert.keyboard.Reasons
 import app.nivert.keyboard.Settings
 import app.nivert.keyboard.Swipe
+import app.nivert.keyboard.UserPairs
 import app.nivert.keyboard.UserWords
+import org.robolectric.shadows.ShadowLooper
 
 /** Pisanie w prawdziwym polu: poprawki, spacje, kontekst i cofanie. */
 @RunWith(RobolectricTestRunner::class)
@@ -589,6 +592,74 @@ class TypingTest : ServiceCase() {
         field(haslo)
         gesty("wiem ze jest dobrze")
         assertTrue(t(), ',' !in t())
+    }
+
+    /** Klawiatura uczy się na błędach: od trzeciego razu sama robi to, co ktoś dwa razy poprawił ręcznie. */
+    @Test
+    fun naukaNaBledach() {
+        fun raz(wpisane: String) { field(zwykle); type("$wpisane ") }
+        raz("hestem")
+        assertEquals("jestem ", t())
+        // Skasowane i napisane inaczej w tym samym miejscu.
+        repeat(2) {
+            raz("hestem")
+            while (t().isNotEmpty()) { s.ustaw("lastFix", null); s.onBackspace(false); ShadowLooper.idleMainLooper() ; if (t().isNotEmpty()) et.text.delete(t().length - 1, t().length) }
+            type("gestem ")
+        }
+        raz("hestem")
+        assertEquals("gestem ", t())
+        // Ta nauka przetrwa zmianę pola, a wyłączona nie działa.
+        ustawienie(Settings.LEARNING, false)
+        raz("hestem")
+        assertEquals("jestem ", t())
+        ustawienie(Settings.LEARNING, true)
+        // Cofnięcie poprawki liczy się raz, nie dwa.
+        val m = s.pole("mistakes") as Mistakes
+        raz("zrobikem")
+        val bylo = t().trim()
+        s.onBackspace(false)
+        assertEquals("zrobikem", t())
+        type(" ")
+        assertEquals(bylo, emptySet<String>(), m.refused("zrobikem"))
+        // Zmiana zdania to nie błąd klawiatury, a dopisanie końcówki to nie sprzeciw.
+        repeat(2) {
+            raz("hestwm")
+            et.text.clear()
+            type("byłem ")
+            raz("uzywa")
+            s.onBackspace(false)
+            et.text.clear()
+            type("używają ")
+        }
+        assertEquals(emptySet<String>(), m.refused("hestwm") + m.refused("uzywa") + m.wanted("uzywa").keys + m.wanted("hestwm").keys)
+        // W haśle nic.
+        val ile = m.all().size
+        field(haslo)
+        type("mojw ")
+        assertEquals(ile, m.all().size)
+    }
+
+    /** Ktoś zwykle pisze „na pulpicie”: po dwóch literach ma to w pasku, a po „na” od razu. */
+    @Test
+    fun nawykiWPasku() {
+        kontekst()
+        fun wpisz(s: String) { type(s); kursor(t().length); ms(200) }
+        field(zwykle)
+        wpisz("mam to na pu")
+        assertTrue(pasek().first.toString(), pasek().first.first() != "pulpicie")
+        val p = pack.pole("pairs") as UserPairs
+        repeat(30) { p.learn("na", "pulpicie"); p.learn("mam", "to") }
+        field(zwykle)
+        wpisz("mam to na pu")
+        assertTrue(pasek().first.toString(), pasek().first.first() == "pulpicie")
+        field(zwykle)
+        wpisz("mam to na ")
+        assertEquals("pulpicie", pasek().first.first())
+        ustawienie(Settings.LEARN_PAIRS, false)
+        field(zwykle)
+        wpisz("mam to na pu")
+        assertTrue("wyłączone", pasek().first.first() != "pulpicie")
+        ustawienie(Settings.LEARN_PAIRS, true)
     }
 
     /** Słowo dopisane przez użytkownika da się też przeciągnąć, a po jego wyłączeniu już nie. */

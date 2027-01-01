@@ -1427,9 +1427,12 @@ class NextWords private constructor(private val data: ByteArray, private val slo
  * Pary słów nauczone na telefonie (za zgodą): samo „słowo -> następne słowo” z licznikiem,
  * bez zdań, kolejności w czasie ani kontekstu. Podpowiadamy od drugiego użycia.
  */
-class UserPairs(private val maxPairs: Int = 5000) {
+class UserPairs(private val maxPairs: Int = 20_000) {
     private val counts = HashMap<String, HashMap<String, Int>>()
     private var total = 0
+    /** Ile razy pisane było każde słowo i ile wszystkich: liczone z par, więc zapominanie pary zapomina i to. */
+    private var words: HashMap<String, Int>? = null
+    private var sum = 0
     var dirty = false
         private set
 
@@ -1442,9 +1445,23 @@ class UserPairs(private val maxPairs: Int = 5000) {
         val m = counts.getOrPut(a) { HashMap() }
         if (b !in m) total++
         m[b] = (m[b] ?: 0) + 1
+        words?.let { it[b] = (it[b] ?: 0) + 1; sum++ }
         dirty = true
         if (total > maxPairs) prune()
     }
+
+    /** Sumy po parach. Liczone przy pierwszym pytaniu, potem [learn] tylko dolicza. */
+    private fun words(): HashMap<String, Int> = words ?: HashMap<String, Int>().also { all ->
+        sum = 0
+        for (m in counts.values) for ((b, n) in m) { all[b] = (all[b] ?: 0) + n; sum += n }
+        words = all
+    }
+
+    /** Ile słów już policzono. */
+    val uses: Int get() { words(); return sum }
+    fun usesOf(word: String) = words()[word] ?: 0
+    fun usesAfter(prev: String) = counts[prev]?.values?.sum() ?: 0
+    fun kindsAfter(prev: String) = counts[prev]?.size ?: 0
 
     fun count(prev: String, word: String) = counts[prev.lowercase()]?.get(word.lowercase()) ?: 0
 
@@ -1466,6 +1483,7 @@ class UserPairs(private val maxPairs: Int = 5000) {
             mine[b] = (mine[b] ?: 0) + n
         }
         gone = null
+        words = null
         if (total > maxPairs) prune()
     }
 
@@ -1474,6 +1492,7 @@ class UserPairs(private val maxPairs: Int = 5000) {
         val m = counts[prev] ?: return
         if (m.remove(word) == null) return
         if (m.isEmpty()) counts.remove(prev)
+        words = null
         total--
         dirty = true
     }
@@ -1502,6 +1521,7 @@ class UserPairs(private val maxPairs: Int = 5000) {
             mine[b] = maxOf(mine[b] ?: 0, n)
         }
         dirty = true
+        words = null
         if (total > maxPairs) prune()
     }
 
@@ -1510,6 +1530,7 @@ class UserPairs(private val maxPairs: Int = 5000) {
         val all = counts.flatMap { (a, m) -> m.map { Triple(a, it.key, it.value) } }
             .sortedByDescending { it.third }.take(maxPairs * 4 / 5)
         counts.clear()
+        words = null
         total = 0
         for ((a, b, n) in all) { counts.getOrPut(a) { HashMap() }[b] = n; total++ }
     }
@@ -1519,7 +1540,7 @@ class UserPairs(private val maxPairs: Int = 5000) {
 
         private fun ok(w: String) = w.isNotEmpty() && w.length <= 40 && w.all { it.isLetter() || it == '\'' }
 
-        fun parse(text: String, maxPairs: Int = 5000): UserPairs {
+        fun parse(text: String, maxPairs: Int = 20_000): UserPairs {
             val u = UserPairs(maxPairs)
             for (line in text.lineSequence()) {
                 val parts = line.split('\t')

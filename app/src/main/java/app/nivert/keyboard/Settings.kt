@@ -117,6 +117,8 @@ object Settings {
     /** Znacznik czasu: zmiana mówi klawiaturze, żeby zapomniała nauczone słowa. */
     const val CLEAR_WORDS = "wyczysc_slowa"
     const val WORDS_FILE = "slowa_uzytkownika.txt"
+    /** Własne poprawki i cofnięte poprawki klawiatury, patrz [Mistakes]. */
+    const val MISTAKES_FILE = "bledy.txt"
     /** Znacznik czasu: wczytano kopię danych, klawiatura czyta swoje pliki od nowa. */
     const val RESTORED = "wczytano_kopie"
     const val LEFT = "lewy_klawisz"

@@ -4,7 +4,19 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.10.2 (98)
+## 1.11.0 (99)
+- The keyboard keeps learning: your words and word pairs now shape corrections, swipes, the suggestion bar and the next word, more so the more you type.
+- It learns from mistakes: once you correct the same slip twice, it does it for you next time.
+- A correction you undo twice stops coming back, in other apps too.
+- Your own corrections appear in the list of learned words and can be deleted. Everything stays on the phone.
+
+**Polski**
+- Klawiatura uczy się cały czas: Twoje słowa i połączenia słów wpływają teraz na poprawki, gesty, pasek i następne słowo, tym mocniej, im więcej piszesz.
+- Uczy się na błędach: gdy dwa razy poprawisz tę samą literówkę, następnym razem zrobi to za Ciebie.
+- Poprawka cofnięta dwa razy już nie wraca, także w innych aplikacjach.
+- Własne poprawki widać na liście zapamiętanych słów i można je usunąć. Wszystko zostaje w telefonie.
+
+## 1.10.2 (98) – 2027-01-01
 
 - Swipes hit the right word much more often: the sentence and the shape of the movement now count for more. Words the keyboard has learned can be swiped too.
 - Swipe typing (Polish): commas now go in on their own, as they do when you tap.

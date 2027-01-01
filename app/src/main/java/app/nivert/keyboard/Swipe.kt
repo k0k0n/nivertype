@@ -57,6 +57,8 @@ object Swipe {
     private const val PAIRS_ALONE = 0.45f
     private const val PAIRS = 0.25f
     private const val MODEL = 0.5f
+    /** Bit za to, że ktoś tak zwykle pisze ([Habits]). */
+    const val HABIT = 0.5f
     /** Niepasujące słowo traci najwyżej tyle, ile pasujące zyskuje. */
     private const val CONTEXT_MAX = 6f
 
