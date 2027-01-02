@@ -26,4 +26,16 @@ class SentenceHintsTest {
         assertNull(h.find("a nie chce, żeby ", false, skip = { it == "chce" }))
         assertNull(h.find("a nie chce, żeby ", false, tired = { a, b -> a == "chce" && b == "chcę" }))
     }
+
+    @Test
+    fun modelNieRuszaPrawdziwychSlow() {
+        val m = WordModel(File("src/main/assets/model.bin").readBytes(), d)
+        fun b(before: String, w: String, after: String) = m.better(w, w, before.split(" "), listOf(after))?.joinToString(" ")
+        assertNull(b("potwierdzenie przed", "nadpisaniem", "go"))
+        assertNull(b("nie", "zdziwimy", "się"))
+        assertNull(b("home lub", "gest", "home"))
+        assertNull(b("trzeba zrobić", "repo", "publiczne"))
+        // Prawdziwe literówki dalej poprawia.
+        assertEquals("mogę", b("nie", "kpge", "tego"))
+    }
 }

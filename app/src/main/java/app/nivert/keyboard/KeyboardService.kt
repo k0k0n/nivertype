@@ -69,7 +69,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
     private val rejected = HashMap<String, MutableSet<String>>()
 
     /** [words]: słowa zmienione przez kontekst, po cofnięciu zostają w spokoju. */
-    private class Fix(val typed: String, val fixed: String, val sep: String, val words: List<String> = emptyList())
+    private class Fix(val typed: String, val fixed: String, val sep: String, val words: List<String> = emptyList()) {
+        fun before(sep: String) = Fix(typed, fixed, sep, words)
+    }
 
     // Słowa z paska: ktoś je wybrał, więc kontekst ich nie zmienia.
     private val chosen = ArrayList<String>()
@@ -621,6 +623,15 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             ic.endBatchEdit()
             return   // spacja za znakiem dalej jest nasza
         }
+        // „(zamiast szklo)”: nawias i cudzysłów też kończą słowo.
+        val shut = text.length == 1 && text[0] in CLOSING && ic.getTextBeforeCursor(1, 0)?.lastOrNull()?.isLetter() == true
+        val shutFix = if (shut) {
+            val typed = Words.currentWord(ic.getTextBeforeCursor(48, 0))
+            val fix = autoCorrect()
+            learnWord()
+            finished(typed)
+            contextFix(fix, "") ?: fix?.let { Fix(it.first, it.second, "") }
+        } else null
         val smart = if (prefs.smartPunctuation && isPlainText())
             TextLogic.smartPunctuation(text, ic.getTextBeforeCursor(1, 0), if (second != null && text == "'") Lang.EN else lang) else null
         if (smart != null) {
@@ -629,6 +640,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
             ic.commitText(smart.text, 1)
             ic.endBatchEdit()
             autoSpace = false
+            if (shutFix != null && smart.delete == 0) lastFix = shutFix.before(smart.text)
             return
         }
         val punct = text.length == 1 && text[0] in PUNCTUATION
@@ -665,6 +677,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
         }
         ic.commitText(text, 1)
         autoSpace = false
+        if (shutFix != null) lastFix = shutFix.before(text)
     }
 
     override fun onSpace() {
@@ -2430,6 +2443,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener {
 
     companion object {
         private const val PUNCTUATION = ".,?!:;"
+        private const val CLOSING = ")]\"”"
         /** Tyle znaków przed kursorem czytamy, żeby zgłoszona poprawka miała swoje zdanie. */
         /** Tyle tekstu przed kursorem wystarcza modelowi na pięć słów. */
         private const val LEFT = 128

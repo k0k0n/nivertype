@@ -106,8 +106,8 @@ object Words {
     }
 
     /** Końcówki adresów i plików. */
-    val DOMAINS = "pl com org net eu info io gov edu biz de uk cz sk fr it es app dev tv me co ai gg html php pdf jpg png txt doc docx zip apk mp3 mp4".split(' ').toSet()
-    private val DOT_BEFORE = "www np m in itp itd tj tzn tzw dr mgr prof ul al nr tel godz św ks inż pt min wg zł gr str art ust pkt tys mln mld os im red gen płk por woj ok ur zm lek hab prok ps ds cd".split(' ').toSet()
+    val DOMAINS = "pl com org net eu info io gov edu biz de uk cz sk fr it es app dev tv me co ai gg html php pdf jpg png txt doc docx xls xlsx csv zip rar apk mp3 mp4 mkv gif webp svg md yml yaml json xml js ts css py kt kts sh exe log".split(' ').toSet()
+    private val DOT_BEFORE = "www com np m in itp itd tj tzn tzw dr mgr prof ul al nr tel godz św ks inż pt min wg zł gr str art ust pkt tys mln mld os im red gen płk por woj ok ur zm lek hab prok ps ds cd".split(' ').toSet()
 
     /** Słowo, po którym wejdzie słowo z gestu: "ala ma" i "ala ma " -> "ma"; po interpunkcji "". */
     fun wordBeforeSwipe(before: CharSequence?): String = currentWord(before).ifEmpty { previousWord(before) }
@@ -377,7 +377,7 @@ class Dictionary(ranked: List<String>, val lang: Lang = Lang.PL) {
         val joined = if (known < 0 && pair != null) splitPair(low, pair) else null
 
         // „skrajnycj”, „animacjs”: tak nie kończy się żadne słowo, więc to nie odmiana, tylko chybiony klawisz.
-        val oddEnd = known < 0 && key.length >= 6 && key.takeLast(2) !in endings
+        val oddEnd = known < 0 && key.length >= 6 && (key.takeLast(2) !in endings || lang == Lang.PL && key.endsWith("cjs"))
         // Brakująca w słowniku odmiana ("wyglądowo", gdy jest tylko rzadkie "wyglądowi"): zostaje.
         // Zmieniamy je tylko na bardzo częste słowo, i to nie na końcu: "zorbić" -> "zrobić".
         val inflected = lang == Lang.PL && known < 0 && joined == null && !oddEnd && looksLikeInflection(key)

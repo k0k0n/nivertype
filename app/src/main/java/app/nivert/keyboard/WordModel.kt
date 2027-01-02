@@ -244,7 +244,8 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
         fun extra(w: String) = (if (w == now) KEEP else 0f) + if (w == typed) AS_TYPED else 0f
         val r = row(now)
         // Wszystko porównujemy z obecnym słowem. Nieznane dostaje stałą ocenę.
-        val old = (if (r == UNKNOWN) STRANGE + all else score(h, r)) - SLIP * slips(typed, now, touch) + if (r == UNKNOWN) KEEP else extra(now)
+        val old = (if (r == UNKNOWN) STRANGE + all else score(h, r)) - SLIP * slips(typed, now, touch) + (if (r == UNKNOWN) KEEP else extra(now)) +
+            if (now == typed) guard(now, r, before.lastOrNull(), after.firstOrNull()) else 0f
         var best = old + spare
         var out: List<String>? = null
         for (c in near(typed, touch)) if (c.word != now) {
@@ -263,6 +264,15 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
             }
         }
         return out
+    }
+
+    /** O ile pewniejszy musi być model, żeby ruszyć prawdziwe słowo wpisane co do litery. */
+    private fun guard(word: String, row: Int, left: String?, right: String?): Float {
+        val rank = dict.rankOf(word)
+        if (rank < 0) return 0f
+        fun strange(x: String?) = x != null && row(x) == UNKNOWN
+        return (if (row == UNKNOWN) REAL_WORD else 0f) + (if (word.length > 3 && rank < Dictionary.RARE_RANK) PLAIN_WORD else 0f) +
+            if (strange(left) || strange(right)) STRANGE_SIDE else 0f
     }
 
     // Szukanie podobnych słów jest najdroższe, a po każdej spacji pytamy prawie o te same.
@@ -335,6 +345,12 @@ class WordModel(data: ByteArray, private val dict: Dictionary) {
         private const val SLIP = 3f
         private const val KEEP = 4f
         private const val AS_TYPED = 4f
+        /** Model go nie zna, ale słownik tak: „nadpisaniem” to słowo, nie literówka od „napisaniem”. */
+        private const val REAL_WORD = 4f
+        /** Zwykłe słowo: „gest”, „repo”. */
+        private const val PLAIN_WORD = 2f
+        /** Obok stoi słowo, którego model nie zna, więc gorzej widzi zdanie. */
+        private const val STRANGE_SIDE = 3f
         const val SPARE = 0f
         /** Bit z miejsca dotknięcia w jednostkach [slips]. */
         private const val TOUCH = 0.23f

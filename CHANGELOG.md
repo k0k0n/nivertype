@@ -4,7 +4,22 @@ Every version and what changed in it, newest first. English first, Polish below 
 
 Wszystkie wersje i zmiany, od najnowszej. Najpierw po angielsku, niżej po polsku.
 
-## 1.11.0 (99)
+## 1.11.1 (100)
+- The language model changes correctly typed words less often (Polish only).
+- Autocorrect also works before a closing bracket or quotation mark.
+- File names such as “CHANGELOG.md” and “build.yml” stay in one piece.
+- New words in the Polish dictionary.
+- Fixes more missed keys at the end of Polish words.
+
+**Polski**
+
+- Model języka rzadziej rusza dobrze wpisane słowa: „nadpisaniem”, „zdziwimy” czy „gest” zostają takie, jak je wpisano.
+- Autokorekta działa też przed nawiasem i cudzysłowem: „(zamiast szklo)” zamieni się na „(zamiast szkło)”.
+- Nazwy plików, np. „CHANGELOG.md” i „build.yml”, zostają w całości.
+- Nowe słowa w słowniku, m.in. „apk”, „tracking”, „preset”, „podpięlibyśmy” i „zaopiekowany”.
+- Poprawia chybioną końcówkę: „animacjs” na „animacje”.
+
+## 1.11.0 (99) – 2027-01-01
 - The keyboard keeps learning: your words and word pairs now shape corrections, swipes, the suggestion bar and the next word, more so the more you type.
 - The language model keeps learning on the phone, word by word, from what you type. It is now on for everyone and can be turned off in the settings (Polish only).
 - The keyboard learns where your finger lands. If you usually miss to the same side, a tap near the edge becomes the letter you meant.

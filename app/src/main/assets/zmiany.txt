@@ -1,3 +1,17 @@
+# 1.11.1 (100)
+- Model języka rzadziej rusza dobrze wpisane słowa: „nadpisaniem”, „zdziwimy” czy „gest” zostają takie, jak je wpisano.
+- Autokorekta działa też przed nawiasem i cudzysłowem: „(zamiast szklo)” zamieni się na „(zamiast szkło)”.
+- Nazwy plików, np. „CHANGELOG.md” i „build.yml”, zostają w całości.
+- Nowe słowa w słowniku, m.in. „apk”, „tracking”, „preset”, „podpięlibyśmy” i „zaopiekowany”.
+- Poprawia chybioną końcówkę: „animacjs” na „animacje”.
+
+English:
+* The language model changes correctly typed words less often (Polish only).
+* Autocorrect also works before a closing bracket or quotation mark.
+* File names such as “CHANGELOG.md” and “build.yml” stay in one piece.
+* New words in the Polish dictionary.
+* Fixes more missed keys at the end of Polish words.
+
 # 1.11.0 (99)
 - Klawiatura uczy się cały czas: Twoje słowa i połączenia słów wpływają teraz na poprawki, gesty, pasek i następne słowo, tym mocniej, im więcej piszesz.
 - Model języka uczy się dalej w telefonie, słowo po słowie, z tego, co piszesz. Od teraz jest włączony u wszystkich, a wyłączysz go w ustawieniach.

@@ -135,6 +135,7 @@ daniela
 darczyńca
 dawca
 dbała
+defaultowa
 deka
 delfina
 demokrata
@@ -1593,6 +1594,7 @@ zanikła
 zanudza
 zanurza
 zaopatrza
+zaopiekowana
 zaoszczędza
 zapadła
 zapala

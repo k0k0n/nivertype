@@ -599,6 +599,22 @@ open class TypingTest : ServiceCase() {
 
     /** Klawiatura uczy się na błędach: od trzeciego razu sama robi to, co ktoś dwa razy poprawił ręcznie. */
     @Test
+    fun poprawkaPrzedNawiasem() {
+        fun pisz(x: String) { field(zwykle); type(x) }
+        pisz("płynne szkło (zamiast szklo)")
+        assertEquals("płynne szkło (zamiast szkło)", t())
+        // Backspace cofa poprawkę tak samo jak po spacji.
+        s.onBackspace(false)
+        assertEquals("płynne szkło (zamiast szklo", t())
+        pisz("napisał \"zdjecie\"")
+        assertEquals("napisał „zdjęcie”", t())
+        // Buźki i nazwy plików zostają.
+        pisz("super :) xd) ")
+        assertEquals("super :) xd) ", t())
+        for (x in listOf("zajrzyj do CHANGELOG.md w repo ", "podbij build.yml teraz ")) { pisz(x); assertEquals(x, t()) }
+    }
+
+    @Test
     fun naukaNaBledach() {
         fun raz(wpisane: String) { field(zwykle); type("$wpisane ") }
         raz("hestem")
